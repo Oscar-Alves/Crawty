@@ -18,6 +18,7 @@ if not MONGO_URL:
     imoveis_collection = None
     cliques_collection = None
     corretores_collection = None
+    crawler_runs_collection = None
 else:
     try:
         client = MongoClient(MONGO_URL)
@@ -25,12 +26,14 @@ else:
         imoveis_collection = db["imoveis"]
         cliques_collection = db["cliques_leads"]
         corretores_collection = db["corretores"]
+        crawler_runs_collection = db["crawler_runs"]
         client.admin.command('ping')
     except Exception as e:
         print(f"Erro ao conectar no MongoDB: {e}")
         imoveis_collection = None
         cliques_collection = None
         corretores_collection = None
+        crawler_runs_collection = None
 
 def criar_indices():
     if imoveis_collection is not None:
@@ -46,6 +49,8 @@ def criar_indices():
                 cliques_collection.create_index([("id_unico", 1), ("timestamp", -1)])
             if corretores_collection is not None:
                 corretores_collection.create_index("usuario", unique=True)
+            if crawler_runs_collection is not None:
+                crawler_runs_collection.create_index([("executado_em", -1)])
             print("Índices do MongoDB verificados.")
         except Exception as e:
             print(f"Erro ao criar índices: {e}")

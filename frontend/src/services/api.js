@@ -259,3 +259,20 @@ export const cancelarImpulsionamentoCorretorApi = async (idUnico) => {
     }
     return dados;
 };
+
+export const obterSaudeCrawlersApi = async () => {
+    const response = await fetch(`${API_URL}/admin/saude-crawlers`, {
+        headers: montarHeadersAutenticados(false),
+    });
+    if (response.status === 401) {
+        encerrarSessaoCorretor();
+        const erroAuth = new Error("Acesso restrito a corretores autenticados.");
+        erroAuth.status = 401;
+        throw erroAuth;
+    }
+    const dados = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(dados.detail || "Não foi possível carregar os dados de monitoramento.");
+    }
+    return dados;
+};

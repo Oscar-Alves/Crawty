@@ -8,7 +8,12 @@ import uvicorn
 import pymongo
 
 try:
-    from database import imoveis_collection, cliques_collection, corretores_collection
+    from database import (
+        imoveis_collection,
+        cliques_collection,
+        corretores_collection,
+        crawler_runs_collection,
+    )
     from models import (
         Imovel,
         CliqueLeadRequest,
@@ -36,7 +41,12 @@ try:
         calcular_metricas_carteira,
     )
 except ImportError:
-    from backend.database import imoveis_collection, cliques_collection, corretores_collection
+    from backend.database import (
+        imoveis_collection,
+        cliques_collection,
+        corretores_collection,
+        crawler_runs_collection,
+    )
     from backend.models import (
         Imovel,
         CliqueLeadRequest,
@@ -1324,6 +1334,171 @@ def cancelar_impulsionamento_imovel_corretor(
     return {
         "mensagem": "Impulsionamento cancelado com sucesso.",
         "imovel": doc_final,
+    }
+
+
+def _serializar_data_iso(valor: Any) -> Optional[str]:
+    if isinstance(valor, datetime):
+        dt = valor.replace(tzinfo=timezone.utc) if valor.tzinfo is None else valor
+        return dt.isoformat()
+    if isinstance(valor, str):
+        return valor
+    return None
+
+
+def _calcular_dias_sem_atualizar(ultima_atualizacao: Any, agora: datetime) -> Optional[int]:
+    dt = _converter_destaque_ate(ultima_atualizacao)
+    if not dt:
+        return None
+    delta = agora - dt
+    return max(0, int(delta.total_seconds() // 86400))
+
+
+def _coletar_saude_atual_banco() -> List[Dict[str, Any]]:
+    agora = datetime.now(timezone.utc)
+    pipeline = [
+        {
+            "$match": {
+                "crawler_source": {MONGO_EXISTS: True, "$nin": [None, ""]},
+                "excluido": {"$ne": True},
+            }
+        },
+        {
+            "$group": {
+                "_id": {
+                    "imobiliaria": "$imobiliaria",
+                    "crawler_source": "$crawler_source",
+                },
+                "ativos": {"$sum": {"$cond": [{"$ne": ["$ativo", False]}, 1, 0]}},
+                "inativos": {"$sum": {"$cond": [{"$eq": ["$ativo", False]}, 1, 0]}},
+                "ultima_atualizacao": {"$max": "$last_updated"},
+            }
+        },
+        {"$sort": {"ultima_atualizacao": 1}},
+    ]
+    fontes: List[Dict[str, Any]] = []
+    for row in imoveis_collection.aggregate(pipeline):
+        grupo = row.get("_id") or {}
+        ativos = int(row.get("ativos") or 0)
+        inativos = int(row.get("inativos") or 0)
+        ultima = row.get("ultima_atualizacao")
+        dias = _calcular_dias_sem_atualizar(ultima, agora)
+
+        if ativos == 0 or (dias is not None and dias >= 8):
+            status_inf = "falha"
+        elif dias is not None and dias >= 5:
+            status_inf = "alerta"
+        else:
+            status_inf = "ok"
+
+        fontes.append(
+            {
+                "imobiliaria": grupo.get("imobiliaria") or grupo.get("crawler_source") or "Desconhecida",
+                "crawler_source": grupo.get("crawler_source") or "",
+                "ativos": ativos,
+                "inativos": inativos,
+                "ultima_atualizacao": _serializar_data_iso(ultima),
+                "dias_sem_atualizar": dias,
+                "status_inferido": status_inf,
+            }
+        )
+    return fontes
+
+
+def _auditar_normalizacao_banco() -> Dict[str, Any]:
+    cursor = imoveis_collection.find(
+        {"ativo": {"$ne": False}, "excluido": {"$ne": True}},
+        {"cidade": 1, "bairro": 1, "imobiliaria": 1, "_id": 0},
+    )
+    cidades_sujas = 0
+    bairros_sujos = 0
+    exemplos: List[Dict[str, str]] = []
+    vistos_exemplos = set()
+
+    for doc in cursor:
+        cid = str(doc.get("cidade") or "")
+        bai = str(doc.get("bairro") or "")
+        imob = str(doc.get("imobiliaria") or "")
+
+        cid_invalida = bool(
+            "&nbsp" in cid.lower()
+            or cid.strip().lower() in {"minas gerais", "mg"}
+            or len(cid) > 35
+        )
+        bai_invalido = bool("&nbsp" in bai.lower() or len(bai) > 50)
+
+        if cid_invalida:
+            cidades_sujas += 1
+            chave = ("cidade", cid)
+            if len(exemplos) < 10 and chave not in vistos_exemplos:
+                vistos_exemplos.add(chave)
+                exemplos.append({"imobiliaria": imob, "campo": "cidade", "valor": cid})
+
+        if bai_invalido:
+            bairros_sujos += 1
+            chave = ("bairro", bai)
+            if len(exemplos) < 10 and chave not in vistos_exemplos:
+                vistos_exemplos.add(chave)
+                exemplos.append({"imobiliaria": imob, "campo": "bairro", "valor": bai})
+
+    return {
+        "cidades_sujas": cidades_sujas,
+        "bairros_sujos": bairros_sujos,
+        "total_anomalias": cidades_sujas + bairros_sujos,
+        "exemplos": exemplos,
+    }
+
+
+def _serializar_execucao_run(doc: Dict[str, Any]) -> Dict[str, Any]:
+    copia = {k: v for k, v in doc.items() if k != "_id"}
+    copia["executado_em"] = _serializar_data_iso(copia.get("executado_em"))
+    return copia
+
+
+@app.get("/admin/saude-crawlers", responses=RESPONSES_401_500)
+def obter_saude_crawlers(
+    _corretor_atual: Annotated[Dict[str, Any], Depends(obter_corretor_atual)],
+):
+    """
+    Retorna diagnóstico de saúde dos crawlers, última execução registrada no GitHub Actions,
+    desatualizações detectadas no MongoDB e auditoria da qualidade de normalização.
+    """
+    if imoveis_collection is None:
+        raise HTTPException(status_code=500, detail=ERROR_DB)
+
+    fontes_banco = _coletar_saude_atual_banco()
+    qualidade_normalizacao = _auditar_normalizacao_banco()
+
+    historico_execucoes: List[Dict[str, Any]] = []
+    if crawler_runs_collection is not None:
+        cursor_runs = crawler_runs_collection.find({}).sort(
+            [("executado_em", pymongo.DESCENDING)]
+        ).limit(10)
+        historico_execucoes = [_serializar_execucao_run(r) for r in cursor_runs]
+
+    ultima_execucao = historico_execucoes[0] if historico_execucoes else None
+    fontes_falha_banco = sum(1 for f in fontes_banco if f["status_inferido"] == "falha")
+    fontes_alerta_banco = sum(1 for f in fontes_banco if f["status_inferido"] == "alerta")
+
+    resumo_ultima = (ultima_execucao or {}).get("resumo_saude") or {}
+    resumo_geral = {
+        "total_fontes_banco": len(fontes_banco),
+        "fontes_ok_banco": len(fontes_banco) - fontes_falha_banco - fontes_alerta_banco,
+        "fontes_alerta_banco": fontes_alerta_banco,
+        "fontes_falha_banco": fontes_falha_banco,
+        "ultima_execucao_em": (ultima_execucao or {}).get("executado_em"),
+        "ultima_execucao_ok": resumo_ultima.get("ok"),
+        "ultima_execucao_alerta": resumo_ultima.get("alerta"),
+        "ultima_execucao_falha": resumo_ultima.get("falha"),
+        "total_anomalias_normalizacao": qualidade_normalizacao["total_anomalias"],
+    }
+
+    return {
+        "resumo_geral": resumo_geral,
+        "ultima_execucao": ultima_execucao,
+        "historico_execucoes": historico_execucoes,
+        "fontes_banco": fontes_banco,
+        "qualidade_normalizacao": qualidade_normalizacao,
     }
 
 

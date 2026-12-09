@@ -1,11 +1,19 @@
 import json
 import logging
-import re
+import time
 import requests
 from backend.normalizer import normalizar_imovel
 from crawlers.html_utils import DEFAULT_HEADERS, extrair_float, extrair_int
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+
+CASA_MINEIRA_HEADERS = {
+    **DEFAULT_HEADERS,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+    "Referer": "https://www.casamineira.com.br/",
+    "Upgrade-Insecure-Requests": "1",
+}
 
 
 class CasaMineiraCrawler:
@@ -63,6 +71,23 @@ class CasaMineiraCrawler:
                 fotos.append(url)
         return fotos
 
+    @staticmethod
+    def _extrair_bairro_e_cidade(loc: dict):
+        bairro = ""
+        cidade = ""
+        node = (loc or {}).get("location")
+        visitados = set()
+        while isinstance(node, dict) and id(node) not in visitados:
+            visitados.add(id(node))
+            label = (node.get("label") or "").upper()
+            nome = (node.get("name") or "").strip()
+            if label == "ZONA" and not bairro:
+                bairro = nome
+            elif label == "CIUDAD" and not cidade:
+                cidade = nome
+            node = node.get("parent")
+        return (bairro or "Não Informado"), (cidade or "São João del Rei")
+
     def _padronizar_post(self, post: dict):
         cod = str(post.get("postingId") or post.get("postingCode") or "").strip()
         if not cod:
@@ -76,8 +101,7 @@ class CasaMineiraCrawler:
         titulo = post.get("title") or gen_title or f"{tipo} {cod}"
 
         loc = post.get("postingLocation") or {}
-        zone = (loc.get("location") or {}).get("name") or "Não Informado"
-        parent_loc = ((loc.get("location") or {}).get("parent") or {}).get("name") or "São João del Rei"
+        bairro, cidade = self._extrair_bairro_e_cidade(loc)
         url_rel = post.get("url") or ""
         link = f"{self.site_url}{url_rel}" if url_rel.startswith("/") else url_rel
 
@@ -89,8 +113,8 @@ class CasaMineiraCrawler:
             "modalidade": modalidade,
             "tipo": tipo,
             "preco": preco,
-            "bairro": zone,
-            "cidade": parent_loc,
+            "bairro": bairro,
+            "cidade": cidade,
             "quartos": specs["quartos"],
             "banheiros": specs["banheiros"],
             "vagas": specs["vagas"],
@@ -115,26 +139,61 @@ class CasaMineiraCrawler:
         except Exception:
             return {}
 
+    def _buscar_pagina(self, session: requests.Session, url: str) -> requests.Response:
+        ultima_exc = None
+        for tentativa in range(1, 3):
+            try:
+                resp = session.get(url, headers=CASA_MINEIRA_HEADERS, timeout=25)
+                if resp.status_code == 200 or resp.status_code < 500:
+                    return resp
+                logging.warning(f"Casa Mineira retornou HTTP {resp.status_code} (tentativa {tentativa}/2)")
+            except requests.RequestException as exc:
+                ultima_exc = exc
+                logging.warning(f"Casa Mineira erro de rede (tentativa {tentativa}/2): {exc}")
+            if tentativa < 2:
+                time.sleep(2)
+        if ultima_exc:
+            raise ultima_exc
+        raise RuntimeError(f"Casa Mineira falhou após 2 tentativas em {url}")
+
     def buscar_imoveis(self):
         imoveis = []
         vistos = set()
         logging.info("--- Casa Mineira: Coletando imóveis ---")
+
+        session = requests.Session()
+        url_atual = self.list_url
+        pagina = 1
         try:
-            resp = requests.get(self.list_url, headers=DEFAULT_HEADERS, timeout=25)
-            if resp.status_code != 200:
-                return imoveis
-            state = self._extrair_preloaded_state(resp.text)
-            postings = (state.get("listStore") or {}).get("listPostings") or []
-            for post in postings:
-                try:
-                    item = self._padronizar_post(post)
-                    if item and item["id_unico"] not in vistos:
-                        vistos.add(item["id_unico"])
-                        imoveis.append(item)
-                except Exception:
-                    logging.exception("Erro ao padronizar item Casa Mineira")
-        except Exception:
-            logging.exception("Erro ao buscar Casa Mineira")
+            while url_atual and pagina <= 10:
+                resp = self._buscar_pagina(session, url_atual)
+                if resp.status_code != 200:
+                    raise RuntimeError(f"Casa Mineira retornou HTTP {resp.status_code} em {url_atual}")
+
+                state = self._extrair_preloaded_state(resp.text)
+                if not state:
+                    raise RuntimeError("Casa Mineira não retornou __PRELOADED_STATE__ (possível bloqueio ou mudança no HTML)")
+
+                list_store = state.get("listStore") or {}
+                postings = list_store.get("listPostings") or []
+                for post in postings:
+                    try:
+                        item = self._padronizar_post(post)
+                        if item and item["id_unico"] not in vistos:
+                            vistos.add(item["id_unico"])
+                            imoveis.append(item)
+                    except Exception:
+                        logging.exception("Erro ao padronizar item Casa Mineira")
+
+                paging = list_store.get("paging") or {}
+                next_page = paging.get("nextPage")
+                if not next_page or paging.get("lastPage"):
+                    break
+                url_atual = f"{self.site_url}{next_page}" if str(next_page).startswith("/") else next_page
+                pagina += 1
+        finally:
+            session.close()
+
         return imoveis
 
 

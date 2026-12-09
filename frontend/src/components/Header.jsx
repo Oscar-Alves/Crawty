@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Home, BarChart3, Search, Flame, Building2 } from 'lucide-react';
+import { Home, BarChart3, Search, Flame, Building2, Activity } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { lerIdsMatchesCookie } from '../utils/cookiesMatch';
 import { estaAutenticadoCorretor } from '../utils/authCorretor';
@@ -7,6 +7,7 @@ import { estaAutenticadoCorretor } from '../utils/authCorretor';
 const Header = () => {
     const location = useLocation();
     const isEstatisticas = location.pathname.startsWith('/estatisticas');
+    const isMonitoramento = location.pathname.startsWith('/monitoramento');
     const isMatch = location.pathname.startsWith('/match');
     const isCorretor = location.pathname.startsWith('/corretor');
     const isBusca = location.pathname === '/' || location.pathname.startsWith('/imovel');
@@ -44,7 +45,7 @@ const Header = () => {
                         <Home className="text-white w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <h1 className="text-base sm:text-xl font-extrabold text-blue-600 tracking-tight whitespace-nowrap">
-                        Hub<span className="text-gray-900">Imóveis</span>
+                        Match<span className="text-gray-900">Lar</span>
                     </h1>
                 </Link>
 
@@ -87,19 +88,34 @@ const Header = () => {
                     </Link>
 
                     {autenticadoCorretor && (
-                        <Link
-                            to="/estatisticas"
-                            title="Mercado & Dados Estatísticos"
-                            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                                isEstatisticas
-                                    ? 'bg-blue-600 text-white shadow-sm'
-                                    : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/60 border border-transparent hover:border-blue-100'
-                            }`}
-                        >
-                            <BarChart3 size={15} />
-                            <span className="hidden md:inline">Mercado & Dados</span>
-                            <span className="hidden sm:inline md:hidden">Dados</span>
-                        </Link>
+                        <>
+                            <Link
+                                to="/estatisticas"
+                                title="Mercado & Dados Estatísticos"
+                                className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                                    isEstatisticas
+                                        ? 'bg-blue-600 text-white shadow-sm'
+                                        : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/60 border border-transparent hover:border-blue-100'
+                                }`}
+                            >
+                                <BarChart3 size={15} />
+                                <span className="hidden md:inline">Mercado & Dados</span>
+                                <span className="hidden sm:inline md:hidden">Dados</span>
+                            </Link>
+
+                            <Link
+                                to="/monitoramento"
+                                title="Saúde dos Crawlers"
+                                className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                                    isMonitoramento
+                                        ? 'bg-emerald-600 text-white shadow-sm'
+                                        : 'text-gray-700 hover:text-emerald-700 hover:bg-emerald-50/70 border border-transparent hover:border-emerald-100'
+                                }`}
+                            >
+                                <Activity size={15} />
+                                <span className="hidden lg:inline">Saúde</span>
+                            </Link>
+                        </>
                     )}
 
                     <Link

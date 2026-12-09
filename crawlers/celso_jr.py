@@ -16,12 +16,19 @@ class CelsoJrCrawler:
         self.site_url = "https://celsojrimoveis.com.br"
         self.ajax_url = f"{self.site_url}/fetch_pages.php"
 
+    TERMOS_ANUNCIO = ("fazenda", "casa ", "lote ", "apto", "apartamento", "chácara", "chacara", "sítio", "sitio", "hectare")
+
     def _extrair_cidade_e_titulo(self, loc_txt: str, tipo: str, bairro: str):
         partes = [p.strip() for p in loc_txt.split("-") if p.strip()]
         if len(partes) >= 3:
             return partes[0], partes[1]
         if len(partes) == 2:
-            return partes[0], f"{tipo} em {bairro}"
+            primeiro = partes[0]
+            if len(primeiro) > 35 or any(t in primeiro.lower() for t in self.TERMOS_ANUNCIO):
+                return primeiro, primeiro
+            return primeiro, f"{tipo} em {bairro}"
+        if loc_txt and (len(loc_txt) > 35 or any(t in loc_txt.lower() for t in self.TERMOS_ANUNCIO)):
+            return loc_txt, loc_txt
         return loc_txt or "São João del Rei", f"{tipo} em {bairro}"
 
     @staticmethod

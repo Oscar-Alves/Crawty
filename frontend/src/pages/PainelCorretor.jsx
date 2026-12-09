@@ -26,6 +26,7 @@ import {
     UserCog,
     RotateCcw,
     Archive,
+    Activity,
 } from 'lucide-react';
 import {
     obterMeuPerfilCorretorApi,
@@ -126,6 +127,14 @@ const CabecalhoPainelCorretor = ({ corretor, onNovoImovel, onLogout }) => (
                 <BarChart3 size={16} />
                 <span>Inteligência de Mercado</span>
                 <ArrowUpRight size={15} />
+            </Link>
+
+            <Link
+                to="/monitoramento"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/15 transition-all"
+            >
+                <Activity size={16} />
+                <span>Monitoramento</span>
             </Link>
 
             <button

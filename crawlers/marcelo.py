@@ -31,29 +31,61 @@ class MarceloCrawler:
             items.append((parent_key, "" if d is None else str(d)))
         return items
 
-    def _extrair_campos_texto(self, tokens: list):
-        dados = {"cod": "", "titulo": "", "bairro": "Não Informado", "cidade": "São João del Rei", "preco": 0.0, "nums": []}
+    TIPOS_CONHECIDOS = {
+        "casa", "apartamento", "lote", "terreno", "sitio", "chacara", "fazenda",
+        "comercial", "galpao", "loja", "sala", "ponto comercial", "kitnet",
+        "predio", "cobertura", "chale", "rural", "imovel",
+    }
+
+    @staticmethod
+    def _normalizar_chave_simples(texto: str) -> str:
+        import unicodedata
+        nfkd = unicodedata.normalize("NFKD", texto or "")
+        return "".join(c for c in nfkd if not unicodedata.combining(c)).lower().strip()
+
+    def _extrair_taxonomias(self, terms: list):
+        filtrados = [t.strip() for t in terms if t and t.strip()]
+        if filtrados and len(filtrados[-1]) == 2 and filtrados[-1].isalpha():
+            filtrados = filtrados[:-1]
+        if filtrados and self._normalizar_chave_simples(filtrados[0]) in {"venda", "aluguel", "locacao"}:
+            filtrados = filtrados[1:]
+
+        tipo = "Imóvel"
+        if filtrados and self._normalizar_chave_simples(filtrados[0]) in self.TIPOS_CONHECIDOS:
+            tipo = filtrados[0]
+            filtrados = filtrados[1:]
+
+        if len(filtrados) >= 2:
+            bairro, cidade = filtrados[-2], filtrados[-1]
+        elif len(filtrados) == 1:
+            bairro, cidade = "Não Informado", filtrados[0]
+        else:
+            bairro, cidade = "Não Informado", "São João del Rei"
+        return tipo, bairro, cidade
+
+    def _extrair_campos_texto(self, card, tokens: list):
+        dados = {"cod": "", "titulo": "", "preco": 0.0, "nums": []}
         for idx, tok in enumerate(tokens):
             if tok.lower().startswith("ref") and idx + 1 < len(tokens):
                 dados["cod"] = str(extrair_int(tokens[idx + 1]))
-                if idx + 2 < len(tokens):
-                    dados["titulo"] = tokens[idx + 2]
-            elif tok == "-" and idx >= 2 and len(tokens[idx + 1] if idx + 1 < len(tokens) else "") == 2:
-                dados["cidade"] = tokens[idx - 1]
-                dados["bairro"] = tokens[idx - 2].lstrip(",").strip()
             elif "R$" in tok:
                 dados["preco"] = extrair_preco(tok)
             elif re.fullmatch(r"\d+(?:[.,]\d+)?", tok) and tok != dados["cod"]:
                 dados["nums"].append(tok)
-        return dados
 
-    @staticmethod
-    def _determinar_tipo(terms: list) -> str:
-        if len(terms) > 1:
-            return terms[1]
-        if terms:
-            return terms[0]
-        return "Imóvel"
+        for field in card.select(".jet-listing-dynamic-field__content"):
+            txt = field.get_text(" ", strip=True)
+            if not txt:
+                continue
+            low = txt.lower()
+            if low.startswith("ref") or "r$" in low or low.startswith(("compre por", "alugue por")):
+                continue
+            if re.fullmatch(r"\d+(?:[.,]\d+)?", txt):
+                continue
+            dados["titulo"] = txt
+            break
+
+        return dados
 
     @staticmethod
     def _determinar_area(nums: list) -> float:
@@ -74,10 +106,10 @@ class MarceloCrawler:
         foto = img_el.get("src", "") if img_el else ""
 
         terms = [t.get_text(strip=True) for t in card.select(".jet-listing-dynamic-terms__link")]
-        tipo = self._determinar_tipo(terms)
+        tipo, bairro, cidade = self._extrair_taxonomias(terms)
 
         tokens = [t.strip() for t in card.get_text("|", strip=True).split("|") if t.strip()]
-        dados = self._extrair_campos_texto(tokens)
+        dados = self._extrair_campos_texto(card, tokens)
         cod = dados["cod"] or post_id
         if not cod:
             return None
@@ -88,16 +120,17 @@ class MarceloCrawler:
         banheiros = extrair_int(nums[1]) if len(nums) >= 2 else 0
         vagas = extrair_int(nums[2]) if len(nums) >= 3 else 0
 
+        titulo_padrao = f"{tipo} em {bairro}" if bairro != "Não Informado" else f"{tipo} em {cidade}"
         return normalizar_imovel({
             "id_unico": f"Marcelo_{cod}",
             "imobiliaria": "Marcelo Corretor",
             "codigo_original": cod,
-            "titulo": dados["titulo"] or f"{tipo} em {dados['bairro']}",
+            "titulo": dados["titulo"] or titulo_padrao,
             "modalidade": modalidade,
             "tipo": tipo,
             "preco": dados["preco"],
-            "bairro": dados["bairro"],
-            "cidade": dados["cidade"],
+            "bairro": bairro,
+            "cidade": cidade,
             "quartos": quartos,
             "banheiros": banheiros,
             "vagas": vagas,
