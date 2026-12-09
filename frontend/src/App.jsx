@@ -6,6 +6,7 @@ import Estatisticas from './pages/Estatisticas';
 import ModoMatch from './pages/ModoMatch';
 import LoginCorretor from './pages/LoginCorretor';
 import PainelCorretor from './pages/PainelCorretor';
+import Monitoramento from './pages/Monitoramento';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route path="/estatisticas" element={<Estatisticas />} />
           <Route path="/corretor/login" element={<LoginCorretor />} />
           <Route path="/corretor" element={<PainelCorretor />} />
+          <Route path="/monitoramento" element={<Monitoramento />} />
         </Routes>
       </div>
     </BrowserRouter>

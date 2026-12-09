@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 from pymongo import UpdateOne
 
-from backend.database import imoveis_collection
+from backend.database import imoveis_collection, crawler_runs_collection
 from backend.normalizer import normalizar_imovel
 
 DEFAULT_DIR = "dados_imoveis"
@@ -23,11 +23,12 @@ def listar_arquivos_disponiveis(diretorio=DEFAULT_DIR):
 
     if os.path.isdir(diretorio):
         for f in sorted(glob.glob(os.path.join(diretorio, "*.json"))):
-            arquivos.append(os.path.normpath(f))
+            if not os.path.basename(f).startswith("_"):
+                arquivos.append(os.path.normpath(f))
 
     for f in sorted(glob.glob("imoveis_*.json")):
         caminho_norm = os.path.normpath(f)
-        if caminho_norm not in arquivos:
+        if not os.path.basename(f).startswith("_") and caminho_norm not in arquivos:
             arquivos.append(caminho_norm)
 
     return arquivos
@@ -144,9 +145,12 @@ def normalizar_base_existente():
             "preco": normalizado.get("preco"),
             "area_util": normalizado.get("area_util"),
             "area_total": normalizado.get("area_total"),
+            "fotos": normalizado.get("fotos", []),
             "extras": normalizado.get("extras", {}),
         }
-        ops.append(UpdateOne({"_id": doc_id}, {"$set": campos_atualizar}))
+        alterou = any(doc.get(k) != v for k, v in campos_atualizar.items())
+        if alterou:
+            ops.append(UpdateOne({"_id": doc_id}, {"$set": campos_atualizar}))
 
     modificados = 0
     batch_size = 1000
@@ -476,46 +480,212 @@ def _processar_argumentos_cli(args, arquivos_disponiveis):
             desativar_imobiliaria(args[idx + 1])
         else:
             print("Uso: python loader_mongo.py --desativar <nome_imobiliaria>")
+        return None, False
+
+    deve_normalizar = any(a in {'--normalizar', '-n'} for a in args)
+    args_limpos = [a for a in args if a not in {'--normalizar', '-n'}]
+
+    if not args_limpos:
+        return [], deve_normalizar
+
+    if any(a in {'--todos', '-t', '--all', '-a'} for a in args_limpos):
+        return arquivos_disponiveis, deve_normalizar
+
+    return _resolver_lista_argumentos(args_limpos, arquivos_disponiveis), deve_normalizar
+
+
+def _obter_contagem_ativos_por_fonte():
+    contagens = {}
+    if imoveis_collection is None:
+        return contagens
+    try:
+        pipe = [
+            {"$match": {"ativo": {"$ne": False}}},
+            {"$group": {"_id": "$crawler_source", "total": {"$sum": 1}}},
+        ]
+        for row in imoveis_collection.aggregate(pipe):
+            chave = row.get("_id")
+            if chave:
+                contagens[str(chave)] = int(row.get("total") or 0)
+    except Exception as e:
+        print(f"Aviso ao consultar contagem por fonte no MongoDB: {e}")
+    return contagens
+
+
+def _classificar_crawlers_relatorio(crawlers_raw, ativos_por_fonte):
+    crawlers_finais = []
+    falhas = []
+    alertas = []
+    qtd_ok = 0
+
+    for item in crawlers_raw:
+        src = item.get("source") or ""
+        total_cap = int(item.get("total") or 0)
+        ativos_banco = ativos_por_fonte.get(src, 0)
+        status = item.get("status") or ("ok" if item.get("sucesso") else "falha")
+        motivo = item.get("motivo") or item.get("erro") or ""
+
+        if status == "falha" or total_cap == 0:
+            status = "falha"
+            motivo = motivo or "Retornou 0 imóveis"
+            falhas.append({"source": src, "motivo": motivo, "ativos_no_banco": ativos_banco})
+        elif ativos_banco >= 10 and total_cap < ativos_banco * 0.5:
+            status = "alerta"
+            motivo = f"Queda brusca: {ativos_banco} -> {total_cap} imóveis"
+            alertas.append({"source": src, "motivo": motivo, "ativos_no_banco": ativos_banco, "total": total_cap})
+        else:
+            status = "ok"
+            qtd_ok += 1
+
+        crawlers_finais.append({
+            "source": src,
+            "crawler_class": item.get("crawler_class", ""),
+            "status": status,
+            "total": total_cap,
+            "ativos_no_banco": ativos_banco,
+            "tempo": float(item.get("tempo") or 0.0),
+            "motivo": motivo,
+        })
+
+    return crawlers_finais, qtd_ok, alertas, falhas
+
+
+def _gerar_markdown_alerta_github(executado_iso, total_crawlers, total_imoveis, qtd_ok, alertas, falhas, crawlers_finais):
+    icones = {"ok": "✅ OK", "alerta": "⚠️ Alerta", "falha": "❌ Falha"}
+    linhas = [
+        f"## Relatório de Execução dos Crawlers — {executado_iso}",
+        "",
+        f"- **Fontes analisadas:** {total_crawlers}",
+        f"- **Saudáveis:** {qtd_ok} | **Alertas:** {len(alertas)} | **Falhas:** {len(falhas)}",
+        f"- **Total de imóveis capturados:** {total_imoveis}",
+        "",
+    ]
+
+    if falhas or alertas:
+        linhas.append("### ⚠️ Fontes que exigem atenção")
+        for f in falhas:
+            linhas.append(f"- ❌ **{f['source']}**: {f['motivo']} (ativos preservados no banco: {f['ativos_no_banco']})")
+        for a in alertas:
+            linhas.append(f"- ⚠️ **{a['source']}**: {a['motivo']}")
+        linhas.append("")
+
+    linhas.extend([
+        "| Status | Imobiliária | Capturados | Ativos no Banco | Tempo | Observação |",
+        "|---|---|---:|---:|---:|---|",
+    ])
+    for c in crawlers_finais:
+        badge = icones.get(c["status"], c["status"])
+        obs = c["motivo"] or "—"
+        linhas.append(
+            f"| {badge} | {c['source']} | {c['total']} | {c['ativos_no_banco']} | {c['tempo']:.2f}s | {obs} |"
+        )
+    return "\n".join(linhas) + "\n"
+
+
+def registrar_execucao_crawlers(diretorio=DEFAULT_DIR):
+    """
+    Lê `dados_imoveis/_relatorio_execucao.json`, compara com os ativos no MongoDB,
+    registra o histórico na collection `crawler_runs` e gera arquivos de resumo/alerta para o GitHub Actions.
+    """
+    caminho_rel = os.path.join(diretorio, "_relatorio_execucao.json")
+    if not os.path.exists(caminho_rel):
         return None
 
-    if any(a in {'--normalizar', '-n'} for a in args):
-        normalizar_base_existente()
-        args = [a for a in args if a not in {'--normalizar', '-n'}]
-        if not args:
-            return None
+    try:
+        with open(caminho_rel, "r", encoding="utf-8") as f:
+            rel = json.load(f)
+    except Exception as e:
+        print(f"Aviso ao ler relatório de execução '{caminho_rel}': {e}")
+        return None
 
-    if any(a in {'--todos', '-t', '--all', '-a'} for a in args):
-        return arquivos_disponiveis
+    executado_iso = rel.get("executado_em") or datetime.now(timezone.utc).isoformat()
+    try:
+        executado_dt = datetime.fromisoformat(executado_iso.replace("Z", "+00:00"))
+    except ValueError:
+        executado_dt = datetime.now(timezone.utc)
 
-    return _resolver_lista_argumentos(args, arquivos_disponiveis)
+    ativos_por_fonte = _obter_contagem_ativos_por_fonte()
+    crawlers_finais, qtd_ok, alertas, falhas = _classificar_crawlers_relatorio(
+        rel.get("crawlers") or [],
+        ativos_por_fonte,
+    )
+
+    total_crawlers = len(crawlers_finais)
+    total_imoveis = int(rel.get("total_imoveis") or 0)
+    resumo_saude = {"ok": qtd_ok, "alerta": len(alertas), "falha": len(falhas)}
+
+    doc_run = {
+        "executado_em": executado_dt,
+        "duracao_total_s": float(rel.get("duracao_total_s") or 0.0),
+        "total_crawlers": total_crawlers,
+        "total_imoveis": total_imoveis,
+        "resumo_saude": resumo_saude,
+        "crawlers": crawlers_finais,
+    }
+    if crawler_runs_collection is not None:
+        try:
+            crawler_runs_collection.insert_one(dict(doc_run))
+            print(f"-> Telemetria salva em 'crawler_runs' ({qtd_ok} OK, {len(alertas)} alerta(s), {len(falhas)} falha(s)).")
+        except Exception as e:
+            print(f"Aviso ao salvar telemetria em 'crawler_runs': {e}")
+
+    md_alerta = _gerar_markdown_alerta_github(
+        executado_iso, total_crawlers, total_imoveis, qtd_ok, alertas, falhas, crawlers_finais
+    )
+    status_final = {
+        "executado_em": executado_iso,
+        "total_crawlers": total_crawlers,
+        "total_imoveis": total_imoveis,
+        "ok": qtd_ok,
+        "alertas": alertas,
+        "falhas": falhas,
+        "tem_falhas": len(falhas) > 0,
+        "tem_alertas": len(alertas) > 0,
+    }
+
+    try:
+        with open(os.path.join(diretorio, "_alerta_github.md"), "w", encoding="utf-8") as f:
+            f.write(md_alerta)
+        with open(os.path.join(diretorio, "_status_final.json"), "w", encoding="utf-8") as f:
+            json.dump(status_final, f, ensure_ascii=False, indent=2)
+    except IOError as e:
+        print(f"Aviso ao gravar arquivos de resumo do GitHub Actions: {e}")
+
+    return status_final
 
 
 def main():
     sincronizar_base_historica()
     arquivos_disponiveis = listar_arquivos_disponiveis()
     args = sys.argv[1:]
+    deve_normalizar = False
 
     if args:
-        arquivos_para_processar = _processar_argumentos_cli(args, arquivos_disponiveis)
+        arquivos_para_processar, deve_normalizar = _processar_argumentos_cli(args, arquivos_disponiveis)
         if arquivos_para_processar is None:
             return
     else:
         arquivos_para_processar = menu_interativo(arquivos_disponiveis)
 
-    if not arquivos_para_processar:
+    if arquivos_para_processar:
+        print(f"\nIniciando carga de {len(arquivos_para_processar)} arquivo(s) selecionado(s)...")
+        sucessos = sum(1 for arq in arquivos_para_processar if carregar_arquivo(arq))
+
+        print("\n" + "=" * 50)
+        print(f"Finalizado: {sucessos}/{len(arquivos_para_processar)} arquivo(s) processados com sucesso.")
+    elif not deve_normalizar:
         print("Nenhum arquivo selecionado para envio.")
         return
 
-    print(f"\nIniciando carga de {len(arquivos_para_processar)} arquivo(s) selecionado(s)...")
-    sucessos = sum(1 for arq in arquivos_para_processar if carregar_arquivo(arq))
-
-    print("\n" + "=" * 50)
-    print(f"Finalizado: {sucessos}/{len(arquivos_para_processar)} arquivo(s) processados com sucesso.")
+    if deve_normalizar:
+        normalizar_base_existente()
 
     resumo_final = obter_resumo_banco()
     if resumo_final:
         print(f"Status Atual do Banco: {resumo_final['ativos']} ativos | {resumo_final['descontinuados']} históricos/descontinuados (Total: {resumo_final['total']})")
-    print("=" * 50)
+        print("=" * 50)
+
+    registrar_execucao_crawlers()
 
 
 if __name__ == "__main__":

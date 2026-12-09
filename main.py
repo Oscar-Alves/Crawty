@@ -3,6 +3,7 @@ import json
 import logging
 import time
 import unicodedata
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from crawlers import (
@@ -68,41 +69,59 @@ def executar_crawler(crawler_class, source_name, output_dir=OUTPUT_DIR):
     """
     Função wrapper para instanciar, rodar e salvar imediatamente o JSON individual do crawler.
     """
+    start_time = time.time()
     try:
         print(f"> Iniciando Crawler: {source_name}...")
-        start_time = time.time()
-        
+
         crawler = crawler_class()
-        imoveis = crawler.buscar_imoveis()
-        
+        imoveis = crawler.buscar_imoveis() or []
+
         # Marca a fonte em cada imóvel
         for imovel in imoveis:
             imovel['crawler_source'] = source_name
-            
+
         duration = time.time() - start_time
         print(f"> Finalizado {source_name}. Capturados: {len(imoveis)} em {duration:.2f}s")
-        
+
+        if len(imoveis) == 0:
+            return {
+                "source": source_name,
+                "crawler_class": crawler_class.__name__,
+                "arquivo": None,
+                "total": 0,
+                "tempo": round(duration, 2),
+                "sucesso": False,
+                "status": "falha",
+                "motivo": "Retornou 0 imóveis",
+            }
+
         # Salva o arquivo individual imediatamente após o processamento
         slug = gerar_slug(source_name)
         caminho_arquivo = os.path.join(output_dir, f"imoveis_{slug}.json")
         salvar_dados(caminho_arquivo, imoveis)
-        
+
         return {
             "source": source_name,
+            "crawler_class": crawler_class.__name__,
             "arquivo": caminho_arquivo,
             "total": len(imoveis),
-            "tempo": duration,
-            "sucesso": True
+            "tempo": round(duration, 2),
+            "sucesso": True,
+            "status": "ok",
+            "motivo": "",
         }
     except Exception as e:
+        duration = time.time() - start_time
         print(f"ERRO CRÍTICO no crawler {source_name}: {e}")
         return {
             "source": source_name,
+            "crawler_class": crawler_class.__name__,
             "arquivo": None,
             "total": 0,
-            "tempo": 0.0,
+            "tempo": round(duration, 2),
             "sucesso": False,
-            "erro": str(e)
+            "status": "falha",
+            "motivo": str(e),
         }
 
 def main():
@@ -152,17 +171,44 @@ def main():
 
     total_time = time.time() - start_global
     total_imoveis = sum(r["total"] for r in resumos)
+    resumos_ordenados = sorted(resumos, key=lambda x: x["source"])
+    falhas = [r for r in resumos_ordenados if r.get("status") == "falha" or not r.get("sucesso")]
+
+    relatorio = {
+        "executado_em": datetime.now(timezone.utc).isoformat(),
+        "duracao_total_s": round(total_time, 2),
+        "total_crawlers": len(resumos_ordenados),
+        "total_imoveis": total_imoveis,
+        "resumo_saude": {
+            "ok": len(resumos_ordenados) - len(falhas),
+            "alerta": 0,
+            "falha": len(falhas),
+        },
+        "crawlers": resumos_ordenados,
+    }
+    caminho_relatorio = os.path.join(OUTPUT_DIR, "_relatorio_execucao.json")
+    try:
+        with open(caminho_relatorio, "w", encoding="utf-8") as f:
+            json.dump(relatorio, f, ensure_ascii=False, indent=2)
+    except IOError as e:
+        print(f"Aviso: não foi possível salvar relatório de execução: {e}")
 
     print("\n" + "=" * 70)
     print("RESUMO DA EXECUÇÃO")
     print("=" * 70)
-    for r in sorted(resumos, key=lambda x: x["source"]):
+    for r in resumos_ordenados:
         status = "OK" if r["sucesso"] else "FALHA"
         arquivo = r["arquivo"] or "Nenhum"
-        print(f"[{status}] {r['source']:<22} | {r['total']:>5} imóveis | {r['tempo']:>6.2f}s | {arquivo}")
+        detalhe = f" | Motivo: {r['motivo']}" if r.get("motivo") else ""
+        print(f"[{status}] {r['source']:<22} | {r['total']:>5} imóveis | {r['tempo']:>6.2f}s | {arquivo}{detalhe}")
     print("=" * 70)
+    if falhas:
+        print(f"ATENÇÃO: {len(falhas)} crawler(s) apresentaram FALHA:")
+        for f_item in falhas:
+            print(f"  - {f_item['source']}: {f_item.get('motivo') or 'Erro desconhecido'}")
+        print("=" * 70)
     print(f"Total geral capturado: {total_imoveis} imóveis em {total_time:.2f}s")
-    print(f"Todos os arquivos individuais foram salvos no diretório '{OUTPUT_DIR}/'.")
+    print(f"Relatório técnico salvo em '{caminho_relatorio}'.")
     print("Utilize 'python loader_mongo.py' para selecionar quais arquivos enviar ao MongoDB.")
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import html
 import re
 import unicodedata
 from typing import Dict, Any, Tuple, Optional
@@ -28,6 +29,14 @@ SUBTIPO_GALPAO = "Galpão/Depósito"
 CHAVE_PONTO_COMERCIAL = "ponto comercial"
 
 
+def _limpar_texto_bruto(texto: Optional[str]) -> str:
+    if texto is None:
+        return ""
+    desescapado = html.unescape(html.unescape(str(texto)))
+    sem_nbsp = re.sub(r"&nbsp;?", " ", desescapado, flags=re.IGNORECASE).replace("\xa0", " ")
+    return re.sub(r"\s+", " ", sem_nbsp).strip()
+
+
 def _remover_acentos(texto: str) -> str:
     if not texto:
         return ""
@@ -36,7 +45,7 @@ def _remover_acentos(texto: str) -> str:
 
 
 def _chave_comparacao(texto: str) -> str:
-    limpo = _remover_acentos(texto).lower().strip()
+    limpo = _remover_acentos(_limpar_texto_bruto(texto)).lower().strip()
     limpo = re.sub(r"[^a-z0-9\s]", " ", limpo)
     return re.sub(r"\s+", " ", limpo).strip()
 
@@ -54,6 +63,13 @@ CIDADES_CANONICAS = {
     "resende costa": "Resende Costa",
     "coronel xavier chaves": "Coronel Xavier Chaves",
     "ritapolis": "Ritápolis",
+    "rirapolis": "Ritápolis",
+    "andrelandia": "Andrelândia",
+    "divinopolis": "Divinópolis",
+    "entre rios de minas": "Entre Rios de Minas",
+    "guarani": "Guarani",
+    "juatuba": "Juatuba",
+    "ribeirao vermelho": "Ribeirão Vermelho",
     "antonio carlos": "Antônio Carlos",
     "nazareno": "Nazareno",
     "itutinga": "Itutinga",
@@ -337,36 +353,166 @@ BAIRROS_CANONICOS = {
     "condominio morada do sol": "Condomínio Morada do Sol",
     "loteamento balneario da capela": "Loteamento Balneário da Capela",
     "loteamento residencial colinas": "Loteamento Residencial Colinas",
+    # Padronizações adicionais e correções de variações recorrentes
+    "pio xll": "Pio XII",
+    "bomfim": "Bonfim",
+    "caeira": "Caieiras",
+    "caeiras": "Caieiras",
+    "tijuco": "Tejuco",
+    "campana dell vento": "Campana Del Vento",
+    "campanas del vento": "Campana Del Vento",
+    "colonia": "Colônia do Marçal",
+    "vila santa teresinha": "Vila Santa Terezinha",
+    "villa del rei": "Vila Del Rei",
+    "villa tiradentes": "Vila Tiradentes",
+    "varzea de faria": "Várzea do Faria",
+    "parque real bonfim": "Parque Real",
+    "condominio recanto da serra colonia": BAIRRO_RECANTO_DA_SERRA,
+    "condominio colinas dos inconfidentes": "Colinas dos Inconfidentes",
+    "cond terra dos cuiabas": "Terra dos Cuiabás",
+    "condominio dos cuiabas": "Terra dos Cuiabás",
+    "cond maria barbosa": "Condomínio Maria Barbosa",
+    "alto de fatima": "Alto de Fátima",
+    "vila fatima": "Vila Fátima",
+    "n sra conceicao": "Nossa Senhora da Conceição",
+    "jose operario": "São José Operário",
+    "jardins coloniais": BAIRRO_JARDIM_COLONIA,
+    "jardim da serra": "Jardins da Serra",
+    "loteamento cidade universitaria": "Cidade Universitária",
+    "loteamento jardim das acacias": "Jardim das Acácias",
+    "loteamento nova colonia": "Nova Colônia",
+    "residencial nova colonia": "Nova Colônia",
+    "loteamento novo horizonte": "Novo Horizonte",
+    "loteamento parque bela vista": "Parque Bela Vista",
+    "loteamento sao martinho": "São Martinho",
+    "residencial sao martinho colonia do marcal": "São Martinho",
+    "loteamento vicentini": "Residencial Vicentini",
+    "loteamento vista da serra": "Vista da Serra",
+    "residencial vista da serra": "Vista da Serra",
+    "loteamento quinta barroca": "Quinta Barroca",
+    "loteamento passaredo": "Residencial Passaredo",
+    "residencial parque dos ipes": "Parque dos Ipês",
+    "parque dos ipes": "Parque dos Ipês",
+    "parque dos bandeirantes 1": "Parque dos Bandeirantes I",
+    "residencial bandeirantes ii": "Parque dos Bandeirantes II",
+    "residencial mirante tiradentes": "Residencial Mirante de Tiradentes",
+    "park sao joao": "Parque São João del Rei",
+    "br265": "BR 265",
+    "av 08 de dezembro": "Av. Oito de Dezembro",
+    "avenida oito de dezembro": "Av. Oito de Dezembro",
+    "trevo da 8 dezembro": "Av. Oito de Dezembro",
+    "trevo da av 08 de dezembro": "Av. Oito de Dezembro",
+    "av leite de castro": "Av. Leite de Castro",
+    "avenida leite de castro": "Av. Leite de Castro",
+    "distrito caburu": "Caburu",
+    "distrito emboabas": "Emboabas",
+    "distrito do elvas": "Elvas",
+    "distrito do rio das mortes": "Rio das Mortes",
+    "distrito das pitangueiras": "Pitangueiras",
+    "estacao de tiradentes": "Estação",
+    "vitoriano velozo": BAIRRO_BICHINHO,
+    "restiga de baixo": "Restinga de Baixo",
+    "povaodo empaca viagem": "Povoado Empaca Viagem",
+    "povoado januario": "Povoado do Januário",
+    "januario": "Povoado do Januário",
+    "povoado do canela": "Canela",
+    "trevo prados": "Trevo de Prados",
+    "trevo do eloi": "Trevo do Elói",
+    "morro dos ventos bairro parque": "Morro dos Ventos",
+    "morro do capote": "Capote",
+    "recanto da pedras": "Recanto das Pedras",
+    "capao do embira zona rural": "Capão do Embira",
+    "gloria": "Glória",
+    "cassia": "Cássia",
+    "curral novo": "Curral Novo de Minas",
+    "benza": "Benza Home Resort",
 }
 
 PALAVRAS_MINUSCULAS = {"de", "da", "do", "das", "dos", "e", "em", "no", "na", "nos", "nas", "del"}
 ALGARISMOS_ROMANOS = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
-BAIRROS_INVALIDOS = {"nao informado", "n i", "bairro", "fim comercial", "condominio", "undefined"}
+BAIRROS_INVALIDOS = {
+    "nao informado",
+    "n i",
+    "bairro",
+    "fim comercial",
+    "condominio",
+    "undefined",
+    "distrito de",
+    "dom",
+    "entrada",
+    "trevo",
+    "represa",
+    "povoado",
+    "rodovia",
+    "praia",
+    "passa se o ponto",
+}
+TERMOS_ANUNCIO_CIDADE = ("fazenda", "sitio", "chacara", "casa", "lote", "hectare", "apartamento", "imoveis")
+TERMOS_BAIRRO_DESCRICAO = (
+    "casa no ",
+    "casa com ",
+    "chacara com ",
+    "terreno com ",
+    "excelente ",
+    "otimo ",
+    "otimos ",
+    "passa se ",
+    "quartos",
+    "banheiros",
+    "garagem",
+    "piscina",
+    "m2",
+    "ao lado do ",
+    "hectares",
+)
+
+
+def _capitalizar_subtoken(sub: str, forcar_minuscula: bool) -> str:
+    low = sub.lower()
+    if low in ALGARISMOS_ROMANOS:
+        return sub.upper()
+    if low == "br":
+        return "BR"
+    if forcar_minuscula:
+        return low
+    if "'" in sub:
+        partes_ap = sub.split("'", 1)
+        return f"{partes_ap[0].capitalize()}'{partes_ap[1].capitalize()}"
+    return sub.capitalize()
 
 
 def _formatar_titulo_bairro(nome: str) -> str:
     palavras = nome.strip().split()
     resultado = []
     for idx, p in enumerate(palavras):
-        p_lower = p.lower()
-        if p_lower in ALGARISMOS_ROMANOS:
-            resultado.append(p.upper())
-        elif p_lower == "br":
-            resultado.append("BR")
-        elif idx > 0 and p_lower in PALAVRAS_MINUSCULAS:
-            resultado.append(p_lower)
+        if "-" in p:
+            subpartes = p.split("-")
+            formatadas = [_capitalizar_subtoken(sp, False) for sp in subpartes if sp]
+            resultado.append("-".join(formatadas))
         else:
-            resultado.append(p.capitalize())
+            p_lower = p.lower()
+            eh_conectivo = idx > 0 and p_lower in PALAVRAS_MINUSCULAS
+            resultado.append(_capitalizar_subtoken(p, eh_conectivo))
     return " ".join(resultado)
 
 
 def normalizar_cidade(cidade: Optional[str]) -> str:
-    if not cidade or not str(cidade).strip():
+    texto = _limpar_texto_bruto(cidade)
+    if not texto:
         return CIDADE_SJDR
-    texto = str(cidade).strip()
     chave = _chave_comparacao(texto)
+    if not chave:
+        return CIDADE_SJDR
     if chave in CIDADES_CANONICAS:
         return CIDADES_CANONICAS[chave]
+
+    parece_frase = len(texto) > 35 or any(f" {t} " in f" {chave} " for t in TERMOS_ANUNCIO_CIDADE)
+    if parece_frase:
+        for cid_key in sorted(CIDADES_CANONICAS.keys(), key=len, reverse=True):
+            if re.search(rf"\b{re.escape(cid_key)}\b", chave):
+                return CIDADES_CANONICAS[cid_key]
+        return CIDADE_SJDR
+
     return _formatar_titulo_bairro(texto)
 
 
@@ -420,12 +566,78 @@ def _extrair_bairro_parenteses(bairro: str) -> str:
     return parte_b
 
 
+def _eh_bairro_descricao_invalida(bairro: str, chave_b: str) -> bool:
+    if len(bairro) > 50:
+        return True
+    padded = f" {chave_b} "
+    return any(termo in padded for termo in TERMOS_BAIRRO_DESCRICAO)
+
+
+def _extrair_bairro_de_descricao(chave_b: str) -> Optional[str]:
+    chaves_candidatas = sorted(
+        (k for k in BAIRROS_CANONICOS if len(k) >= 6),
+        key=len,
+        reverse=True,
+    )
+    for k in chaves_candidatas:
+        if re.search(rf"\b{re.escape(k)}\b", chave_b):
+            return BAIRROS_CANONICOS[k]
+    return None
+
+
 def _finalizar_nome_bairro(bairro: str, chave_b: str) -> str:
     if chave_b in BAIRROS_CANONICOS:
         return BAIRROS_CANONICOS[chave_b]
-    if bairro.isupper() or bairro.islower():
-        return _formatar_titulo_bairro(bairro)
-    return bairro[0].upper() + bairro[1:]
+    return _formatar_titulo_bairro(bairro)
+
+
+BAIRROS_TIRADENTES = {
+    "César de Pina",
+    "Águas Santas",
+    "Candonga",
+    "Bichinho",
+    "Elvas",
+    "Cuiabá",
+    "Mococa",
+    "Capote",
+    "Recanto da Serra",
+    "Caixa D'Água",
+}
+
+
+def _corrigir_casos_especiais_cidade(
+    bairro: str,
+    cidade: str,
+    logradouro_raw: Optional[str],
+) -> Tuple[str, str, Optional[Tuple[str, str]]]:
+    chave_c = _chave_comparacao(cidade)
+    chave_b = _chave_comparacao(bairro)
+
+    if chave_c == "cuiaba" and chave_b == "sao joao del rei":
+        log_key = _chave_comparacao(logradouro_raw or "")
+        bairro_corr = "Bonfim" if "bonfim" in log_key else BAIRRO_NAO_INFORMADO
+        return bairro, cidade, (bairro_corr, CIDADE_SJDR)
+
+    if chave_c in {"minas gerais", "mg"}:
+        if chave_b in CIDADES_CANONICAS:
+            return bairro, cidade, (BAIRRO_NAO_INFORMADO, CIDADES_CANONICAS[chave_b])
+        return bairro, CIDADE_SJDR, None
+
+    if chave_c == "vila belizario":
+        return bairro, cidade, ("Vila Belizário", CIDADE_SJDR)
+
+    if chave_c == "elvas":
+        bairro_corr = "Elvas" if (not bairro or _eh_bairro_descricao_invalida(bairro, chave_b)) else bairro
+        return bairro_corr, CIDADE_TIRADENTES, None
+
+    if chave_c not in CIDADES_CANONICAS and chave_c in BAIRROS_CANONICOS and (
+        not bairro or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c
+    ):
+        bairro_real = BAIRROS_CANONICOS[chave_c]
+        cidade_real = CIDADE_TIRADENTES if bairro_real in BAIRROS_TIRADENTES else CIDADE_SJDR
+        return bairro_real, cidade_real, (bairro_real, cidade_real)
+
+    return bairro, cidade, None
 
 
 def normalizar_localizacao(
@@ -435,15 +647,17 @@ def normalizar_localizacao(
 ) -> Tuple[str, str]:
     """
     Normaliza o par (bairro, cidade), corrigindo sufixos '/ MG', inversões cidade/bairro,
-    sub-bairros entre parênteses e variações de grafia/acentuação.
+    sub-bairros entre parênteses, entidades HTML e variações de grafia/acentuação.
     """
-    cidade = normalizar_cidade(cidade_raw)
-    bairro = str(bairro_raw or "").strip()
+    cidade_limpa = _limpar_texto_bruto(cidade_raw)
+    cidade = normalizar_cidade(cidade_limpa)
+    bairro = _limpar_texto_bruto(bairro_raw)
 
-    if _chave_comparacao(cidade) == "cuiaba" and _chave_comparacao(bairro) == "sao joao del rei":
-        log_key = _chave_comparacao(logradouro_raw or "")
-        bairro_corr = "Bonfim" if "bonfim" in log_key else BAIRRO_NAO_INFORMADO
-        return bairro_corr, CIDADE_SJDR
+    bairro, cidade, retorno_direto = _corrigir_casos_especiais_cidade(
+        bairro, cidade, logradouro_raw
+    )
+    if retorno_direto is not None:
+        return retorno_direto
 
     bairro, cidade = _separar_sufixo_cidade_uf(bairro, cidade)
     bairro = re.sub(r"\s+", " ", bairro).strip(" ,.-")
@@ -457,8 +671,15 @@ def normalizar_localizacao(
     if not chave_b or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c:
         return BAIRRO_NAO_INFORMADO, cidade
 
-    bairro_final = _finalizar_nome_bairro(bairro, chave_b)
-    if not cidade_raw and bairro_final in {"César de Pina", "Águas Santas", "Candonga"}:
+    if _eh_bairro_descricao_invalida(bairro, chave_b):
+        extraido = _extrair_bairro_de_descricao(chave_b)
+        if not extraido:
+            return BAIRRO_NAO_INFORMADO, cidade
+        bairro_final = extraido
+    else:
+        bairro_final = _finalizar_nome_bairro(bairro, chave_b)
+
+    if not cidade_limpa and bairro_final in {"César de Pina", "Águas Santas", "Candonga"}:
         cidade = CIDADE_TIRADENTES
 
     return bairro_final, cidade
@@ -477,6 +698,7 @@ SUBTIPOS_PADRONIZADOS = {
     "Casa de vila": "Casa de Vila",
     "Duplex/triplex": "Duplex/Triplex",
     "Sítios e chácaras": SUBTIPO_SITIO,
+    "Galpão": SUBTIPO_GALPAO,
 }
 
 SUBTIPOS_RURAIS_MAP = {
@@ -600,10 +822,10 @@ def normalizar_tipo_e_subtipo(
     Normaliza `tipo` nas categorias principais (Casa, Apartamento, Terreno, Comercial, Rural, Kitnet)
     preservando e enriquecendo o detalhe em `subtipo`.
     """
-    subtipo_str = _normalizar_subtipo_inicial(subtipo_raw)
-    tk = _chave_comparacao(str(tipo_raw or "").strip())
+    subtipo_str = _normalizar_subtipo_inicial(_limpar_texto_bruto(subtipo_raw) or None)
+    tk = _chave_comparacao(_limpar_texto_bruto(tipo_raw))
     sk = _chave_comparacao(subtipo_str or "")
-    tit_k = _chave_comparacao(str(titulo_raw or "").strip())
+    tit_k = _chave_comparacao(_limpar_texto_bruto(titulo_raw))
 
     direto = _classificar_por_tipo_direto(tk, sk, subtipo_str)
     if direto is not None:
@@ -673,10 +895,12 @@ def normalizar_imovel(item: Dict[str, Any]) -> Dict[str, Any]:
 
     _sanitizar_campos_numericos(item, extras)
 
-    titulo = str(item.get("titulo") or "").strip()
-    if not titulo or "undefined" in titulo.lower():
+    titulo = _limpar_texto_bruto(item.get("titulo"))
+    if not titulo or "undefined" in titulo.lower() or "em não informado" in titulo.lower() or "em nao informado" in titulo.lower():
         partes_loc = [p for p in [bairro_norm if bairro_norm != BAIRRO_NAO_INFORMADO else None, cidade_norm] if p]
         loc_str = " - ".join(partes_loc)
         item["titulo"] = f"{tipo_norm} em {loc_str}" if loc_str else tipo_norm
+    else:
+        item["titulo"] = titulo
 
     return item

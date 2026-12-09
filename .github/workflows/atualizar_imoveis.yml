@@ -11,6 +11,8 @@ jobs:
   capturar-e-atualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      issues: write
 
     steps:
       - name: Checkout do repositório
@@ -34,4 +36,142 @@ jobs:
         env:
           MONGODB_URL: ${{ secrets.MONGODB_URL }}
           DB_NAME: ${{ secrets.DB_NAME || 'imobiliaria_db' }}
-        run: python loader_mongo.py --todos
+        run: python loader_mongo.py --todos --normalizar
+
+      - name: Publicar Resumo da Execução
+        if: always()
+        run: |
+          if [ -f dados_imoveis/_alerta_github.md ]; then
+            cat dados_imoveis/_alerta_github.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Gerenciar Issue de Alerta de Crawlers
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const statusPath = 'dados_imoveis/_status_final.json';
+            const mdPath = 'dados_imoveis/_alerta_github.md';
+            if (!fs.existsSync(statusPath)) return;
+
+            const status = JSON.parse(fs.readFileSync(statusPath, 'utf8'));
+            const resumoMd = fs.existsSync(mdPath) ? fs.readFileSync(mdPath, 'utf8') : '';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const labelName = 'crawler-alert';
+
+            try {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: labelName,
+                color: 'd93f0b',
+                description: 'Alerta automático de falhas ou quedas nos crawlers'
+              });
+            } catch (e) {
+              if (e.status !== 422) core.warning(`Label não criada: ${e.message}`);
+            }
+
+            const { data: abertas } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: labelName,
+              per_page: 5
+            });
+
+            const temProblema = Boolean(status.tem_falhas || status.tem_alertas);
+            if (temProblema) {
+              const qtdFalhas = (status.falhas || []).length;
+              const qtdAlertas = (status.alertas || []).length;
+              const titulo = `[Alerta Crawlers] ${qtdFalhas} falha(s) / ${qtdAlertas} alerta(s)`;
+              const corpo = `${resumoMd}\n---\n🔗 [Ver log da execução no GitHub Actions](${runUrl})\n`;
+
+              if (abertas.length > 0) {
+                const issueAtual = abertas[0];
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueAtual.number,
+                  title: titulo,
+                  body: corpo
+                });
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueAtual.number,
+                  body: `Nova execução detectou problemas ainda ativos.\n\n${corpo}`
+                });
+              } else {
+                await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title: titulo,
+                  body: corpo,
+                  labels: [labelName]
+                });
+              }
+            } else if (abertas.length > 0) {
+              for (const issue of abertas) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  body: `✅ Todos os crawlers voltaram a operar normalmente!\n\n🔗 [Ver execução](${runUrl})`
+                });
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  state: 'closed'
+                });
+              }
+            }
+
+      - name: Notificar Webhook e Sinalizar Status Final
+        if: always()
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: |
+          python - <<'EOF'
+          import json
+          import os
+          import sys
+          import urllib.request
+
+          status_path = "dados_imoveis/_status_final.json"
+          if not os.path.exists(status_path):
+              print("::warning title=Telemetria ausente::Arquivo _status_final.json não gerado.")
+              sys.exit(1)
+
+          with open(status_path, "r", encoding="utf-8") as f:
+              st = json.load(f)
+
+          for item in st.get("falhas", []):
+              print(f"::error title=Crawler com falha::{item.get('source')}: {item.get('motivo')}")
+          for item in st.get("alertas", []):
+              print(f"::warning title=Crawler em alerta::{item.get('source')}: {item.get('motivo')}")
+
+          webhook = os.getenv("ALERT_WEBHOOK_URL", "").strip()
+          if webhook and (st.get("tem_falhas") or st.get("tem_alertas")):
+              linhas = [f"🚨 **MatchLar — Alerta de Crawlers** ({st.get('executado_em')})"]
+              for item in st.get("falhas", []):
+                  linhas.append(f"❌ {item.get('source')}: {item.get('motivo')}")
+              for item in st.get("alertas", []):
+                  linhas.append(f"⚠️ {item.get('source')}: {item.get('motivo')}")
+              msg = "\n".join(linhas)
+              payload = json.dumps({"content": msg, "text": msg}).encode("utf-8")
+              req = urllib.request.Request(
+                  webhook,
+                  data=payload,
+                  headers={"Content-Type": "application/json", "User-Agent": "MatchLar-Bot"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=10) as resp:
+                      print(f"Webhook notificado (HTTP {resp.status}).")
+              except Exception as exc:
+                  print(f"::warning title=Webhook falhou::{exc}")
+
+          if st.get("tem_falhas"):
+              sys.exit(1)
+          EOF
