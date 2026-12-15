@@ -141,9 +141,9 @@ def main():
         (DomiciliumCrawler, 'Domicilium'),
         (VertentesCrawler, 'Vertentes'),
         (LiderCrawler, 'Líder'),
-        (MarceloCrawler, 'Marcelo Corretor'),
+        # (MarceloCrawler, 'Marcelo Corretor'), # Desativado: domínio marcelocorretordeimoveis.com expirado/estacionado (/lander)
         (KrasisCrawler, 'Krasis'),
-        (CasaMineiraCrawler, 'Casa Mineira'),
+        # (CasaMineiraCrawler, 'Casa Mineira'), # Desativado do CI: bloqueia IPs do GitHub Actions com HTTP 403 (uso manual local se necessário)
         (JFroesCrawler, 'JFróes'),
         (TerraDosImoveisCrawler, 'Terra dos Imóveis'),
         (FocoCrawler, 'Foco'),

@@ -161,6 +161,10 @@ class MarceloCrawler:
             resp = requests.get(f"{self.site_url}/{slug_path}/", headers=DEFAULT_HEADERS, timeout=20)
             if resp.status_code != 200:
                 return coletados
+            if 'window.location.href="/lander"' in resp.text or "window.location.href='/lander'" in resp.text:
+                msg = "Domínio marcelocorretordeimoveis.com fora do ar / estacionado (/lander)"
+                logging.error(msg)
+                raise RuntimeError(msg)
             soup = BeautifulSoup(resp.text, "html.parser")
             self._processar_soup(soup, modalidade, vistos, coletados)
 
@@ -189,6 +193,8 @@ class MarceloCrawler:
                 content_html = r_ajax.json().get("content") or ""
                 if self._processar_soup(BeautifulSoup(content_html, "html.parser"), modalidade, vistos, coletados) == 0:
                     break
+        except RuntimeError:
+            raise
         except Exception:
             logging.exception(f"Erro Marcelo Corretor {modalidade}")
         return coletados

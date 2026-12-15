@@ -145,6 +145,7 @@ def normalizar_base_existente():
             "preco": normalizado.get("preco"),
             "area_util": normalizado.get("area_util"),
             "area_total": normalizado.get("area_total"),
+            "link": normalizado.get("link"),
             "fotos": normalizado.get("fotos", []),
             "extras": normalizado.get("extras", {}),
         }

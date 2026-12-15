@@ -87,7 +87,8 @@ const ImovelCard = ({ imovel }) => {
                     loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     onError={(e) => {
-                        e.target.src = FOTO_FALLBACK;
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = FOTO_FALLBACK;
                     }}
                 />
                 <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">

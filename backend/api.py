@@ -30,7 +30,7 @@ try:
         serializar_corretor_publico,
         obter_corretor_atual,
     )
-    from foto_utils import normalizar_url_foto
+    from foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
     from corretor_service import (
         construir_filtro_carteira_corretor,
         verificar_permissao_imovel,
@@ -63,7 +63,7 @@ except ImportError:
         serializar_corretor_publico,
         obter_corretor_atual,
     )
-    from backend.foto_utils import normalizar_url_foto
+    from backend.foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
     from backend.corretor_service import (
         construir_filtro_carteira_corretor,
         verificar_permissao_imovel,
@@ -131,6 +131,8 @@ def converter_mongo_para_dict(imovel: Dict[str, Any]) -> Dict[str, Any]:
     fotos = imovel.get("fotos")
     if isinstance(fotos, list):
         imovel["fotos"] = [normalizar_url_foto(f) for f in fotos if f]
+    if imovel.get("imobiliaria") == "Terra dos Imóveis":
+        imovel["link"] = normalizar_link_terra_dos_imoveis(imovel)
     return imovel
 
 

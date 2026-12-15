@@ -3,9 +3,9 @@ import re
 import unicodedata
 from typing import Dict, Any, Tuple, Optional
 try:
-    from foto_utils import normalizar_url_foto
+    from foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
 except ImportError:
-    from backend.foto_utils import normalizar_url_foto
+    from backend.foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
 
 CIDADE_SJDR = "São João del Rei"
 CIDADE_TREMEMBE = "Tremembé"
@@ -892,6 +892,9 @@ def normalizar_imovel(item: Dict[str, Any]) -> Dict[str, Any]:
     fotos_raw = item.get("fotos")
     if isinstance(fotos_raw, list):
         item["fotos"] = [normalizar_url_foto(f) for f in fotos_raw if f]
+
+    if item.get("imobiliaria") == "Terra dos Imóveis":
+        item["link"] = normalizar_link_terra_dos_imoveis(item)
 
     _sanitizar_campos_numericos(item, extras)
 
