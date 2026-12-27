@@ -3,10 +3,11 @@ import re
 import unicodedata
 from typing import Dict, Any, Tuple, Optional
 try:
-    from foto_utils import normalizar_url_foto
+    from foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
 except ImportError:
-    from backend.foto_utils import normalizar_url_foto
+    from backend.foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
 
+MAX_FOTOS_IMOVEL = 10
 CIDADE_SJDR = "São João del Rei"
 CIDADE_TREMEMBE = "Tremembé"
 CIDADE_TIRADENTES = "Tiradentes"
@@ -112,7 +113,210 @@ CIDADES_CANONICAS = {
     "souto soares": "Souto Soares",
     "centenario do sul": "Centenário do Sul",
     "taguatinga": "Taguatinga",
+    # Vale do Paraíba / Litoral Norte SP / Região Metropolitana SP
+    "sao jose dos campos": "São José dos Campos",
+    "sjc": "São José dos Campos",
+    "jacarei": "Jacareí",
+    "taubate": "Taubaté",
+    "cacapava": "Caçapava",
+    "pindamonhangaba": "Pindamonhangaba",
+    "guaratingueta": "Guaratinguetá",
+    "lorena": "Lorena",
+    "cruzeiro": "Cruzeiro",
+    "campos do jordao": "Campos do Jordão",
+    "santa branca": "Santa Branca",
+    "paraibuna": "Paraibuna",
+    "igarata": "Igaratá",
+    "jambeiro": "Jambeiro",
+    "monteiro lobato": "Monteiro Lobato",
+    "sao bento do sapucai": "São Bento do Sapucaí",
+    "santo antonio do pinhal": "Santo Antônio do Pinhal",
+    "caraguatatuba": "Caraguatatuba",
+    "sao sebastiao": "São Sebastião",
+    "ubatuba": "Ubatuba",
+    "ilhabela": "Ilhabela",
+    "mogi das cruzes": "Mogi das Cruzes",
+    "guararema": "Guararema",
+    "santa isabel": "Santa Isabel",
+    "sao paulo": "São Paulo",
+    "guarulhos": "Guarulhos",
+    "atibaia": "Atibaia",
+    "campinas": "Campinas",
+    "santos": "Santos",
+    "bertioga": "Bertioga",
+    "salesopolis": "Salesópolis",
+    "redencao da serra": "Redenção da Serra",
+    "natividade da serra": "Natividade da Serra",
+    "sao luiz do paraitinga": "São Luiz do Paraitinga",
+    "sao luis do paraitinga": "São Luiz do Paraitinga",
+    "cunha": "Cunha",
+    "potim": "Potim",
+    "aparecida": "Aparecida",
+    "cachoeira paulista": "Cachoeira Paulista",
+    "roseira": "Roseira",
+    "lagoinha": "Lagoinha",
+    "piquete": "Piquete",
+    "aruja": "Arujá",
+    "suzano": "Suzano",
+    "poa": "Poá",
+    "mairipora": "Mairiporã",
+    "nazare paulista": "Nazaré Paulista",
+    "joanopolis": "Joanópolis",
+    "piracaia": "Piracaia",
+    "itatiaia": "Itatiaia",
+    "itanhaem": "Itanhaém",
+    "sao bernardo do campo": "São Bernardo do Campo",
+    "uberaba": "Uberaba",
+    "jandira": "Jandira",
+    "peruibe": "Peruíbe",
+    "santana de parnaiba": "Santana de Parnaíba",
+    "barueri": "Barueri",
+    "canas": "Canas",
 }
+
+ESTADOS_NOMES_PARA_UF = {
+    "minas gerais": "MG",
+    "mg": "MG",
+    "sao paulo": "SP",
+    "sp": "SP",
+    "rio de janeiro": "RJ",
+    "rj": "RJ",
+    "espirito santo": "ES",
+    "es": "ES",
+    "bahia": "BA",
+    "ba": "BA",
+    "goias": "GO",
+    "go": "GO",
+    "parana": "PR",
+    "pr": "PR",
+    "distrito federal": "DF",
+    "df": "DF",
+    "santa catarina": "SC",
+    "sc": "SC",
+    "rio grande do sul": "RS",
+    "rs": "RS",
+}
+
+_CIDADES_SP_KEYS = {
+    "tremembe",
+    "braganca paulista",
+    "sao jose dos campos",
+    "sjc",
+    "jacarei",
+    "taubate",
+    "cacapava",
+    "pindamonhangaba",
+    "guaratingueta",
+    "lorena",
+    "cruzeiro",
+    "campos do jordao",
+    "santa branca",
+    "paraibuna",
+    "igarata",
+    "jambeiro",
+    "monteiro lobato",
+    "sao bento do sapucai",
+    "santo antonio do pinhal",
+    "caraguatatuba",
+    "sao sebastiao",
+    "ubatuba",
+    "ilhabela",
+    "mogi das cruzes",
+    "guararema",
+    "santa isabel",
+    "sao paulo",
+    "guarulhos",
+    "atibaia",
+    "campinas",
+    "santos",
+    "bertioga",
+    "salesopolis",
+    "redencao da serra",
+    "natividade da serra",
+    "sao luiz do paraitinga",
+    "sao luis do paraitinga",
+    "cunha",
+    "potim",
+    "aparecida",
+    "cachoeira paulista",
+    "roseira",
+    "lagoinha",
+    "piquete",
+    "aruja",
+    "suzano",
+    "poa",
+    "mairipora",
+    "nazare paulista",
+    "joanopolis",
+    "piracaia",
+    "itanhaem",
+    "sao bernardo do campo",
+    "jandira",
+    "peruibe",
+    "santana de parnaiba",
+    "barueri",
+    "canas",
+}
+
+_CIDADES_OUTROS_UFS = {
+    "rio de janeiro": "RJ",
+    "niteroi": "RJ",
+    "cabo frio": "RJ",
+    "itaguai": "RJ",
+    "sao pedro da aldeia": "RJ",
+    "itatiaia": "RJ",
+    "caldas novas": "GO",
+    "salvador": "BA",
+    "ilheus": "BA",
+    "souto soares": "BA",
+    "centenario do sul": "PR",
+    "taguatinga": "DF",
+}
+
+CIDADE_PARA_ESTADO: Dict[str, str] = {}
+for _chave_cid, _nome_cid in CIDADES_CANONICAS.items():
+    if _chave_cid in _CIDADES_SP_KEYS:
+        _uf = "SP"
+    elif _chave_cid in _CIDADES_OUTROS_UFS:
+        _uf = _CIDADES_OUTROS_UFS[_chave_cid]
+    else:
+        _uf = "MG"
+    CIDADE_PARA_ESTADO[_chave_cid] = _uf
+    CIDADE_PARA_ESTADO[_chave_comparacao(_nome_cid)] = _uf
+
+
+def inferir_estado_cidade(cidade: Optional[str], estado_raw: Optional[str] = None) -> str:
+    """
+    Infere a UF (ex.: 'MG', 'SP') a partir do nome da cidade ou de uma string de estado.
+    """
+    if cidade:
+        chave_cid = _chave_comparacao(cidade)
+        if chave_cid in CIDADE_PARA_ESTADO:
+            return CIDADE_PARA_ESTADO[chave_cid]
+
+    if estado_raw:
+        chave_uf = _chave_comparacao(estado_raw)
+        if chave_uf in ESTADOS_NOMES_PARA_UF:
+            return ESTADOS_NOMES_PARA_UF[chave_uf]
+        if len(chave_uf) == 2 and chave_uf.isalpha():
+            return chave_uf.upper()
+
+    return ""
+
+
+def obter_cidades_canonicas_por_estado(uf: str) -> list:
+    """
+    Retorna os nomes canônicos de todas as cidades mapeadas para a UF informada.
+    """
+    uf_norm = (uf or "").strip().upper()
+    if not uf_norm:
+        return []
+    cidades = {
+        nome_cid
+        for chave_cid, nome_cid in CIDADES_CANONICAS.items()
+        if CIDADE_PARA_ESTADO.get(chave_cid) == uf_norm
+    }
+    return sorted(cidades)
 
 # Bairros macro que, quando aparecem junto de um loteamento/sub-bairro entre parênteses,
 # cedem lugar ao nome específico do loteamento/sub-bairro.
@@ -426,6 +630,94 @@ BAIRROS_CANONICOS = {
     "cassia": "Cássia",
     "curral novo": "Curral Novo de Minas",
     "benza": "Benza Home Resort",
+    # São José dos Campos e Jacareí (principais variações)
+    "jardim aquarius": "Jardim Aquarius",
+    "jd aquarius": "Jardim Aquarius",
+    "parque residencial aquarius": "Jardim Aquarius",
+    "urbanova": "Urbanova",
+    "urbanova i": "Urbanova",
+    "vila ema": "Vila Ema",
+    "vila adyana": "Vila Adyana",
+    "vila adiana": "Vila Adyana",
+    "jardim esplanada": "Jardim Esplanada",
+    "jd esplanada": "Jardim Esplanada",
+    "jardim esplanada ii": "Jardim Esplanada II",
+    "jardim apolo": "Jardim Apolo",
+    "jardim apolo i": "Jardim Apolo I",
+    "jardim apolo ii": "Jardim Apolo II",
+    "jardim das industrias": "Jardim das Indústrias",
+    "jd das industrias": "Jardim das Indústrias",
+    "jardim satelite": "Jardim Satélite",
+    "jd satelite": "Jardim Satélite",
+    "bosque dos eucaliptos": "Bosque dos Eucaliptos",
+    "parque industrial": "Parque Industrial",
+    "pq industrial": "Parque Industrial",
+    "campos de sao jose": "Campos de São José",
+    "vista verde": "Vista Verde",
+    "eugenio de melo": "Eugênio de Melo",
+    "eugenio de mello": "Eugênio de Melo",
+    "santana": "Santana",
+    "vila industrial": "Vila Industrial",
+    "vila tatetuba": "Vila Tatetuba",
+    "monte castelo": "Monte Castelo",
+    "jardim oswaldo cruz": "Jardim Oswaldo Cruz",
+    "jardim sao dimas": "Jardim São Dimas",
+    "jardim america": "Jardim América",
+    "jardim paulista": "Jardim Paulista",
+    "jardim oriente": "Jardim Oriente",
+    "jardim morumbi": "Jardim Morumbi",
+    "jardim colonial": "Jardim Colonial",
+    "jardim portugal": "Jardim Portugal",
+    "jardim das colinas": "Jardim das Colinas",
+    "jardim golfe": "Jardim do Golfe",
+    "jardim do golfe": "Jardim do Golfe",
+    "alphaville": "Alphaville",
+    "condominio residencial alphaville": "Alphaville",
+    "condominio residencial alphaville i": "Alphaville I",
+    "condominio residencial alphaville ii": "Alphaville II",
+    "flamboyant": "Parque Residencial Flamboyant",
+    "parque residencial flamboyant": "Parque Residencial Flamboyant",
+    "31 de marco": "31 de Março",
+    "conjunto residencial trinta e um de marco": "31 de Março",
+    "conjunto residencial esplanada do sol": "Esplanada do Sol",
+    "portal dos passaros": "Portal dos Pássaros",
+    "condominio recanto santa barbara": "Recanto Santa Bárbara",
+    "recanto santa barbara residencial": "Recanto Santa Bárbara",
+    "condominio residencial mirante do vale": "Mirante do Vale",
+    "jardim residencial doutor lessa": "Jardim Dr. Lessa",
+    "jardim doutor lessa": "Jardim Dr. Lessa",
+    "jardim altavila": "Jardim Altavila",
+    "vila branca": "Villa Branca",
+    "villa branca": "Villa Branca",
+    "loteamento villa branca": "Villa Branca",
+    "jardim california": "Jardim Califórnia",
+    "jardim santa maria": "Jardim Santa Maria",
+    "mirante do vale": "Mirante do Vale",
+    "parque santo antonio": "Parque Santo Antônio",
+    "parque santo anotonio": "Parque Santo Antônio",
+    "jardim maria amelia": "Jardim Maria Amélia",
+    "loteamento jardim sol nascente": "Jardim Sol Nascente",
+    "jardim sol nascente": "Jardim Sol Nascente",
+    "parque meia lua": "Parque Meia Lua",
+    "cidade jardim": "Cidade Jardim",
+    "jardim florida": "Jardim Flórida",
+    "jardim mesquita": "Jardim Mesquita",
+    "jardim elza maria": "Jardim Elza Maria",
+    "jardim das oliveiras": "Jardim das Oliveiras",
+    "jardim santa marina": "Jardim Santa Marina",
+    "parque california": "Parque Califórnia",
+    "parque brasil": "Parque Brasil",
+    "parque itamaraty": "Parque Itamaraty",
+    "aviao": "Jardim Avião",
+    "chacaras reunidas": "Chácaras Reunidas",
+    "putim": "Putim",
+    "torrao de ouro": "Torrão de Ouro",
+    "residencial uniao": "Residencial União",
+    "parque novo horizonte": "Parque Novo Horizonte",
+    "jardim motorama": "Jardim Motorama",
+    "parque residencial uniao": "Residencial União",
+    "jardim sao jose": "Jardim São José",
+    "sao francisco xavier": "São Francisco Xavier",
 }
 
 PALAVRAS_MINUSCULAS = {"de", "da", "do", "das", "dos", "e", "em", "no", "na", "nos", "nas", "del"}
@@ -695,10 +987,30 @@ def normalizar_bairro(bairro_raw: Optional[str], cidade_raw: Optional[str] = Non
 
 SUBTIPOS_PADRONIZADOS = {
     "Casa de condomínio": "Casa de Condomínio",
+    "Casa em condomínio": "Casa de Condomínio",
+    "Casa em Condomínio": "Casa de Condomínio",
     "Casa de vila": "Casa de Vila",
+    "Casa térrea": "Casa Térrea",
     "Duplex/triplex": "Duplex/Triplex",
     "Sítios e chácaras": SUBTIPO_SITIO,
     "Galpão": SUBTIPO_GALPAO,
+    "Galpão / Barracão": SUBTIPO_GALPAO,
+    "Galpão/Depósito/Armazém": SUBTIPO_GALPAO,
+    "Armazém": SUBTIPO_GALPAO,
+    "Conjunto comercial": SUBTIPO_SALA_COMERCIAL,
+    "Conjunto Comercial": SUBTIPO_SALA_COMERCIAL,
+    "Salas Comerciais": SUBTIPO_SALA_COMERCIAL,
+    "Sala": SUBTIPO_SALA_COMERCIAL,
+    "Salao": "Salão Comercial",
+    "Salão": "Salão Comercial",
+    "Loja/Salão": "Loja",
+    "Ponto": SUBTIPO_PONTO_COMERCIAL,
+    "Imovel Comercial": SUBTIPO_PONTO_COMERCIAL,
+    "Imóvel Comercial": SUBTIPO_PONTO_COMERCIAL,
+    "Imóvel comercial": SUBTIPO_PONTO_COMERCIAL,
+    "Prédio comercial": "Prédio Comercial",
+    "Area": "Área",
+    "Kit Net": "Kitnet",
 }
 
 SUBTIPOS_RURAIS_MAP = {
@@ -713,8 +1025,19 @@ TIPOS_COMERCIAIS_KEYS = {
     "comercial",
     "comercio e industria",
     CHAVE_PONTO_COMERCIAL,
+    "ponto",
     "sala comercial",
+    "salao",
+    "salao comercial",
     "galpao",
+    "galpao deposito",
+    "armazem",
+    "barracao",
+    "loja",
+    "predio",
+    "predio comercial",
+    "imovel comercial",
+    "casa comercial",
     "pousada",
     "temporada",
 }
@@ -747,10 +1070,20 @@ def _normalizar_subtipo_inicial(subtipo_raw: Optional[str]) -> Optional[str]:
 def _classificar_comercial(tk: str, subtipo_str: Optional[str]) -> Tuple[str, Optional[str]]:
     defaults = {
         CHAVE_PONTO_COMERCIAL: SUBTIPO_PONTO_COMERCIAL,
+        "ponto": SUBTIPO_PONTO_COMERCIAL,
+        "imovel comercial": SUBTIPO_PONTO_COMERCIAL,
         "sala comercial": SUBTIPO_SALA_COMERCIAL,
+        "salao": "Salão Comercial",
+        "salao comercial": "Salão Comercial",
         "galpao": SUBTIPO_GALPAO,
+        "armazem": SUBTIPO_GALPAO,
+        "barracao": SUBTIPO_GALPAO,
+        "loja": "Loja",
+        "predio": "Prédio",
+        "predio comercial": "Prédio Comercial",
+        "casa comercial": "Casa Comercial",
     }
-    if not subtipo_str and tk in defaults:
+    if (not subtipo_str or subtipo_str == SUBTIPO_PADRAO) and tk in defaults:
         return "Comercial", defaults[tk]
     if tk in {"pousada", "temporada"} and (not subtipo_str or subtipo_str == SUBTIPO_PADRAO):
         return "Comercial", "Pousada"
@@ -766,13 +1099,15 @@ def _obter_subtipo_padrao_ou(subtipo_str: Optional[str], substituto: str) -> str
 def _classificar_por_subtipo_prioritario(
     tk: str, sk: str, subtipo_str: Optional[str]
 ) -> Optional[Tuple[str, Optional[str]]]:
-    if sk == "kitnet" or tk == "kitnet":
+    if sk in {"kitnet", "kit net"} or tk in {"kitnet", "kit net"}:
         return "Kitnet", "Kitnet"
     if sk in SUBTIPOS_RURAIS_MAP:
         return "Rural", SUBTIPOS_RURAIS_MAP[sk]
-    if sk in {"lote", "lote de condominio", "terreno"}:
-        padrao_terreno = "Lote" if tk == "lote" else "Terreno"
+    if sk in {"lote", "lote de condominio", "terreno", "area"}:
+        padrao_terreno = "Área" if sk == "area" else ("Lote" if tk == "lote" else "Terreno")
         return "Terreno", subtipo_str or padrao_terreno
+    if sk in TIPOS_COMERCIAIS_KEYS:
+        return _classificar_comercial(sk, subtipo_str)
     return None
 
 
@@ -782,14 +1117,15 @@ def _classificar_por_tipo_direto(
     por_subtipo = _classificar_por_subtipo_prioritario(tk, sk, subtipo_str)
     if por_subtipo is not None:
         return por_subtipo
-    if tk in {"casa", "chale"}:
+    if tk in {"casa", "chale", "sobrado", "casa em condominio", "casa de condominio", "casa de vila", "edicula"}:
         sub = _obter_subtipo_padrao_ou(subtipo_str, "Chalé") if tk == "chale" else subtipo_str
         return "Casa", sub
     if tk == "apartamento":
         sub = SUBTIPO_PADRAO if subtipo_str == "Apartamento" else subtipo_str
         return "Apartamento", sub
-    if tk in {"lote", "terreno", "terrenos sitios e fazendas"}:
-        sub = _obter_subtipo_padrao_ou(subtipo_str, "Lote") if tk == "lote" else (subtipo_str or "Terreno")
+    if tk in {"lote", "terreno", "area", "terrenos sitios e fazendas"}:
+        padrao_t = "Área" if tk == "area" else ("Lote" if tk == "lote" else "Terreno")
+        sub = _obter_subtipo_padrao_ou(subtipo_str, padrao_t)
         return "Terreno", sub
     if tk in TIPOS_COMERCIAIS_KEYS:
         return _classificar_comercial(tk, subtipo_str)
@@ -877,6 +1213,11 @@ def normalizar_imovel(item: Dict[str, Any]) -> Dict[str, Any]:
     item["bairro"] = bairro_norm
     item["cidade"] = cidade_norm
 
+    estado_norm = inferir_estado_cidade(cidade_norm, item.get("estado") or extras.get("estado"))
+    if estado_norm:
+        item["estado"] = estado_norm
+        extras["estado"] = estado_norm
+
     tipo_norm, subtipo_norm = normalizar_tipo_e_subtipo(
         item.get("tipo"),
         extras.get("subtipo"),
@@ -891,7 +1232,21 @@ def normalizar_imovel(item: Dict[str, Any]) -> Dict[str, Any]:
 
     fotos_raw = item.get("fotos")
     if isinstance(fotos_raw, list):
-        item["fotos"] = [normalizar_url_foto(f) for f in fotos_raw if f]
+        fotos_norm = []
+        fotos_vistas = set()
+        for f in fotos_raw:
+            if not f:
+                continue
+            url_norm = normalizar_url_foto(f)
+            if url_norm and url_norm not in fotos_vistas:
+                fotos_vistas.add(url_norm)
+                fotos_norm.append(url_norm)
+            if len(fotos_norm) >= MAX_FOTOS_IMOVEL:
+                break
+        item["fotos"] = fotos_norm
+
+    if item.get("imobiliaria") == "Terra dos Imóveis":
+        item["link"] = normalizar_link_terra_dos_imoveis(item)
 
     _sanitizar_campos_numericos(item, extras)
 

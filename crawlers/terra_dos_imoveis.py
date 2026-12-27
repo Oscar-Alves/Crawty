@@ -1,5 +1,7 @@
 import logging
+import time
 import requests
+from backend.foto_utils import normalizar_link_terra_dos_imoveis
 from backend.normalizer import normalizar_imovel
 from crawlers.html_utils import extrair_float, extrair_int
 
@@ -25,6 +27,8 @@ class TerraDosImoveisCrawler:
             "Content-Type": "application/json",
             "Authorization": f"Bearer {TERRA_TOKEN}",
         }
+        self.session = requests.Session()
+        self.session.headers.update(self.headers)
 
     def _extrair_nome_campo(self, val, padrao=""):
         if isinstance(val, dict):
@@ -40,7 +44,19 @@ class TerraDosImoveisCrawler:
         subtipo = self._extrair_nome_campo(item.get("subtipo"), "")
         bairro = item.get("bairro") or "Não Informado"
         cidade = item.get("cidade") or "São João del Rei"
+        estado_sigla = (item.get("estadoSigla") or "MG").strip()
+        quartos = extrair_int(item.get("quartos"))
         titulo = item.get("titulo") or f"{tipo} em {bairro}"
+        link = normalizar_link_terra_dos_imoveis({
+            "codigo_original": cod,
+            "modalidade": modalidade_nome,
+            "tipo": tipo,
+            "subtipo": subtipo,
+            "quartos": quartos,
+            "bairro": bairro,
+            "cidade": cidade,
+            "estadoSigla": estado_sigla,
+        })
 
         return normalizar_imovel({
             "id_unico": f"Terra_{cod}",
@@ -52,33 +68,60 @@ class TerraDosImoveisCrawler:
             "preco": extrair_float(item.get("valor")),
             "bairro": bairro,
             "cidade": cidade,
-            "quartos": extrair_int(item.get("quartos")),
+            "quartos": quartos,
             "banheiros": extrair_int(item.get("banheiros")),
             "vagas": extrair_int(item.get("garagens")),
             "area_util": extrair_float(item.get("areaConstruida")),
             "area_total": extrair_float(item.get("areaTerreno")),
-            "link": f"{self.site_url}/imovel/{cod}",
+            "link": link,
             "fotos": item.get("fotos") or [],
             "extras": {
                 "subtipo": subtipo or None,
                 "logradouro": item.get("logradouro"),
                 "numero": item.get("numero"),
                 "suites": extrair_int(item.get("suites")),
+                "estado_sigla": estado_sigla,
             }
         })
 
+    def _post_com_retry(self, url: str, payload: dict, max_tentativas: int = 3, timeout: int = 35):
+        for tentativa in range(1, max_tentativas + 1):
+            try:
+                resp = self.session.post(url, json=payload, timeout=timeout)
+                if resp.status_code in (200, 201):
+                    return resp.json()
+                if resp.status_code == 429 or resp.status_code >= 500:
+                    logging.warning(
+                        "[Terra dos Imóveis] HTTP %s na tentativa %d/%d em %s",
+                        resp.status_code,
+                        tentativa,
+                        max_tentativas,
+                        url,
+                    )
+                else:
+                    logging.error("[Terra dos Imóveis] Erro HTTP %s em %s", resp.status_code, url)
+                    return None
+            except requests.RequestException as exc:
+                logging.warning(
+                    "[Terra dos Imóveis] %s na tentativa %d/%d em %s",
+                    type(exc).__name__,
+                    tentativa,
+                    max_tentativas,
+                    url,
+                )
+            if tentativa < max_tentativas:
+                time.sleep(tentativa * 2)
+        return None
+
     def _obter_total_modalidade(self, modalidade_nome: str) -> int:
-        try:
-            r = requests.post(
-                f"{self.api_base}/cidades/filtrar/tem-imovel",
-                json={"modalidade": modalidade_nome},
-                headers=self.headers,
-                timeout=15,
-            )
-            if r.status_code in (200, 201) and isinstance(r.json(), list):
-                return sum(int(c.get("imoveis") or 0) for c in r.json())
-        except Exception:
-            logging.exception(f"Erro ao obter total de cidades Terra dos Imóveis ({modalidade_nome})")
+        dados = self._post_com_retry(
+            f"{self.api_base}/cidades/filtrar/tem-imovel",
+            {"modalidade": modalidade_nome},
+            max_tentativas=2,
+            timeout=25,
+        )
+        if isinstance(dados, list):
+            return sum(int(c.get("imoveis") or 0) for c in dados)
         return 1500
 
     def _processar_lote(self, lista: list, modalidade_nome: str, vistos: set, destino: list) -> int:
@@ -103,33 +146,26 @@ class TerraDosImoveisCrawler:
 
         while skip < limite:
             url = f"{self.api_base}/imovel/filtrar/skip/{skip}/take/{take}"
-            try:
-                resp = requests.post(
-                    url,
-                    json={"modalidade": [modalidade_nome]},
-                    headers=self.headers,
-                    timeout=20,
-                )
-                if resp.status_code not in (200, 201):
-                    break
-                dados = resp.json()
-                lista = dados.get("imoveis") or []
-                if not lista:
-                    break
-                if self._processar_lote(lista, modalidade_nome, vistos, coletados) == 0:
-                    break
-                skip += take
-            except Exception:
-                logging.exception(f"Erro Terra dos Imóveis {modalidade_nome} skip={skip}")
+            dados = self._post_com_retry(url, {"modalidade": [modalidade_nome]})
+            if not isinstance(dados, dict):
                 break
+            lista = dados.get("imoveis") or []
+            if not lista:
+                break
+            if self._processar_lote(lista, modalidade_nome, vistos, coletados) == 0:
+                break
+            skip += take
 
         return coletados
 
     def buscar_imoveis(self):
         todos = []
         vistos = set()
-        todos.extend(self._coletar_modalidade("VENDA", vistos))
-        todos.extend(self._coletar_modalidade("ALUGUEL", vistos))
+        try:
+            todos.extend(self._coletar_modalidade("VENDA", vistos))
+            todos.extend(self._coletar_modalidade("ALUGUEL", vistos))
+        finally:
+            self.session.close()
         return todos
 
 

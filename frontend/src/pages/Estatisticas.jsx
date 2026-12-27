@@ -18,6 +18,7 @@ import {
 import { getEstatisticas } from "../services/api";
 import { FILTROS_INICIAIS, salvarFiltrosSalvos, salvarPaginaSalva } from "../components/Filtros";
 import { estaAutenticadoCorretor } from "../utils/authCorretor";
+import { META_ESTADOS } from "../utils/estados";
 
 const formatarMoeda = (valor) => {
     if (!valor || valor <= 0) return "—";
@@ -43,6 +44,7 @@ const Estatisticas = () => {
     const [dados, setDados] = useState(null);
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState(null);
+    const [estadoSelecionado, setEstadoSelecionado] = useState("MG");
     const [cidadeSelecionada, setCidadeSelecionada] = useState("São João del Rei");
     const [abaFaixaPreco, setAbaFaixaPreco] = useState("VENDA");
     const [buscaBairro, setBuscaBairro] = useState("");
@@ -59,7 +61,7 @@ const Estatisticas = () => {
             setLoading(true);
             setErro(null);
             try {
-                const res = await getEstatisticas(cidadeSelecionada);
+                const res = await getEstatisticas(cidadeSelecionada, estadoSelecionado);
                 if (ativo) setDados(res);
             } catch (error) {
                 console.error(error);
@@ -77,11 +79,12 @@ const Estatisticas = () => {
         return () => {
             ativo = false;
         };
-    }, [cidadeSelecionada, navigate]);
+    }, [cidadeSelecionada, estadoSelecionado, navigate]);
 
     const navegarComFiltro = (novosFiltros) => {
         const baseFiltros = {
             ...FILTROS_INICIAIS,
+            estado: estadoSelecionado || "",
             cidade: cidadeSelecionada || "",
             ordenar_por: "recente",
             ...novosFiltros,
@@ -89,6 +92,26 @@ const Estatisticas = () => {
         salvarFiltrosSalvos(baseFiltros);
         salvarPaginaSalva(1);
         navigate("/");
+    };
+
+    const cidadesFiltradasPorEstado = useMemo(() => {
+        const todas = dados?.cidades_disponiveis || [];
+        if (!estadoSelecionado) return todas;
+        return todas.filter((c) => c.estado === estadoSelecionado);
+    }, [dados?.cidades_disponiveis, estadoSelecionado]);
+
+    const estadosDisponiveis = useMemo(() => {
+        const lista = dados?.estados_disponiveis || [];
+        if (lista.length > 0) return lista;
+        return [
+            { estado: "MG", ativos: 0 },
+            { estado: "SP", ativos: 0 },
+        ];
+    }, [dados?.estados_disponiveis]);
+
+    const handleTrocarEstado = (novoEstado) => {
+        setEstadoSelecionado(novoEstado);
+        setCidadeSelecionada("");
     };
 
     const bairrosFiltrados = useMemo(() => {
@@ -148,11 +171,50 @@ const Estatisticas = () => {
 
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
                         <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-3.5 py-2">
+                            <span className="block text-[10px] font-bold uppercase tracking-wider text-blue-200 mb-1">
+                                Estado (UF)
+                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    onClick={() => handleTrocarEstado("")}
+                                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                                        !estadoSelecionado
+                                            ? "bg-white text-slate-900 shadow-sm"
+                                            : "bg-white/10 text-blue-100 hover:bg-white/20"
+                                    }`}
+                                >
+                                    Todos
+                                </button>
+                                {estadosDisponiveis.map((item) => {
+                                    const uf = item.estado;
+                                    const ativo = estadoSelecionado === uf;
+                                    const meta = META_ESTADOS[uf];
+                                    return (
+                                        <button
+                                            key={uf}
+                                            type="button"
+                                            onClick={() => handleTrocarEstado(uf)}
+                                            title={meta ? `${meta.nome} — ${meta.regiao}` : uf}
+                                            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                                                ativo
+                                                    ? "bg-blue-500 text-white shadow-sm"
+                                                    : "bg-white/10 text-blue-100 hover:bg-white/20"
+                                            }`}
+                                        >
+                                            {uf}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-3.5 py-2">
                             <label
                                 htmlFor="seletor-cidade-estatisticas"
                                 className="block text-[10px] font-bold uppercase tracking-wider text-blue-200 mb-0.5"
                             >
-                                Recorte Geográfico
+                                Recorte Geográfico {estadoSelecionado ? `(${estadoSelecionado})` : ""}
                             </label>
                             <div className="flex items-center gap-2">
                                 <MapPin size={15} className="text-blue-300 shrink-0" />
@@ -163,9 +225,11 @@ const Estatisticas = () => {
                                     className="bg-transparent text-white font-semibold text-sm focus:outline-none cursor-pointer pr-2"
                                 >
                                     <option value="" className="text-gray-900">
-                                        Todas as Cidades da Região
+                                        {estadoSelecionado
+                                            ? `Todas de ${estadoSelecionado} (${cidadesFiltradasPorEstado.length})`
+                                            : "Todas as Cidades"}
                                     </option>
-                                    {dados?.cidades_disponiveis?.map((c) => (
+                                    {cidadesFiltradasPorEstado.map((c) => (
                                         <option key={c.cidade} value={c.cidade} className="text-gray-900">
                                             {c.cidade} ({c.ativos} ativos)
                                         </option>

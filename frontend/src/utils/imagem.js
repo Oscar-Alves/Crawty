@@ -13,8 +13,8 @@ export const normalizarUrlFoto = (url) => {
     const limpa = url.trim();
     if (!limpa) return FOTO_FALLBACK;
 
-    // Padrão que captura variantes s3.amazonaws.com do Homeclix / crmdataclix
-    const regexS3 = /^https?:\/\/(?:(?:homeclix|crmdataclix)\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com\/homeclix\/|s3(?:\.[a-z0-9-]+)?\.amazonaws\.com\/(?:homeclix|crmdataclix)\/homeclix\/)/i;
+    // Padrão que captura todas as variantes S3 da Homeclix / crmdataclix (com e sem /homeclix/)
+    const regexS3 = /^(?:https?:)?\/{0,2}(?:(?:homeclix|crmdataclix)\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com(?:\/homeclix(?=\/|$))?\/?|s3(?:\.[a-z0-9-]+)?\.amazonaws\.com\/(?:homeclix|crmdataclix)(?:\/homeclix(?=\/|$))?\/?)/i;
     if (regexS3.test(limpa)) {
         return limpa.replace(regexS3, `${BUNNY_CDN_BASE}/`);
     }

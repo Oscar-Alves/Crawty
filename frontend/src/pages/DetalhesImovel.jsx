@@ -71,6 +71,10 @@ const GaleriaFotos = ({ fotos, fotoAtiva, onSelectFoto }) => {
                     src={fotoPrincipal}
                     className="w-full h-full object-contain bg-black"
                     alt="Foto Principal"
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = FOTO_FALLBACK;
+                    }}
                 />
                 {listaFotos.length > 0 && (
                     <div className="absolute bottom-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm">
@@ -92,7 +96,15 @@ const GaleriaFotos = ({ fotos, fotoAtiva, onSelectFoto }) => {
                                     : 'border-transparent opacity-60 hover:opacity-100'
                             }`}
                         >
-                            <img src={foto} className="w-full h-full object-cover" alt="" />
+                            <img
+                                src={foto}
+                                className="w-full h-full object-cover"
+                                alt=""
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = FOTO_FALLBACK;
+                                }}
+                            />
                         </button>
                     ))}
                 </div>

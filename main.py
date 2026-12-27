@@ -1,3 +1,4 @@
+import argparse
 import os
 import json
 import logging
@@ -34,6 +35,49 @@ from crawlers import (
     CarazzaCrawler,
     TrindadeCrawler,
     TerraDosImoveisCrawler,
+    GrotheLimaCrawler,
+    I9ValeCrawler,
+    ImoveisAquariusCrawler,
+    NovellisCrawler,
+    CorretoraNascimentoCrawler,
+    UnikeCrawler,
+    UrbanovaCrawler,
+    I9SelectCrawler,
+    SilverioCrawler,
+    EthosCrawler,
+    MilImoveisCrawler,
+    FabricioLopesCrawler,
+    PremiumImobCrawler,
+    LTImoveisCrawler,
+    ValterGoncalvesCrawler,
+    AssertivaCrawler,
+    PiramideCrawler,
+    EmbaixatrizCrawler,
+    GrupoKazaCrawler,
+    AngelaMCrawler,
+    LuccazaCrawler,
+    HugoImobiliariaCrawler,
+    VistaVerdeCrawler,
+    LigiaGaiosoCrawler,
+    CMCorretoraCrawler,
+    MartinsImobCrawler,
+    CasaImobiliariaCrawler,
+    EmiliaImoveisCrawler,
+    EspacoImobiliarioCrawler,
+    SistemaImoveisSJCCrawler,
+    AmagaiCrawler,
+    AdemirCrawler,
+    AlternativaImoveisCrawler,
+    CrezioImoveisCrawler,
+    MarceloTerraCrawler,
+    RosvaldoImoveisCrawler,
+    VictorianoImoveisCrawler,
+    RiccioCrawler,
+    IndependenceCrawler,
+    PolenCrawler,
+    GilImobCrawler,
+    LisuraCrawler,
+    DuabelasCrawler,
 )
 
 # Diretório padrão para salvar os arquivos individuais de cada crawler
@@ -124,47 +168,125 @@ def executar_crawler(crawler_class, source_name, output_dir=OUTPUT_DIR):
             "motivo": str(e),
         }
 
+TASKS_SJDR = [
+    (CarazzaCrawler, 'Carazza'),
+    (ZanferCrawler, 'Zanfer'),
+    (InvestCrawler, 'Invest'),
+    (ChavesCrawler, 'Chaves'),
+    (VenanciaCrawler, 'Venância'),
+    (FlavioCrawler, 'Flavio Vitor'),
+    (LCImobiliariaCrawler, 'LC Imobiliária'),
+    (DomiciliumCrawler, 'Domicilium'),
+    (VertentesCrawler, 'Vertentes'),
+    (LiderCrawler, 'Líder'),
+    # (MarceloCrawler, 'Marcelo Corretor'), # Desativado: domínio marcelocorretordeimoveis.com expirado/estacionado (/lander)
+    (KrasisCrawler, 'Krasis'),
+    # (CasaMineiraCrawler, 'Casa Mineira'), # Desativado do CI: bloqueia IPs do GitHub Actions com HTTP 403 (uso manual local se necessário)
+    (JFroesCrawler, 'JFróes'),
+    (TerraDosImoveisCrawler, 'Terra dos Imóveis'),
+    (FocoCrawler, 'Foco'),
+    (GuilhermeAugustoCrawler, 'Guilherme Augusto'),
+    (ContinuaCrawler, 'Contínua'),
+    (TrindadeCrawler, 'Trindade'),
+    (ResendeCrawler, 'Resende'),
+    (SigmaCrawler, 'Sigma'),
+    (MendoncaCrawler, 'Mendonça'),
+    (TetoCrawler, 'Teto Imóveis'),
+    (CelsoJrCrawler, 'Celso Jr'),
+    (SavioCrawler, 'Sávio Corretor'),
+]
+
+# Fase 1 + Fase 2 + Fase 3 — Vale do Paraíba (São José dos Campos, Jacareí e região)
+# Intercalado entre todas as plataformas para balancear concorrência e evitar sobrecarga em APIs compartilhadas.
+TASKS_VALE_PARAIBA = [
+    (GrotheLimaCrawler, 'Grothe e Lima'),
+    (RiccioCrawler, 'Riccio Imóveis'),
+    (AlternativaImoveisCrawler, 'Alternativa Imóveis SJC'),
+    (PiramideCrawler, 'Pirâmide Imóveis'),
+    (GrupoKazaCrawler, 'Grupo Kaza'),
+    (AmagaiCrawler, 'Amagai Imóveis'),
+    (AngelaMCrawler, 'Angela M. Imóveis'),
+    (CasaImobiliariaCrawler, 'Casa Imobiliária'),
+    (IndependenceCrawler, 'Independence Imóveis'),
+    (I9ValeCrawler, 'i9vale'),
+    (LuccazaCrawler, 'Luccaza Imóveis'),
+    (CrezioImoveisCrawler, 'Crezio Imóveis'),
+    (AdemirCrawler, 'Ademir Imóveis'),
+    (GilImobCrawler, 'Gil Imob'),
+    (ImoveisAquariusCrawler, 'Imóveis Aquarius'),
+    (EmbaixatrizCrawler, 'Embaixatriz Imóveis'),
+    (HugoImobiliariaCrawler, 'Hugo Imobiliária'),
+    (EmiliaImoveisCrawler, 'Emília Imóveis'),
+    (PolenCrawler, 'Pólen Imobiliária'),
+    (NovellisCrawler, 'Novellis'),
+    (MarceloTerraCrawler, 'Marcelo Terra Imóveis'),
+    (VistaVerdeCrawler, 'Vista Verde Imobiliária'),
+    (CorretoraNascimentoCrawler, 'Corretora Nascimento'),
+    (EspacoImobiliarioCrawler, 'Espaço Imobiliário'),
+    (LisuraCrawler, 'Lisura Imóveis'),
+    (UnikeCrawler, 'Unike Imóveis'),
+    (LigiaGaiosoCrawler, 'Lígia Gaioso Imóveis'),
+    (RosvaldoImoveisCrawler, 'Rosvaldo Imóveis'),
+    (UrbanovaCrawler, 'Urbanova Imóveis'),
+    (SistemaImoveisSJCCrawler, 'Sistema Imóveis SJC'),
+    (DuabelasCrawler, 'Duabelas Imobiliária'),
+    (I9SelectCrawler, 'i9 Select'),
+    (CMCorretoraCrawler, 'CM Corretora Imóveis'),
+    (VictorianoImoveisCrawler, 'Victoriano Imóveis'),
+    (SilverioCrawler, 'Silvério Imobiliária'),
+    (MartinsImobCrawler, 'Martins Assessoria'),
+    (EthosCrawler, 'Ethos Imobiliária'),
+    (MilImoveisCrawler, 'Mil Imóveis'),
+    (FabricioLopesCrawler, 'Fabrício Lopes'),
+    (PremiumImobCrawler, 'Premium Imob'),
+    (LTImoveisCrawler, 'LT Imóveis'),
+    (ValterGoncalvesCrawler, 'Valter Gonçalves'),
+    (AssertivaCrawler, 'Assertiva'),
+]
+
+
+def _selecionar_tasks_por_regiao(regiao):
+    if regiao == "sjdr":
+        return list(TASKS_SJDR)
+    if regiao == "vale_paraiba":
+        return list(TASKS_VALE_PARAIBA)
+    return list(TASKS_SJDR) + list(TASKS_VALE_PARAIBA)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Executa os crawlers do MatchLar.")
+    parser.add_argument(
+        "--regiao",
+        choices=["sjdr", "vale_paraiba", "todas"],
+        default="todas",
+        help="Região de imobiliárias a capturar (padrão: todas).",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=6,
+        help="Número máximo de threads simultâneas (padrão: 6).",
+    )
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+    regiao = args.regiao
+    workers = max(1, args.workers)
+
     start_global = time.time()
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-    # Lista balanceada de crawlers intercalando APIs compartilhadas (Homeclix)
-    # e portais independentes para otimizar concorrência e evitar sobrecarga de rede.
-    tasks = [
-        (CarazzaCrawler, 'Carazza'),
-        (ZanferCrawler, 'Zanfer'),
-        (InvestCrawler, 'Invest'),
-        (ChavesCrawler, 'Chaves'),
-        (VenanciaCrawler, 'Venância'),
-        (FlavioCrawler, 'Flavio Vitor'),
-        (LCImobiliariaCrawler, 'LC Imobiliária'),
-        (DomiciliumCrawler, 'Domicilium'),
-        (VertentesCrawler, 'Vertentes'),
-        (LiderCrawler, 'Líder'),
-        (MarceloCrawler, 'Marcelo Corretor'),
-        (KrasisCrawler, 'Krasis'),
-        (CasaMineiraCrawler, 'Casa Mineira'),
-        (JFroesCrawler, 'JFróes'),
-        (TerraDosImoveisCrawler, 'Terra dos Imóveis'),
-        (FocoCrawler, 'Foco'),
-        (GuilhermeAugustoCrawler, 'Guilherme Augusto'),
-        (ContinuaCrawler, 'Contínua'),
-        (TrindadeCrawler, 'Trindade'),
-        (ResendeCrawler, 'Resende'),
-        (SigmaCrawler, 'Sigma'),
-        (MendoncaCrawler, 'Mendonça'),
-        (TetoCrawler, 'Teto Imóveis'),
-        (CelsoJrCrawler, 'Celso Jr'),
-        (SavioCrawler, 'Sávio Corretor'),
-    ]
+    tasks = _selecionar_tasks_por_regiao(regiao)
 
-    print(f"--- Iniciando Captura Concorrente de {len(tasks)} Imobiliárias ---")
+    print(f"--- Iniciando Captura Concorrente de {len(tasks)} Imobiliárias [região: {regiao}] ---")
     print(f"Arquivos individuais serão gerados em: '{OUTPUT_DIR}/'\n")
 
     resumos = []
-    with ThreadPoolExecutor(max_workers=6) as executor:
+    with ThreadPoolExecutor(max_workers=workers) as executor:
         futures = [executor.submit(executar_crawler, cls, name, OUTPUT_DIR) for cls, name in tasks]
-        
+
         for future in as_completed(futures):
             resumo = future.result()
             resumos.append(resumo)
@@ -175,6 +297,7 @@ def main():
     falhas = [r for r in resumos_ordenados if r.get("status") == "falha" or not r.get("sucesso")]
 
     relatorio = {
+        "regiao": regiao,
         "executado_em": datetime.now(timezone.utc).isoformat(),
         "duracao_total_s": round(total_time, 2),
         "total_crawlers": len(resumos_ordenados),

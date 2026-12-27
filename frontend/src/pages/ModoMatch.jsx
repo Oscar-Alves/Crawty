@@ -31,11 +31,18 @@ import {
     obterImovelCacheMemoria,
     salvarImovelCacheMemoria,
 } from '../utils/cookiesMatch';
+import {
+    META_ESTADOS,
+    obterEstadosDisponiveis,
+    obterCidadesDoEstado,
+    obterBairrosDoEscopo,
+} from '../utils/estados';
 
 const IMAGEM_PLACEHOLDER = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=80';
 
 const PREFERENCIAS_INICIAIS = {
     modalidade: 'VENDA',
+    estado: 'MG',
     cidade: 'São João del Rei',
     bairro: '',
     tipo: '',
@@ -115,6 +122,7 @@ const montarParametrosBuscaMatch = (preferencias, pagina) => ({
     status: 'ativos',
     apenas_com_foto: true,
     modalidade: preferencias.modalidade,
+    estado: preferencias.estado,
     cidade: preferencias.cidade,
     bairro: preferencias.bairro,
     tipo: preferencias.tipo,
@@ -187,9 +195,19 @@ const TelaPreferenciasMatch = ({
     onIniciarDeck,
     onResetarPreferencias,
 }) => {
+    const estadosDisponiveis = useMemo(
+        () => obterEstadosDisponiveis(opcoesBanco),
+        [opcoesBanco]
+    );
+
+    const cidadesDisponiveis = useMemo(
+        () => obterCidadesDoEstado(opcoesBanco, preferencias.estado),
+        [opcoesBanco, preferencias.estado]
+    );
+
     const bairrosDisponiveis = useMemo(
-        () => obterListaBairrosDaCidade(opcoesBanco, preferencias.cidade),
-        [opcoesBanco, preferencias.cidade]
+        () => obterBairrosDoEscopo(opcoesBanco, preferencias.estado, preferencias.cidade),
+        [opcoesBanco, preferencias.estado, preferencias.cidade]
     );
 
     const faixasOrcamento =
@@ -202,6 +220,15 @@ const TelaPreferenciasMatch = ({
     const selecionarModalidade = (novaModalidade) => {
         onAtualizarCampo('modalidade', novaModalidade);
         onAtualizarCampo('preco_max', '');
+    };
+
+    const selecionarEstado = (novoEstado) => {
+        onAtualizarCampo('estado', novoEstado);
+        const cidadesValidas = obterCidadesDoEstado(opcoesBanco, novoEstado);
+        if (preferencias.cidade && !cidadesValidas.includes(preferencias.cidade)) {
+            onAtualizarCampo('cidade', '');
+            onAtualizarCampo('bairro', '');
+        }
     };
 
     const selecionarCidade = (novaCidade) => {
@@ -254,50 +281,93 @@ const TelaPreferenciasMatch = ({
                     </div>
                 </div>
 
-                {/* Localização */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Localização (Estado UF -> Cidade -> Bairro) */}
+                <div className="space-y-4">
                     <div>
-                        <label
-                            htmlFor="match-select-cidade"
-                            className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"
-                        >
-                            2. Cidade
-                        </label>
-                        <select
-                            id="match-select-cidade"
-                            value={preferencias.cidade}
-                            onChange={(e) => selecionarCidade(e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
-                        >
-                            <option value="">Todas as cidades da região</option>
-                            {(opcoesBanco.cidades || []).map((cid) => (
-                                <option key={cid} value={cid}>
-                                    {cid}
-                                </option>
-                            ))}
-                        </select>
+                        <span className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                            2. Estado (MG / SP)
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={() => selecionarEstado('')}
+                                className={`px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+                                    !preferencias.estado
+                                        ? 'bg-gray-900 border-gray-900 text-white shadow-sm'
+                                        : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                                }`}
+                            >
+                                Todos os Estados
+                            </button>
+                            {estadosDisponiveis.map((uf) => {
+                                const ativo = preferencias.estado === uf;
+                                const meta = META_ESTADOS[uf];
+                                return (
+                                    <button
+                                        key={uf}
+                                        type="button"
+                                        onClick={() => selecionarEstado(uf)}
+                                        className={`px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+                                            ativo
+                                                ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
+                                                : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-rose-50 hover:border-rose-200'
+                                        }`}
+                                    >
+                                        {meta ? `${meta.nome} (${uf})` : uf}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    <div>
-                        <label
-                            htmlFor="match-select-bairro"
-                            className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"
-                        >
-                            Bairro de Preferência (Opcional)
-                        </label>
-                        <select
-                            id="match-select-bairro"
-                            value={preferencias.bairro}
-                            onChange={(e) => onAtualizarCampo('bairro', e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
-                        >
-                            <option value="">Todos os bairros</option>
-                            {bairrosDisponiveis.map((b) => (
-                                <option key={b} value={b}>
-                                    {b}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label
+                                htmlFor="match-select-cidade"
+                                className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"
+                            >
+                                Cidade {preferencias.estado ? `(${preferencias.estado})` : ''}
+                            </label>
+                            <select
+                                id="match-select-cidade"
+                                value={preferencias.cidade}
+                                onChange={(e) => selecionarCidade(e.target.value)}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
+                            >
+                                <option value="">
+                                    {preferencias.estado
+                                        ? `Todas as cidades de ${preferencias.estado} (${cidadesDisponiveis.length})`
+                                        : `Todas as cidades (${cidadesDisponiveis.length})`}
                                 </option>
-                            ))}
-                        </select>
+                                {cidadesDisponiveis.map((cid) => (
+                                    <option key={cid} value={cid}>
+                                        {cid}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="match-select-bairro"
+                                className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"
+                            >
+                                Bairro de Preferência (Opcional)
+                            </label>
+                            <select
+                                id="match-select-bairro"
+                                value={preferencias.bairro}
+                                onChange={(e) => onAtualizarCampo('bairro', e.target.value)}
+                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
+                            >
+                                <option value="">Todos os bairros</option>
+                                {bairrosDisponiveis.map((b) => (
+                                    <option key={b} value={b}>
+                                        {b}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -931,8 +1001,14 @@ const ModoMatch = () => {
 
     // Restaura etapa e preferências salvas, ou inicia em preferências
     const [etapa, setEtapa] = useState(() => sessaoInicial?.etapa || 'preferencias');
-    const [preferencias, setPreferencias] = useState(() => sessaoInicial?.preferencias || PREFERENCIAS_INICIAIS);
+    const [preferencias, setPreferencias] = useState(() => ({
+        ...PREFERENCIAS_INICIAIS,
+        ...(sessaoInicial?.preferencias || {}),
+    }));
     const [opcoesBanco, setOpcoesBanco] = useState({
+        estados: [],
+        cidades_por_estado: {},
+        imobiliarias_por_estado: {},
         cidades: [],
         bairros: [],
         bairros_por_cidade: {},

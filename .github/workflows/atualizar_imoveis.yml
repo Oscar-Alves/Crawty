@@ -1,4 +1,4 @@
-name: Atualização Automática de Imóveis (Crawlers + MongoDB)
+name: Atualização Automática de Imóveis — SJDR e Região (Crawlers + MongoDB)
 
 on:
   # Executa automaticamente às segundas e quintas-feiras às 06:00 (horário de Brasília / 09:00 UTC)
@@ -29,8 +29,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Executar Crawlers das Imobiliárias
-        run: python main.py
+      - name: Executar Crawlers das Imobiliárias (SJDR e Região)
+        run: python main.py --regiao sjdr
 
       - name: Enviar e Normalizar Dados no MongoDB
         env:

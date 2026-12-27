@@ -26,6 +26,9 @@ export const getFiltros = async (status = "ativos") => {
     } catch (error) {
         console.error("Erro ao buscar filtros", error);
         return {
+            estados: [],
+            cidades_por_estado: {},
+            imobiliarias_por_estado: {},
             cidades: [],
             bairros: [],
             bairros_por_cidade: {},
@@ -77,9 +80,12 @@ export const registrarCliqueLead = (idUnico, origem = "detalhes") => {
     }
 };
 
-export const getEstatisticas = async (cidade = "") => {
-    const query = cidade ? `?cidade=${encodeURIComponent(cidade)}` : "";
-    const response = await fetch(`${API_URL}/estatisticas${query}`, {
+export const getEstatisticas = async (cidade = "", estado = "") => {
+    const query = new URLSearchParams();
+    if (cidade) query.append("cidade", cidade);
+    if (estado) query.append("estado", estado);
+    const sufixo = query.toString() ? `?${query.toString()}` : "";
+    const response = await fetch(`${API_URL}/estatisticas${sufixo}`, {
         headers: montarHeadersAutenticados(false),
     });
     if (response.status === 401) {
