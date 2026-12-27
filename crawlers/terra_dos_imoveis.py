@@ -16,12 +16,12 @@ TERRA_TOKEN = (
 class TerraDosImoveisCrawler:
     """
     Crawler para Terra dos Imóveis (https://www.terradosimoveis.com.br/).
-    Consome a API dedicada Homeclix/DataClix na porta 3332 filtrando pelas cidades da região.
+    Consome a API dedicada Homeclix/DataClix (`terra-api.dataclix.app.br/terra-dos-imoveis`).
     """
 
     def __init__(self):
         self.site_url = "https://www.terradosimoveis.com.br"
-        self.api_base = "https://homeclix.dataclix.com.br:3332/terra-dos-imoveis"
+        self.api_base = "https://terra-api.dataclix.app.br/terra-dos-imoveis"
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
             "Content-Type": "application/json",
@@ -129,8 +129,14 @@ class TerraDosImoveisCrawler:
         for raw in lista:
             try:
                 item = self._padronizar_item(raw, modalidade_nome)
-                if item and item["id_unico"] not in vistos:
-                    vistos.add(item["id_unico"])
+                if not item:
+                    continue
+                uid = item["id_unico"]
+                if uid in vistos and modalidade_nome == "ALUGUEL" and f"{uid}_ALUG" not in vistos:
+                    uid = f"{uid}_ALUG"
+                    item["id_unico"] = uid
+                if uid not in vistos:
+                    vistos.add(uid)
                     destino.append(item)
                     novos += 1
             except Exception:
