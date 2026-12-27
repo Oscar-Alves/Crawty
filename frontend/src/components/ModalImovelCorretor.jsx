@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
     X,
     Plus,
@@ -10,6 +10,14 @@ import {
     Phone,
     AlertCircle,
 } from 'lucide-react';
+import { getFiltros } from '../services/api';
+import {
+    obterEstadosDisponiveis,
+    obterNomeEstado,
+    obterCidadesDoEstado,
+    obterBairrosDoEscopo,
+    inferirEstadoPelaCidade,
+} from '../utils/estados';
 
 const TIPOS_IMOVEL = ['Casa', 'Apartamento', 'Terreno', 'Comercial', 'Rural', 'Kitnet'];
 
@@ -42,6 +50,7 @@ const criarEstadoInicialFormulario = (imovel, corretor) => {
             tipo: 'Casa',
             subtipo: 'Padrão',
             preco: '',
+            estado: 'MG',
             cidade: 'São João del Rei',
             bairro: '',
             logradouro: '',
@@ -74,7 +83,8 @@ const criarEstadoInicialFormulario = (imovel, corretor) => {
         tipo: imovel.tipo || 'Casa',
         subtipo: imovel.extras?.subtipo || 'Padrão',
         preco: imovel.preco ?? '',
-        cidade: imovel.cidade || 'São João del Rei',
+        estado: imovel.estado || imovel.extras?.estado || '',
+        cidade: imovel.cidade || '',
         bairro: imovel.bairro || '',
         logradouro: imovel.extras?.logradouro || '',
         numero: imovel.extras?.numero || '',
@@ -182,18 +192,91 @@ const ModalImovelCorretor = ({
 }) => {
     const [form, setForm] = useState(() => criarEstadoInicialFormulario(imovelEdicao, corretor));
     const [erroValidacao, setErroValidacao] = useState('');
+    const [opcoesLoc, setOpcoesLoc] = useState({
+        estados: [],
+        cidades_por_estado: {},
+        cidades: [],
+        bairros: [],
+        bairros_por_cidade: {},
+    });
+    const [carregandoLoc, setCarregandoLoc] = useState(false);
 
     useEffect(() => {
-        if (aberto) {
-            setForm(criarEstadoInicialFormulario(imovelEdicao, corretor));
-            setErroValidacao('');
-        }
+        if (!aberto) return undefined;
+        let ativo = true;
+        setForm(criarEstadoInicialFormulario(imovelEdicao, corretor));
+        setErroValidacao('');
+        setCarregandoLoc(true);
+
+        getFiltros('ativos')
+            .then((res) => {
+                if (!ativo || !res) return;
+                setOpcoesLoc(res);
+                setForm((prev) => {
+                    const estadosDisp = obterEstadosDisponiveis(res);
+                    let uf = prev.estado || inferirEstadoPelaCidade(res, prev.cidade) || 'MG';
+                    if (!estadosDisp.includes(uf)) {
+                        uf = estadosDisp[0] || '';
+                    }
+                    const cidadesDisp = obterCidadesDoEstado(res, uf);
+                    let cidade = prev.cidade;
+                    if (!cidade || !cidadesDisp.includes(cidade)) {
+                        cidade = !imovelEdicao && cidadesDisp.includes('São João del Rei')
+                            ? 'São João del Rei'
+                            : '';
+                    }
+                    const bairrosDisp = obterBairrosDoEscopo(res, uf, cidade);
+                    const bairro = prev.bairro && bairrosDisp.includes(prev.bairro) ? prev.bairro : '';
+                    return { ...prev, estado: uf, cidade, bairro };
+                });
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (ativo) setCarregandoLoc(false);
+            });
+
+        return () => {
+            ativo = false;
+        };
     }, [aberto, imovelEdicao, corretor]);
+
+    const estadosDisponiveis = useMemo(
+        () => obterEstadosDisponiveis(opcoesLoc),
+        [opcoesLoc]
+    );
+
+    const cidadesDisponiveis = useMemo(
+        () => obterCidadesDoEstado(opcoesLoc, form.estado),
+        [opcoesLoc, form.estado]
+    );
+
+    const bairrosDisponiveis = useMemo(
+        () => (form.cidade ? obterBairrosDoEscopo(opcoesLoc, form.estado, form.cidade) : []),
+        [opcoesLoc, form.estado, form.cidade]
+    );
 
     if (!aberto) return null;
 
     const atualizarCampo = (campo, valor) => {
         setForm((prev) => ({ ...prev, [campo]: valor }));
+    };
+
+    const handleChangeEstado = (novoEstado) => {
+        const cidadesUf = obterCidadesDoEstado(opcoesLoc, novoEstado);
+        setForm((prev) => ({
+            ...prev,
+            estado: novoEstado,
+            cidade: cidadesUf.includes(prev.cidade) ? prev.cidade : (cidadesUf[0] || ''),
+            bairro: '',
+        }));
+    };
+
+    const handleChangeCidade = (novaCidade) => {
+        setForm((prev) => ({
+            ...prev,
+            cidade: novaCidade,
+            bairro: '',
+        }));
     };
 
     const handleAdicionarFotos = (novasUrls) => {
@@ -222,8 +305,16 @@ const ModalImovelCorretor = ({
             setErroValidacao('Informe um valor válido maior que zero para o imóvel.');
             return;
         }
-        if (!form.bairro.trim()) {
-            setErroValidacao('Informe o bairro onde o imóvel está localizado.');
+        if (!form.estado || !estadosDisponiveis.includes(form.estado)) {
+            setErroValidacao('Selecione um estado (UF) válido na lista.');
+            return;
+        }
+        if (!form.cidade || !cidadesDisponiveis.includes(form.cidade)) {
+            setErroValidacao('Selecione uma cidade normalizada da lista.');
+            return;
+        }
+        if (!form.bairro || !bairrosDisponiveis.includes(form.bairro)) {
+            setErroValidacao('Selecione um bairro normalizado da lista.');
             return;
         }
 
@@ -393,35 +484,82 @@ const ModalImovelCorretor = ({
                             <span>2. Localização</span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+                            <div className="sm:col-span-3">
+                                <label htmlFor="modal-imovel-estado" className={labelClass}>
+                                    Estado (UF) *
+                                </label>
+                                <select
+                                    id="modal-imovel-estado"
+                                    value={form.estado}
+                                    disabled={carregandoLoc}
+                                    onChange={(e) => handleChangeEstado(e.target.value)}
+                                    className={`${inputClass} disabled:opacity-60`}
+                                >
+                                    <option value="">
+                                        {carregandoLoc ? 'Carregando...' : 'Selecione o estado'}
+                                    </option>
+                                    {estadosDisponiveis.map((uf) => (
+                                        <option key={uf} value={uf}>
+                                            {obterNomeEstado(uf)} ({uf})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
                             <div className="sm:col-span-4">
                                 <label htmlFor="modal-imovel-cidade" className={labelClass}>
                                     Cidade *
                                 </label>
-                                <input
+                                <select
                                     id="modal-imovel-cidade"
-                                    type="text"
                                     value={form.cidade}
-                                    onChange={(e) => atualizarCampo('cidade', e.target.value)}
-                                    className={inputClass}
-                                />
+                                    disabled={carregandoLoc || !form.estado}
+                                    onChange={(e) => handleChangeCidade(e.target.value)}
+                                    className={`${inputClass} disabled:opacity-60`}
+                                >
+                                    <option value="">
+                                        {carregandoLoc
+                                            ? 'Carregando...'
+                                            : form.estado
+                                                ? 'Selecione a cidade'
+                                                : 'Escolha o estado primeiro'}
+                                    </option>
+                                    {cidadesDisponiveis.map((c) => (
+                                        <option key={c} value={c}>
+                                            {c}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
 
-                            <div className="sm:col-span-4">
+                            <div className="sm:col-span-5">
                                 <label htmlFor="modal-imovel-bairro" className={labelClass}>
                                     Bairro *
                                 </label>
-                                <input
+                                <select
                                     id="modal-imovel-bairro"
-                                    type="text"
-                                    placeholder="Ex: Colônia do Marçal"
                                     value={form.bairro}
+                                    disabled={carregandoLoc || !form.cidade}
                                     onChange={(e) => atualizarCampo('bairro', e.target.value)}
-                                    className={inputClass}
-                                />
+                                    className={`${inputClass} disabled:opacity-60`}
+                                >
+                                    <option value="">
+                                        {carregandoLoc
+                                            ? 'Carregando...'
+                                            : form.cidade
+                                                ? 'Selecione o bairro normalizado'
+                                                : 'Escolha a cidade primeiro'}
+                                    </option>
+                                    {bairrosDisponiveis.map((b) => (
+                                        <option key={b} value={b}>
+                                            {b}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
 
-                            <div className="sm:col-span-4">
+                            <div className="sm:col-span-12">
                                 <label htmlFor="modal-imovel-logradouro" className={labelClass}>
                                     Rua / Logradouro (Opcional)
                                 </label>
@@ -435,6 +573,9 @@ const ModalImovelCorretor = ({
                                 />
                             </div>
                         </div>
+                        <p className="mt-2 text-xs text-muted">
+                            Para manter a base limpa e padronizada, estado, cidade e bairro devem ser selecionados a partir da lista normalizada.
+                        </p>
                     </div>
 
                     {/* 3. Cômodos, Áreas e Descrição */}

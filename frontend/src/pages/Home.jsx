@@ -25,12 +25,9 @@ import Filtros, {
 } from '../components/Filtros';
 import { getImoveis, getFiltros } from '../services/api';
 import {
-    META_ESTADOS,
-    obterEstadosDisponiveis,
     obterNomeEstado,
     obterCidadesDoEstado,
     obterBairrosDoEscopo,
-    obterImobiliariasDoEstado,
 } from '../utils/estados';
 
 const SKELETON_IDS = ['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5', 'sk-6', 'sk-7', 'sk-8', 'sk-9'];
@@ -318,27 +315,6 @@ const Home = () => {
         return lista;
     }, [meta.page, meta.pages]);
 
-    const handleSelecionarEstadoRapido = (novoEstado) => {
-        salvarScrollSalvo(0);
-        setMeta((m) => ({ ...m, page: 1 }));
-        setFiltros((prev) => {
-            const cidadesValidas = obterCidadesDoEstado(opcoesFiltro, novoEstado);
-            const cidadeMantida = prev.cidade && cidadesValidas.includes(prev.cidade) ? prev.cidade : '';
-            const bairrosValidos = obterBairrosDoEscopo(opcoesFiltro, novoEstado, cidadeMantida);
-            const bairroMantido = prev.bairro && bairrosValidos.includes(prev.bairro) ? prev.bairro : '';
-            const imobsValidas = obterImobiliariasDoEstado(opcoesFiltro, novoEstado);
-            const imobMantida = prev.imobiliaria && imobsValidas.includes(prev.imobiliaria) ? prev.imobiliaria : '';
-            return {
-                ...prev,
-                estado: novoEstado,
-                cidade: cidadeMantida,
-                bairro: bairroMantido,
-                imobiliaria: imobMantida,
-            };
-        });
-    };
-
-    const estadosDisponiveis = useMemo(() => obterEstadosDisponiveis(opcoesFiltro), [opcoesFiltro]);
     const cidadesDisponiveisHero = useMemo(
         () => obterCidadesDoEstado(opcoesFiltro, filtros.estado),
         [opcoesFiltro, filtros.estado]
@@ -466,65 +442,7 @@ const Home = () => {
                     </button>
                 </form>
 
-                {/* Barra explícita de seleção de Estado (MG / SP) */}
-                <div className="mt-5 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-2.5">
-                    <span className="inline-flex items-center gap-1.5 px-2 text-xs font-bold uppercase tracking-wider text-muted">
-                        <MapPin size={14} className="text-forest" />
-                        Região / Estado:
-                    </span>
-                    <button
-                        type="button"
-                        onClick={() => handleSelecionarEstadoRapido('')}
-                        className={`min-h-9 rounded-lg border px-3.5 text-xs font-bold transition-colors ${
-                            !filtros.estado
-                                ? 'border-forest bg-forest text-white'
-                                : 'border-line bg-paper text-ink hover:bg-sage'
-                        }`}
-                    >
-                        Todos os Estados
-                    </button>
-                    {estadosDisponiveis.map((uf) => {
-                        const ativo = filtros.estado === uf;
-                        const metaEstado = META_ESTADOS[uf];
-                        const qtdCidades = obterCidadesDoEstado(opcoesFiltro, uf).length;
-                        return (
-                            <button
-                                key={uf}
-                                type="button"
-                                onClick={() => handleSelecionarEstadoRapido(uf)}
-                                className={`flex min-h-9 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-bold transition-colors ${
-                                    ativo
-                                        ? 'border-forest bg-forest text-white'
-                                        : 'border-line bg-paper text-ink hover:bg-sage'
-                                }`}
-                            >
-                                <span>{metaEstado ? `${metaEstado.nome} (${uf})` : uf}</span>
-                                {metaEstado?.regiao && (
-                                    <span
-                                        className={`hidden rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:inline ${
-                                            ativo
-                                                ? 'bg-lime/20 text-lime'
-                                                : 'bg-sage text-forest'
-                                        }`}
-                                    >
-                                        {metaEstado.regiao}
-                                    </span>
-                                )}
-                                {qtdCidades > 0 && (
-                                    <span
-                                        className={`text-[10px] font-bold ${
-                                            ativo ? 'text-[#e0e9dd]' : 'text-muted'
-                                        }`}
-                                    >
-                                        · {qtdCidades} cid.
-                                    </span>
-                                )}
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <div className="flex flex-col items-start gap-6 pb-14 pt-7 lg:flex-row xl:gap-8">
+                <div className="flex flex-col items-start gap-6 pb-14 pt-8 lg:flex-row xl:gap-8">
                     <Filtros
                         opcoes={opcoesFiltro}
                         filtros={filtros}

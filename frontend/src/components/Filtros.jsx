@@ -19,7 +19,7 @@ import {
     Check,
 } from 'lucide-react';
 import {
-    META_ESTADOS,
+    obterNomeEstado,
     obterEstadosDisponiveis,
     obterCidadesDoEstado,
     obterBairrosDoEscopo,
@@ -513,41 +513,25 @@ const Filtros = ({
                 </span>
 
                 <div>
-                    <span className="mb-1.5 block text-xs font-medium text-muted">
+                    <label htmlFor="filtro-estado" className="mb-1 block text-xs font-medium text-muted">
                         Estado (UF)
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                        <button
-                            type="button"
-                            onClick={() => atualizarCampo('estado', '')}
-                            className={`min-h-9 rounded-md border px-2.5 text-xs font-bold transition-colors ${
-                                !rascunho.estado
-                                    ? 'border-forest bg-forest text-white'
-                                    : 'border-line bg-paper text-ink hover:bg-sage'
-                            }`}
-                        >
-                            Todos
-                        </button>
-                        {estadosDisponiveis.map((uf) => {
-                            const ativo = rascunho.estado === uf;
-                            const meta = META_ESTADOS[uf];
-                            return (
-                                <button
-                                    key={uf}
-                                    type="button"
-                                    onClick={() => atualizarCampo('estado', ativo ? '' : uf)}
-                                    title={meta ? `${meta.nome} — ${meta.regiao}` : uf}
-                                    className={`min-h-9 rounded-md border px-2.5 text-xs font-bold transition-colors ${
-                                        ativo
-                                            ? 'border-forest bg-forest text-white'
-                                            : 'border-line bg-paper text-ink hover:bg-sage'
-                                    }`}
-                                >
-                                    {meta ? `${uf} • ${meta.nome}` : uf}
-                                </button>
-                            );
-                        })}
-                    </div>
+                    </label>
+                    <select
+                        id="filtro-estado"
+                        name="estado"
+                        value={rascunho.estado}
+                        onChange={handleInputChange}
+                        className={inputClass}
+                    >
+                        <option value="">
+                            Todos os Estados ({estadosDisponiveis.length})
+                        </option>
+                        {estadosDisponiveis.map((uf) => (
+                            <option key={uf} value={uf}>
+                                {obterNomeEstado(uf)} ({uf})
+                            </option>
+                        ))}
+                    </select>
                 </div>
 
                 <div>
@@ -943,7 +927,7 @@ const Filtros = ({
         <>
             {/* Sidebar Desktop */}
             <aside className="hidden w-72 flex-shrink-0 lg:block xl:w-80">
-                <div className="custom-scrollbar sticky top-[86px] max-h-[calc(100vh-6.5rem)] space-y-4 overflow-y-auto pb-2">
+                <div className="space-y-4">
                     <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
                         {conteudoFiltros}
                     </div>

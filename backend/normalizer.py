@@ -172,30 +172,67 @@ CIDADES_CANONICAS = {
     "santana de parnaiba": "Santana de Parnaíba",
     "barueri": "Barueri",
     "canas": "Canas",
+    "ouro preto": "Ouro Preto",
 }
 
 ESTADOS_NOMES_PARA_UF = {
-    "minas gerais": "MG",
-    "mg": "MG",
-    "sao paulo": "SP",
-    "sp": "SP",
-    "rio de janeiro": "RJ",
-    "rj": "RJ",
-    "espirito santo": "ES",
-    "es": "ES",
+    "acre": "AC",
+    "ac": "AC",
+    "alagoas": "AL",
+    "al": "AL",
+    "amapa": "AP",
+    "ap": "AP",
+    "amazonas": "AM",
+    "am": "AM",
     "bahia": "BA",
     "ba": "BA",
-    "goias": "GO",
-    "go": "GO",
-    "parana": "PR",
-    "pr": "PR",
+    "ceara": "CE",
+    "ce": "CE",
     "distrito federal": "DF",
     "df": "DF",
-    "santa catarina": "SC",
-    "sc": "SC",
+    "espirito santo": "ES",
+    "es": "ES",
+    "goias": "GO",
+    "go": "GO",
+    "maranhao": "MA",
+    "ma": "MA",
+    "mato grosso": "MT",
+    "mt": "MT",
+    "mato grosso do sul": "MS",
+    "ms": "MS",
+    "minas gerais": "MG",
+    "mg": "MG",
+    "para": "PA",
+    "pa": "PA",
+    "paraiba": "PB",
+    "pb": "PB",
+    "parana": "PR",
+    "pr": "PR",
+    "pernambuco": "PE",
+    "pe": "PE",
+    "piaui": "PI",
+    "pi": "PI",
+    "rio de janeiro": "RJ",
+    "rj": "RJ",
+    "rio grande do norte": "RN",
+    "rn": "RN",
     "rio grande do sul": "RS",
     "rs": "RS",
+    "rondonia": "RO",
+    "ro": "RO",
+    "roraima": "RR",
+    "rr": "RR",
+    "santa catarina": "SC",
+    "sc": "SC",
+    "sao paulo": "SP",
+    "sp": "SP",
+    "sergipe": "SE",
+    "se": "SE",
+    "tocantins": "TO",
+    "to": "TO",
 }
+
+UFS_BRASIL = set(ESTADOS_NOMES_PARA_UF.values())
 
 _CIDADES_SP_KEYS = {
     "tremembe",
@@ -298,7 +335,7 @@ def inferir_estado_cidade(cidade: Optional[str], estado_raw: Optional[str] = Non
         chave_uf = _chave_comparacao(estado_raw)
         if chave_uf in ESTADOS_NOMES_PARA_UF:
             return ESTADOS_NOMES_PARA_UF[chave_uf]
-        if len(chave_uf) == 2 and chave_uf.isalpha():
+        if len(chave_uf) == 2 and chave_uf.upper() in UFS_BRASIL:
             return chave_uf.upper()
 
     return ""
@@ -439,9 +476,6 @@ BAIRROS_CANONICOS = {
     "zona rural": BAIRRO_ZONA_RURAL,
     "area rural": BAIRRO_ZONA_RURAL,
     "area rural de sao joao del rei": BAIRRO_ZONA_RURAL,
-    "br 265": "BR 265",
-    "br 494": "BR 494",
-    "br 383": "BR 383",
     "rosa mistica": "Rosa Mística",
     "bom clima": "Bom Clima",
     "porto real": "Porto Real",
@@ -480,8 +514,6 @@ BAIRROS_CANONICOS = {
     "pau de oleo": "Pau de Óleo",
     "guiaba": "Guiaba",
     "pacu": "Pacu",
-    "trevo de tiradentes": "Trevo de Tiradentes",
-    "trevo de": "Trevo de Tiradentes",
     "bichinho": BAIRRO_BICHINHO,
     "vitoriano veloso": BAIRRO_BICHINHO,
     "vitoriano veloso bichinho": BAIRRO_BICHINHO,
@@ -601,13 +633,6 @@ BAIRROS_CANONICOS = {
     "residencial bandeirantes ii": "Parque dos Bandeirantes II",
     "residencial mirante tiradentes": "Residencial Mirante de Tiradentes",
     "park sao joao": "Parque São João del Rei",
-    "br265": "BR 265",
-    "av 08 de dezembro": "Av. Oito de Dezembro",
-    "avenida oito de dezembro": "Av. Oito de Dezembro",
-    "trevo da 8 dezembro": "Av. Oito de Dezembro",
-    "trevo da av 08 de dezembro": "Av. Oito de Dezembro",
-    "av leite de castro": "Av. Leite de Castro",
-    "avenida leite de castro": "Av. Leite de Castro",
     "distrito caburu": "Caburu",
     "distrito emboabas": "Emboabas",
     "distrito do elvas": "Elvas",
@@ -617,11 +642,10 @@ BAIRROS_CANONICOS = {
     "vitoriano velozo": BAIRRO_BICHINHO,
     "restiga de baixo": "Restinga de Baixo",
     "povaodo empaca viagem": "Povoado Empaca Viagem",
+    "empaca viagem": "Povoado Empaca Viagem",
     "povoado januario": "Povoado do Januário",
     "januario": "Povoado do Januário",
     "povoado do canela": "Canela",
-    "trevo prados": "Trevo de Prados",
-    "trevo do eloi": "Trevo do Elói",
     "morro dos ventos bairro parque": "Morro dos Ventos",
     "morro do capote": "Capote",
     "recanto da pedras": "Recanto das Pedras",
@@ -629,7 +653,29 @@ BAIRROS_CANONICOS = {
     "gloria": "Glória",
     "cassia": "Cássia",
     "curral novo": "Curral Novo de Minas",
-    "benza": "Benza Home Resort",
+    "alto da aguas": "Alto das Águas",
+    "c marcal": "Colônia do Marçal",
+    "colonia do marcal carmindo": "Carmindo",
+    "colonia jose teodoro": "Colônia do Marçal",
+    "bona vitta": "Colônia do Marçal",
+    "vila francisco": "Colônia do Marçal",
+    "campana": "Campana Del Vento",
+    "condominio monte verte": BAIRRO_MONTE_VERDE,
+    "condominio monteverde": BAIRRO_MONTE_VERDE,
+    "condominio dos inconfidentes": "Colinas dos Inconfidentes",
+    "condomino jardins coloniais": BAIRRO_JARDIM_COLONIA,
+    "jardim nossa senhora de fatima": BAIRRO_VILA_NS_FATIMA,
+    "lenheiro": BAIRRO_RESIDENCIAL_LENHEIRO,
+    "lot vista da serra": "Vista da Serra",
+    "residencial novo horizonte": "Novo Horizonte",
+    "villa rica": "Portal Vila Rica",
+    "villa santa terezinha": "Vila Santa Terezinha",
+    "fazenda pombal": "Pombal",
+    "caminho morro grande": "Morro Grande",
+    "povoado do fe": "Povoado do Fé",
+    "sao judas tadeu caieiras": "São Judas Tadeu",
+    "trindade caburu": "Caburu",
+    "inocoop": "Inocoop",
     # São José dos Campos e Jacareí (principais variações)
     "jardim aquarius": "Jardim Aquarius",
     "jd aquarius": "Jardim Aquarius",
@@ -726,6 +772,8 @@ BAIRROS_INVALIDOS = {
     "nao informado",
     "n i",
     "bairro",
+    "bairro invalido",
+    "bairro parque",
     "fim comercial",
     "condominio",
     "undefined",
@@ -738,7 +786,77 @@ BAIRROS_INVALIDOS = {
     "rodovia",
     "praia",
     "passa se o ponto",
+    "a vagar",
+    "zueira",
+    "litoral norte",
+    "med center",
+    "life center del rei",
+    "life center del rey",
+    "edificio manhattan lacca",
+    "edificio manhattan",
+    "my view residence lacca",
+    "my view residence",
+    "berlin residence",
+    "montrezor residencial evler",
+    "montrezor residencial",
+    "reserva das andorinhas inc",
+    "reserva das andorinhas",
+    "sollare residencial clube",
+    "residencial vienna",
+    "vila munich residencial",
+    "benza home rezort",
+    "benza home resort",
+    "benza",
+    "alta vista park",
+    "conde de linhares",
+    "recanto dos sinos",
+    "condominio village 8 de dezembro",
+    "residencial 31 marco",
+    "residencial vila conde",
+    "residencial vila nova",
+    "residencial barbosa",
+    "av leite de castro",
+    "avenida leite de castro",
+    "av 08 de dezembro",
+    "av oito de dezembro",
+    "avenida oito de dezembro",
+    "alto da 8 de dezembro",
+    "trevo da 8 dezembro",
+    "trevo da av 08 de dezembro",
+    "trevo de tiradentes",
+    "trevo de",
+    "trevo prados",
+    "trevo do eloi",
+    "br 265",
+    "br265",
+    "br 494",
+    "br 383",
+    "colonia do felizardo",
 }
+TERMOS_PARENTESES_IGNORAR = {
+    "a vagar",
+    "vago",
+    "alugado",
+    "vendido",
+    "lancamento",
+    "na planta",
+    "em construcao",
+    "oportunidade",
+    "promocao",
+    "exclusivo",
+    "exclusividade",
+    "disponivel",
+}
+PREFIXOS_NAO_BAIRRO = (
+    "av ",
+    "avenida ",
+    "rua ",
+    "rodovia ",
+    "estrada ",
+    "edificio ",
+    "ed ",
+    "trevo ",
+)
 TERMOS_ANUNCIO_CIDADE = ("fazenda", "sitio", "chacara", "casa", "lote", "hectare", "apartamento", "imoveis")
 TERMOS_BAIRRO_DESCRICAO = (
     "casa no ",
@@ -851,6 +969,8 @@ def _extrair_bairro_parenteses(bairro: str) -> str:
 
     if key_a == "vitoriano veloso" or key_b == "bichinho":
         return BAIRRO_BICHINHO
+    if key_b in TERMOS_PARENTESES_IGNORAR:
+        return parte_a
     if key_a in BAIRROS_MACRO_KEYS:
         return parte_b
     if key_b in BAIRROS_MACRO_KEYS or key_b in {"alto das aguas", "ilha do governador", "venda nova"}:
@@ -861,6 +981,11 @@ def _extrair_bairro_parenteses(bairro: str) -> str:
 def _eh_bairro_descricao_invalida(bairro: str, chave_b: str) -> bool:
     if len(bairro) > 50:
         return True
+    if chave_b not in BAIRROS_CANONICOS:
+        if any(chave_b.startswith(p) for p in PREFIXOS_NAO_BAIRRO):
+            return True
+        if re.match(r"^br\s*\d", chave_b):
+            return True
     padded = f" {chave_b} "
     return any(termo in padded for termo in TERMOS_BAIRRO_DESCRICAO)
 
@@ -921,6 +1046,26 @@ def _corrigir_casos_especiais_cidade(
     if chave_c == "elvas":
         bairro_corr = "Elvas" if (not bairro or _eh_bairro_descricao_invalida(bairro, chave_b)) else bairro
         return bairro_corr, CIDADE_TIRADENTES, None
+
+    if chave_c == "sao joao del rei":
+        cidades_no_bairro = {
+            "tiradentes",
+            "santa cruz de minas",
+            "resende costa",
+            "ouro preto",
+            "prados",
+            "barroso",
+            "ritapolis",
+            "coronel xavier chaves",
+            "lagoa dourada",
+            "nazareno",
+            "sao tiago",
+            "barbacena",
+        }
+        if chave_b in cidades_no_bairro:
+            return bairro, cidade, (BAIRRO_NAO_INFORMADO, CIDADES_CANONICAS[chave_b])
+        if chave_b == "belvedere" and "vila belizario" in _chave_comparacao(logradouro_raw or ""):
+            return bairro, cidade, ("Vila Belizário", CIDADE_SJDR)
 
     if chave_c not in CIDADES_CANONICAS and chave_c in BAIRROS_CANONICOS and (
         not bairro or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c
