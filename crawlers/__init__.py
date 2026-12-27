@@ -48,6 +48,24 @@ from crawlers.kenlo_vale import (
 from crawlers.base_arbo import BaseArboCrawler
 from crawlers.arbo_vale import PiramideCrawler, EmbaixatrizCrawler
 from crawlers.grupo_kaza import GrupoKazaCrawler
+from crawlers.base_union import BaseUnionCrawler
+from crawlers.union_vale import (
+    AngelaMCrawler,
+    LuccazaCrawler,
+    HugoImobiliariaCrawler,
+    VistaVerdeCrawler,
+    LigiaGaiosoCrawler,
+    CMCorretoraCrawler,
+    MartinsImobCrawler,
+)
+from crawlers.base_imobibrasil import BaseImobiBrasilCrawler
+from crawlers.imobibrasil_vale import (
+    CasaImobiliariaCrawler,
+    EmiliaImoveisCrawler,
+    EspacoImobiliarioCrawler,
+    SistemaImoveisSJCCrawler,
+)
+from crawlers.vista_vale import AmagaiCrawler, AdemirCrawler
 
 __all__ = [
     "BaseHomeclixCrawler",
@@ -99,4 +117,19 @@ __all__ = [
     "PiramideCrawler",
     "EmbaixatrizCrawler",
     "GrupoKazaCrawler",
+    "BaseUnionCrawler",
+    "AngelaMCrawler",
+    "LuccazaCrawler",
+    "HugoImobiliariaCrawler",
+    "VistaVerdeCrawler",
+    "LigiaGaiosoCrawler",
+    "CMCorretoraCrawler",
+    "MartinsImobCrawler",
+    "BaseImobiBrasilCrawler",
+    "CasaImobiliariaCrawler",
+    "EmiliaImoveisCrawler",
+    "EspacoImobiliarioCrawler",
+    "SistemaImoveisSJCCrawler",
+    "AmagaiCrawler",
+    "AdemirCrawler",
 ]

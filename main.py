@@ -54,6 +54,19 @@ from crawlers import (
     PiramideCrawler,
     EmbaixatrizCrawler,
     GrupoKazaCrawler,
+    AngelaMCrawler,
+    LuccazaCrawler,
+    HugoImobiliariaCrawler,
+    VistaVerdeCrawler,
+    LigiaGaiosoCrawler,
+    CMCorretoraCrawler,
+    MartinsImobCrawler,
+    CasaImobiliariaCrawler,
+    EmiliaImoveisCrawler,
+    EspacoImobiliarioCrawler,
+    SistemaImoveisSJCCrawler,
+    AmagaiCrawler,
+    AdemirCrawler,
 )
 
 # Diretório padrão para salvar os arquivos individuais de cada crawler
@@ -172,21 +185,34 @@ TASKS_SJDR = [
     (SavioCrawler, 'Sávio Corretor'),
 ]
 
-# Fase 1 — Vale do Paraíba (São José dos Campos, Jacareí e região)
-# Intercalado entre Kenlo, Arbo e Grupo Kaza para balancear concorrência nas APIs.
+# Fase 1 + Fase 2 — Vale do Paraíba (São José dos Campos, Jacareí e região)
+# Intercalado entre Kenlo, Arbo, Grupo Kaza, Union/USO, ImobiBrasil e Vista/Loft para balancear concorrência.
 TASKS_VALE_PARAIBA = [
     (GrotheLimaCrawler, 'Grothe e Lima'),
     (PiramideCrawler, 'Pirâmide Imóveis'),
     (GrupoKazaCrawler, 'Grupo Kaza'),
+    (AmagaiCrawler, 'Amagai Imóveis'),
+    (AngelaMCrawler, 'Angela M. Imóveis'),
+    (CasaImobiliariaCrawler, 'Casa Imobiliária'),
     (I9ValeCrawler, 'i9vale'),
+    (LuccazaCrawler, 'Luccaza Imóveis'),
+    (AdemirCrawler, 'Ademir Imóveis'),
     (ImoveisAquariusCrawler, 'Imóveis Aquarius'),
     (EmbaixatrizCrawler, 'Embaixatriz Imóveis'),
+    (HugoImobiliariaCrawler, 'Hugo Imobiliária'),
+    (EmiliaImoveisCrawler, 'Emília Imóveis'),
     (NovellisCrawler, 'Novellis'),
+    (VistaVerdeCrawler, 'Vista Verde Imobiliária'),
     (CorretoraNascimentoCrawler, 'Corretora Nascimento'),
+    (EspacoImobiliarioCrawler, 'Espaço Imobiliário'),
     (UnikeCrawler, 'Unike Imóveis'),
+    (LigiaGaiosoCrawler, 'Lígia Gaioso Imóveis'),
     (UrbanovaCrawler, 'Urbanova Imóveis'),
+    (SistemaImoveisSJCCrawler, 'Sistema Imóveis SJC'),
     (I9SelectCrawler, 'i9 Select'),
+    (CMCorretoraCrawler, 'CM Corretora Imóveis'),
     (SilverioCrawler, 'Silvério Imobiliária'),
+    (MartinsImobCrawler, 'Martins Assessoria'),
     (EthosCrawler, 'Ethos Imobiliária'),
     (MilImoveisCrawler, 'Mil Imóveis'),
     (FabricioLopesCrawler, 'Fabrício Lopes'),

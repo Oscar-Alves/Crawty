@@ -167,6 +167,7 @@ CIDADES_CANONICAS = {
     "itanhaem": "Itanhaém",
     "sao bernardo do campo": "São Bernardo do Campo",
     "uberaba": "Uberaba",
+    "jandira": "Jandira",
 }
 
 # Bairros macro que, quando aparecem junto de um loteamento/sub-bairro entre parênteses,
@@ -540,10 +541,15 @@ BAIRROS_CANONICOS = {
     "jardim altavila": "Jardim Altavila",
     "vila branca": "Villa Branca",
     "villa branca": "Villa Branca",
+    "loteamento villa branca": "Villa Branca",
     "jardim california": "Jardim Califórnia",
     "jardim santa maria": "Jardim Santa Maria",
     "mirante do vale": "Mirante do Vale",
     "parque santo antonio": "Parque Santo Antônio",
+    "parque santo anotonio": "Parque Santo Antônio",
+    "jardim maria amelia": "Jardim Maria Amélia",
+    "loteamento jardim sol nascente": "Jardim Sol Nascente",
+    "jardim sol nascente": "Jardim Sol Nascente",
     "parque meia lua": "Parque Meia Lua",
     "cidade jardim": "Cidade Jardim",
     "jardim florida": "Jardim Flórida",
@@ -838,8 +844,15 @@ SUBTIPOS_PADRONIZADOS = {
     "Sítios e chácaras": SUBTIPO_SITIO,
     "Galpão": SUBTIPO_GALPAO,
     "Galpão / Barracão": SUBTIPO_GALPAO,
+    "Armazém": SUBTIPO_GALPAO,
     "Conjunto comercial": SUBTIPO_SALA_COMERCIAL,
     "Sala": SUBTIPO_SALA_COMERCIAL,
+    "Salao": "Salão Comercial",
+    "Salão": "Salão Comercial",
+    "Ponto": SUBTIPO_PONTO_COMERCIAL,
+    "Imovel Comercial": SUBTIPO_PONTO_COMERCIAL,
+    "Area": "Área",
+    "Kit Net": "Kitnet",
 }
 
 SUBTIPOS_RURAIS_MAP = {
@@ -854,8 +867,19 @@ TIPOS_COMERCIAIS_KEYS = {
     "comercial",
     "comercio e industria",
     CHAVE_PONTO_COMERCIAL,
+    "ponto",
     "sala comercial",
+    "salao",
+    "salao comercial",
     "galpao",
+    "galpao deposito",
+    "armazem",
+    "barracao",
+    "loja",
+    "predio",
+    "predio comercial",
+    "imovel comercial",
+    "casa comercial",
     "pousada",
     "temporada",
 }
@@ -888,10 +912,20 @@ def _normalizar_subtipo_inicial(subtipo_raw: Optional[str]) -> Optional[str]:
 def _classificar_comercial(tk: str, subtipo_str: Optional[str]) -> Tuple[str, Optional[str]]:
     defaults = {
         CHAVE_PONTO_COMERCIAL: SUBTIPO_PONTO_COMERCIAL,
+        "ponto": SUBTIPO_PONTO_COMERCIAL,
+        "imovel comercial": SUBTIPO_PONTO_COMERCIAL,
         "sala comercial": SUBTIPO_SALA_COMERCIAL,
+        "salao": "Salão Comercial",
+        "salao comercial": "Salão Comercial",
         "galpao": SUBTIPO_GALPAO,
+        "armazem": SUBTIPO_GALPAO,
+        "barracao": SUBTIPO_GALPAO,
+        "loja": "Loja",
+        "predio": "Prédio",
+        "predio comercial": "Prédio Comercial",
+        "casa comercial": "Casa Comercial",
     }
-    if not subtipo_str and tk in defaults:
+    if (not subtipo_str or subtipo_str == SUBTIPO_PADRAO) and tk in defaults:
         return "Comercial", defaults[tk]
     if tk in {"pousada", "temporada"} and (not subtipo_str or subtipo_str == SUBTIPO_PADRAO):
         return "Comercial", "Pousada"
@@ -907,13 +941,15 @@ def _obter_subtipo_padrao_ou(subtipo_str: Optional[str], substituto: str) -> str
 def _classificar_por_subtipo_prioritario(
     tk: str, sk: str, subtipo_str: Optional[str]
 ) -> Optional[Tuple[str, Optional[str]]]:
-    if sk == "kitnet" or tk == "kitnet":
+    if sk in {"kitnet", "kit net"} or tk in {"kitnet", "kit net"}:
         return "Kitnet", "Kitnet"
     if sk in SUBTIPOS_RURAIS_MAP:
         return "Rural", SUBTIPOS_RURAIS_MAP[sk]
-    if sk in {"lote", "lote de condominio", "terreno"}:
-        padrao_terreno = "Lote" if tk == "lote" else "Terreno"
+    if sk in {"lote", "lote de condominio", "terreno", "area"}:
+        padrao_terreno = "Área" if sk == "area" else ("Lote" if tk == "lote" else "Terreno")
         return "Terreno", subtipo_str or padrao_terreno
+    if sk in TIPOS_COMERCIAIS_KEYS:
+        return _classificar_comercial(sk, subtipo_str)
     return None
 
 
@@ -923,14 +959,15 @@ def _classificar_por_tipo_direto(
     por_subtipo = _classificar_por_subtipo_prioritario(tk, sk, subtipo_str)
     if por_subtipo is not None:
         return por_subtipo
-    if tk in {"casa", "chale"}:
+    if tk in {"casa", "chale", "sobrado", "casa em condominio", "casa de condominio", "casa de vila", "edicula"}:
         sub = _obter_subtipo_padrao_ou(subtipo_str, "Chalé") if tk == "chale" else subtipo_str
         return "Casa", sub
     if tk == "apartamento":
         sub = SUBTIPO_PADRAO if subtipo_str == "Apartamento" else subtipo_str
         return "Apartamento", sub
-    if tk in {"lote", "terreno", "terrenos sitios e fazendas"}:
-        sub = _obter_subtipo_padrao_ou(subtipo_str, "Lote") if tk == "lote" else (subtipo_str or "Terreno")
+    if tk in {"lote", "terreno", "area", "terrenos sitios e fazendas"}:
+        padrao_t = "Área" if tk == "area" else ("Lote" if tk == "lote" else "Terreno")
+        sub = _obter_subtipo_padrao_ou(subtipo_str, padrao_t)
         return "Terreno", sub
     if tk in TIPOS_COMERCIAIS_KEYS:
         return _classificar_comercial(tk, subtipo_str)

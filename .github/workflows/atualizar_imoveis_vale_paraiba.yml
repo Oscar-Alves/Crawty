@@ -10,7 +10,7 @@ on:
 jobs:
   capturar-e-atualizar-vale:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     permissions:
       issues: write
 
