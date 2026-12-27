@@ -31,6 +31,7 @@ try:
         obter_corretor_atual,
     )
     from foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
+    from normalizer import inferir_estado_cidade, obter_cidades_canonicas_por_estado
     from corretor_service import (
         construir_filtro_carteira_corretor,
         verificar_permissao_imovel,
@@ -64,6 +65,7 @@ except ImportError:
         obter_corretor_atual,
     )
     from backend.foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
+    from backend.normalizer import inferir_estado_cidade, obter_cidades_canonicas_por_estado
     from backend.corretor_service import (
         construir_filtro_carteira_corretor,
         verificar_permissao_imovel,
@@ -133,6 +135,12 @@ def converter_mongo_para_dict(imovel: Dict[str, Any]) -> Dict[str, Any]:
         imovel["fotos"] = [normalizar_url_foto(f) for f in fotos if f]
     if imovel.get("imobiliaria") == "Terra dos Imóveis":
         imovel["link"] = normalizar_link_terra_dos_imoveis(imovel)
+    estado_norm = inferir_estado_cidade(
+        imovel.get("cidade"),
+        imovel.get("estado") or (imovel.get("extras") or {}).get("estado"),
+    )
+    if estado_norm:
+        imovel["estado"] = estado_norm
     return imovel
 
 
@@ -144,25 +152,53 @@ def _obter_filtro_status(status: str) -> Dict[str, Any]:
     return {}
 
 
+def _ordenar_estados(estados_iter) -> List[str]:
+    prioridade = {"MG": 0, "SP": 1}
+    return sorted(estados_iter, key=lambda uf: (prioridade.get(uf, 99), uf))
+
+
+def _condicao_mongo_estado(estado: str) -> Dict[str, Any]:
+    uf = estado.strip().upper()
+    condicoes: List[Dict[str, Any]] = [
+        {"estado": _regex_exato(uf)},
+        {"extras.estado": _regex_exato(uf)},
+    ]
+    cidades_uf = obter_cidades_canonicas_por_estado(uf)
+    if cidades_uf:
+        condicoes.append({"cidade": {"$in": cidades_uf}})
+    return {"$or": condicoes}
+
+
 def _acumular_item_filtro(
     d: Dict[str, Any],
+    estados_set: set,
     cidades_set: set,
+    cidades_por_estado: Dict[str, set],
     bairros_set: set,
     bairros_por_cidade: Dict[str, set],
     tipos_set: set,
     subtipos_set: set,
     subtipos_por_tipo: Dict[str, set],
     imobiliarias_set: set,
+    imobiliarias_por_estado: Dict[str, set],
 ) -> None:
     cid = d.get("cidade")
     bai = d.get("bairro")
     tip = d.get("tipo")
-    sub = (d.get("extras") or {}).get("subtipo")
+    extras = d.get("extras") or {}
+    sub = extras.get("subtipo")
     imo = d.get("imobiliaria")
+    uf = inferir_estado_cidade(cid, d.get("estado") or extras.get("estado"))
 
     bai_valido = bool(bai and bai != BAIRRO_NAO_INFORMADO)
     sub_valido = bool(sub and sub != SUBTIPO_PADRAO)
 
+    if uf:
+        estados_set.add(uf)
+        if cid:
+            cidades_por_estado.setdefault(uf, set()).add(cid)
+        if imo:
+            imobiliarias_por_estado.setdefault(uf, set()).add(imo)
     if cid:
         cidades_set.add(cid)
         if bai_valido:
@@ -208,38 +244,53 @@ def obter_opcoes_filtro(
         docs = imoveis_collection.find(
             filtro_base,
             {
+                "estado": 1,
                 "cidade": 1,
                 "bairro": 1,
                 "tipo": 1,
                 "extras.subtipo": 1,
+                "extras.estado": 1,
                 "imobiliaria": 1,
                 "_id": 0,
             },
         )
 
-        cidades_set, bairros_set, tipos_set, subtipos_set, imobiliarias_set = (
+        estados_set, cidades_set, bairros_set, tipos_set, subtipos_set, imobiliarias_set = (
+            set(),
             set(),
             set(),
             set(),
             set(),
             set(),
         )
+        cidades_por_estado: Dict[str, set] = {}
         bairros_por_cidade: Dict[str, set] = {}
         subtipos_por_tipo: Dict[str, set] = {}
+        imobiliarias_por_estado: Dict[str, set] = {}
 
         for d in docs:
             _acumular_item_filtro(
                 d,
+                estados_set,
                 cidades_set,
+                cidades_por_estado,
                 bairros_set,
                 bairros_por_cidade,
                 tipos_set,
                 subtipos_set,
                 subtipos_por_tipo,
                 imobiliarias_set,
+                imobiliarias_por_estado,
             )
 
         return {
+            "estados": _ordenar_estados(estados_set),
+            "cidades_por_estado": {
+                k: sorted(v) for k, v in sorted(cidades_por_estado.items())
+            },
+            "imobiliarias_por_estado": {
+                k: sorted(v) for k, v in sorted(imobiliarias_por_estado.items())
+            },
             "cidades": sorted(cidades_set),
             "bairros": sorted(bairros_set),
             "bairros_por_cidade": {
@@ -263,6 +314,7 @@ class FiltrosImoveisQuery(BaseModel):
     page: int = Field(1, ge=1)
     limit: int = Field(20, le=100)
     busca: Optional[str] = None
+    estado: Optional[str] = None
     cidade: Optional[str] = None
     bairro: Optional[str] = None
     modalidade: Optional[str] = None
@@ -313,6 +365,9 @@ def _adicionar_filtros_texto(params: FiltrosImoveisQuery, conds: List[Dict[str, 
         conds.append(
             {"$or": [{c: {MONGO_REGEX: termo, MONGO_OPTIONS: "i"}} for c in campos_busca]}
         )
+
+    if params.estado and params.estado.strip():
+        conds.append(_condicao_mongo_estado(params.estado))
 
     mapeamento_exato = (
         ("cidade", params.cidade),
@@ -612,24 +667,42 @@ def _incrementar_faixa_preco(faixas: List[Dict[str, Any]], preco: float) -> None
 
 def _obter_cidades_disponiveis(todos_docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     contagem_cidades: Dict[str, int] = {}
+    estado_por_cidade: Dict[str, str] = {}
     for d in todos_docs:
         if d.get("ativo") is not False:
             cid = d.get("cidade") or CIDADE_PADRAO
             contagem_cidades[cid] = contagem_cidades.get(cid, 0) + 1
+            if cid not in estado_por_cidade:
+                uf = inferir_estado_cidade(cid, d.get("estado") or (d.get("extras") or {}).get("estado"))
+                if uf:
+                    estado_por_cidade[cid] = uf
     return [
-        {"cidade": c, "ativos": qtd}
+        {"cidade": c, "estado": estado_por_cidade.get(c, ""), "ativos": qtd}
         for c, qtd in sorted(contagem_cidades.items(), key=lambda x: (-x[1], x[0]))
     ]
 
 
-def _obter_cliques_por_imobiliaria(cidade: Optional[str]) -> Dict[str, int]:
+def _obter_estados_disponiveis(cidades_disponiveis: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    contagem_estados: Dict[str, int] = {}
+    for item in cidades_disponiveis:
+        uf = item.get("estado") or ""
+        if uf:
+            contagem_estados[uf] = contagem_estados.get(uf, 0) + int(item.get("ativos") or 0)
+    return [
+        {"estado": uf, "ativos": contagem_estados[uf]}
+        for uf in _ordenar_estados(contagem_estados.keys())
+    ]
+
+
+def _obter_cliques_por_imobiliaria(cidade: Optional[str], estado: Optional[str] = None) -> Dict[str, int]:
     if cliques_collection is None:
         return {}
-    filtro_cliques = (
-        {"cidade": _regex_exato(cidade)}
-        if cidade and cidade.strip()
-        else {}
-    )
+    if cidade and cidade.strip():
+        filtro_cliques: Dict[str, Any] = {"cidade": _regex_exato(cidade)}
+    elif estado and estado.strip():
+        filtro_cliques = _condicao_mongo_estado(estado)
+    else:
+        filtro_cliques = {}
     resultado: Dict[str, int] = {}
     for row in cliques_collection.aggregate(
         [
@@ -870,6 +943,7 @@ def _formatar_listas_estatisticas(estado: Dict[str, Any]):
 def obter_estatisticas_mercado(
     _corretor_atual: Annotated[Dict[str, Any], Depends(obter_corretor_atual)],
     cidade: Optional[str] = None,
+    estado: Optional[str] = None,
 ):
     """
     Agrega indicadores de inteligência de mercado (estoque ativo vs. absorvido,
@@ -887,6 +961,8 @@ def obter_estatisticas_mercado(
         "preco_anterior": 1,
         "area_util": 1,
         "area_total": 1,
+        "estado": 1,
+        "extras.estado": 1,
         "cidade": 1,
         "bairro": 1,
         "imobiliaria": 1,
@@ -896,14 +972,24 @@ def obter_estatisticas_mercado(
 
     todos_docs = list(imoveis_collection.find({}, projecao))
     cidades_disponiveis = _obter_cidades_disponiveis(todos_docs)
+    estados_disponiveis = _obter_estados_disponiveis(cidades_disponiveis)
 
     if cidade and cidade.strip():
         cid_alvo = cidade.strip().lower()
         docs = [d for d in todos_docs if (d.get("cidade") or "").strip().lower() == cid_alvo]
+    elif estado and estado.strip():
+        uf_alvo = estado.strip().upper()
+        docs = [
+            d for d in todos_docs
+            if inferir_estado_cidade(
+                d.get("cidade"),
+                d.get("estado") or (d.get("extras") or {}).get("estado"),
+            ) == uf_alvo
+        ]
     else:
         docs = todos_docs
 
-    cliques_por_imob = _obter_cliques_por_imobiliaria(cidade)
+    cliques_por_imob = _obter_cliques_por_imobiliaria(cidade, estado)
 
     estado: Dict[str, Any] = {
         "total_ativos": 0,
@@ -941,6 +1027,8 @@ def obter_estatisticas_mercado(
     total_geral = total_ativos + total_descontinuados
 
     return {
+        "estado_selecionado": (estado or "").strip().upper() or "Todos",
+        "estados_disponiveis": estados_disponiveis,
         "cidade_selecionada": cidade or "Todas",
         "cidades_disponiveis": cidades_disponiveis,
         "resumo_geral": {

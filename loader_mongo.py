@@ -134,6 +134,7 @@ def normalizar_base_existente():
         normalizado = normalizar_imovel(copia)
 
         campos_atualizar = {
+            "estado": normalizado.get("estado"),
             "bairro": normalizado.get("bairro"),
             "cidade": normalizado.get("cidade"),
             "tipo": normalizado.get("tipo"),

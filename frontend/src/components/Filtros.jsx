@@ -18,10 +18,18 @@ import {
     TrendingDown,
     Check,
 } from 'lucide-react';
+import {
+    META_ESTADOS,
+    obterEstadosDisponiveis,
+    obterCidadesDoEstado,
+    obterBairrosDoEscopo,
+    obterImobiliariasDoEstado,
+} from '../utils/estados';
 
 export const FILTROS_INICIAIS = {
     busca: '',
     modalidade: '',
+    estado: '',
     cidade: '',
     bairro: '',
     tipo: '',
@@ -201,17 +209,25 @@ const Filtros = ({
         setRascunho({ ...filtros });
     }, [filtros]);
 
-    // Lista de bairros filtrada pela cidade selecionada (ou todos se nenhuma cidade selecionada)
-    const bairrosDisponiveis = useMemo(() => {
-        const base =
-            rascunho.cidade && opcoes.bairros_por_cidade?.[rascunho.cidade]
-                ? opcoes.bairros_por_cidade[rascunho.cidade]
-                : opcoes.bairros || [];
+    // Estados, cidades, bairros e imobiliárias estritamente filtrados pela hierarquia UF -> Cidade -> Bairro
+    const estadosDisponiveis = useMemo(() => obterEstadosDisponiveis(opcoes), [opcoes]);
 
+    const cidadesDisponiveis = useMemo(
+        () => obterCidadesDoEstado(opcoes, rascunho.estado),
+        [opcoes, rascunho.estado]
+    );
+
+    const bairrosDisponiveis = useMemo(() => {
+        const base = obterBairrosDoEscopo(opcoes, rascunho.estado, rascunho.cidade);
         if (!buscaBairro.trim()) return base;
         const termo = buscaBairro.toLowerCase().trim();
         return base.filter((b) => b.toLowerCase().includes(termo));
-    }, [rascunho.cidade, opcoes.bairros, opcoes.bairros_por_cidade, buscaBairro]);
+    }, [rascunho.estado, rascunho.cidade, opcoes, buscaBairro]);
+
+    const imobiliariasDisponiveis = useMemo(
+        () => obterImobiliariasDoEstado(opcoes, rascunho.estado),
+        [opcoes, rascunho.estado]
+    );
 
     const tiposSelecionados = useMemo(() => extrairListaTipos(rascunho.tipo), [rascunho.tipo]);
 
@@ -225,10 +241,25 @@ const Filtros = ({
         setRascunho((prev) => {
             const novo = { ...prev, [campo]: valor };
 
+            if (campo === 'estado') {
+                const cidadesNovoEstado = obterCidadesDoEstado(opcoes, valor);
+                if (prev.cidade && !cidadesNovoEstado.includes(prev.cidade)) {
+                    novo.cidade = '';
+                    novo.bairro = '';
+                } else if (prev.bairro) {
+                    const bairrosNovoEscopo = obterBairrosDoEscopo(opcoes, valor, novo.cidade);
+                    if (!bairrosNovoEscopo.includes(prev.bairro)) {
+                        novo.bairro = '';
+                    }
+                }
+                const imobsNovoEstado = obterImobiliariasDoEstado(opcoes, valor);
+                if (prev.imobiliaria && !imobsNovoEstado.includes(prev.imobiliaria)) {
+                    novo.imobiliaria = '';
+                }
+            }
+
             if (campo === 'cidade') {
-                const bairrosDaNovaCidade = valor
-                    ? opcoes.bairros_por_cidade?.[valor] || []
-                    : opcoes.bairros || [];
+                const bairrosDaNovaCidade = obterBairrosDoEscopo(opcoes, prev.estado, valor);
                 if (prev.bairro && !bairrosDaNovaCidade.includes(prev.bairro)) {
                     novo.bairro = '';
                 }
@@ -472,7 +503,7 @@ const Filtros = ({
                 </div>
             </div>
 
-            {/* 3. Localização (Cidade & Bairro com busca) */}
+            {/* 3. Localização (Estado UF -> Cidade -> Bairro com busca) */}
             <div className="space-y-3 pt-2 border-t border-gray-100">
                 <span className={sectionTitleClass}>
                     <MapPin size={14} className="text-blue-600" />
@@ -480,8 +511,46 @@ const Filtros = ({
                 </span>
 
                 <div>
+                    <span className="block text-xs font-medium text-gray-600 mb-1.5">
+                        Estado (UF)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => atualizarCampo('estado', '')}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                                !rascunho.estado
+                                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                            }`}
+                        >
+                            Todos
+                        </button>
+                        {estadosDisponiveis.map((uf) => {
+                            const ativo = rascunho.estado === uf;
+                            const meta = META_ESTADOS[uf];
+                            return (
+                                <button
+                                    key={uf}
+                                    type="button"
+                                    onClick={() => atualizarCampo('estado', ativo ? '' : uf)}
+                                    title={meta ? `${meta.nome} — ${meta.regiao}` : uf}
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                                        ativo
+                                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                                            : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                    }`}
+                                >
+                                    {meta ? `${uf} • ${meta.nome}` : uf}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <div>
                     <label htmlFor="filtro-cidade" className="block text-xs font-medium text-gray-600 mb-1">
-                        Cidade
+                        Cidade {rascunho.estado ? `(${rascunho.estado})` : ''}
                     </label>
                     <select
                         id="filtro-cidade"
@@ -490,8 +559,12 @@ const Filtros = ({
                         onChange={handleInputChange}
                         className={inputClass}
                     >
-                        <option value="">Todas as Cidades ({opcoes.cidades?.length || 0})</option>
-                        {(opcoes.cidades || []).map((c) => (
+                        <option value="">
+                            {rascunho.estado
+                                ? `Todas as Cidades de ${rascunho.estado} (${cidadesDisponiveis.length})`
+                                : `Todas as Cidades (${cidadesDisponiveis.length})`}
+                        </option>
+                        {cidadesDisponiveis.map((c) => (
                             <option key={c} value={c}>
                                 {c}
                             </option>
@@ -783,9 +856,11 @@ const Filtros = ({
                         className={inputClass}
                     >
                         <option value="">
-                            Todas as Imobiliárias ({opcoes.imobiliarias?.length || 0})
+                            {rascunho.estado
+                                ? `Todas de ${rascunho.estado} (${imobiliariasDisponiveis.length})`
+                                : `Todas as Imobiliárias (${imobiliariasDisponiveis.length})`}
                         </option>
-                        {(opcoes.imobiliarias || []).map((imo) => (
+                        {imobiliariasDisponiveis.map((imo) => (
                             <option key={imo} value={imo}>
                                 {imo}
                             </option>

@@ -6,6 +6,7 @@ import {
     X,
     ChevronLeft,
     ChevronRight,
+    MapPin,
 } from 'lucide-react';
 import ImovelCard from '../components/ImovelCard';
 import Filtros, {
@@ -18,6 +19,14 @@ import Filtros, {
     salvarScrollSalvo,
 } from '../components/Filtros';
 import { getImoveis, getFiltros } from '../services/api';
+import {
+    META_ESTADOS,
+    obterEstadosDisponiveis,
+    obterNomeEstado,
+    obterCidadesDoEstado,
+    obterBairrosDoEscopo,
+    obterImobiliariasDoEstado,
+} from '../utils/estados';
 
 const SKELETON_IDS = ['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5', 'sk-6', 'sk-7', 'sk-8', 'sk-9'];
 
@@ -45,6 +54,7 @@ const construirChipsFiltrosAtivos = (filtros) => {
 
     const camposSimples = [
         ['busca', (v) => `"${v}"`],
+        ['estado', (v) => `Estado: ${obterNomeEstado(v)} (${v})`],
         ['cidade', (v) => v],
         ['bairro', (v) => `Bairro: ${v}`],
         ['tipo', (v) => String(v).replaceAll(',', ' + ')],
@@ -158,6 +168,9 @@ const Home = () => {
 
     const [imoveis, setImoveis] = useState([]);
     const [opcoesFiltro, setOpcoesFiltro] = useState({
+        estados: [],
+        cidades_por_estado: {},
+        imobiliarias_por_estado: {},
         cidades: [],
         bairros: [],
         bairros_por_cidade: {},
@@ -289,10 +302,88 @@ const Home = () => {
         return lista;
     }, [meta.page, meta.pages]);
 
+    const handleSelecionarEstadoRapido = (novoEstado) => {
+        salvarScrollSalvo(0);
+        setMeta((m) => ({ ...m, page: 1 }));
+        setFiltros((prev) => {
+            const cidadesValidas = obterCidadesDoEstado(opcoesFiltro, novoEstado);
+            const cidadeMantida = prev.cidade && cidadesValidas.includes(prev.cidade) ? prev.cidade : '';
+            const bairrosValidos = obterBairrosDoEscopo(opcoesFiltro, novoEstado, cidadeMantida);
+            const bairroMantido = prev.bairro && bairrosValidos.includes(prev.bairro) ? prev.bairro : '';
+            const imobsValidas = obterImobiliariasDoEstado(opcoesFiltro, novoEstado);
+            const imobMantida = prev.imobiliaria && imobsValidas.includes(prev.imobiliaria) ? prev.imobiliaria : '';
+            return {
+                ...prev,
+                estado: novoEstado,
+                cidade: cidadeMantida,
+                bairro: bairroMantido,
+                imobiliaria: imobMantida,
+            };
+        });
+    };
+
+    const estadosDisponiveis = useMemo(() => obterEstadosDisponiveis(opcoesFiltro), [opcoesFiltro]);
+
     const sufixoModalidade = obterSufixoModalidadeTitulo(filtros.modalidade);
+    let sufixoLocalTitulo = '';
+    if (filtros.cidade) {
+        sufixoLocalTitulo = filtros.estado
+            ? ` em ${filtros.cidade} (${filtros.estado})`
+            : ` em ${filtros.cidade}`;
+    } else if (filtros.estado) {
+        sufixoLocalTitulo = ` em ${obterNomeEstado(filtros.estado)} (${filtros.estado})`;
+    }
 
     return (
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            {/* Barra explícita de seleção de Estado (MG / SP) */}
+            <div className="mb-5 bg-white border border-gray-100 rounded-2xl shadow-sm p-2.5 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 px-2">
+                    <MapPin size={14} className="text-blue-600" />
+                    Região / Estado:
+                </span>
+                <button
+                    type="button"
+                    onClick={() => handleSelecionarEstadoRapido('')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${
+                        !filtros.estado
+                            ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
+                            : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                    }`}
+                >
+                    Todos os Estados
+                </button>
+                {estadosDisponiveis.map((uf) => {
+                    const ativo = filtros.estado === uf;
+                    const metaEstado = META_ESTADOS[uf];
+                    const qtdCidades = obterCidadesDoEstado(opcoesFiltro, uf).length;
+                    return (
+                        <button
+                            key={uf}
+                            type="button"
+                            onClick={() => handleSelecionarEstadoRapido(uf)}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
+                                ativo
+                                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700'
+                            }`}
+                        >
+                            <span>{metaEstado ? `${metaEstado.nome} (${uf})` : uf}</span>
+                            {metaEstado?.regiao && (
+                                <span className={`hidden sm:inline text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${ativo ? 'bg-white/20 text-white' : 'bg-gray-200/70 text-gray-600'}`}>
+                                    {metaEstado.regiao}
+                                </span>
+                            )}
+                            {qtdCidades > 0 && (
+                                <span className={`text-[10px] font-extrabold ${ativo ? 'text-blue-100' : 'text-gray-400'}`}>
+                                    • {qtdCidades} cid.
+                                </span>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
+
             <div className="flex flex-col lg:flex-row gap-7 items-start">
                 <Filtros
                     opcoes={opcoesFiltro}
@@ -325,7 +416,7 @@ const Home = () => {
                                 <div>
                                     <h2 className="text-gray-900 font-bold text-base sm:text-lg leading-tight">
                                         {filtros.tipo || 'Imóveis'} {sufixoModalidade}
-                                        {filtros.cidade ? ` em ${filtros.cidade}` : ''}
+                                        {sufixoLocalTitulo}
                                     </h2>
                                     <p className="text-xs text-gray-500">
                                         {loading

@@ -66,6 +66,22 @@ from crawlers.imobibrasil_vale import (
     SistemaImoveisSJCCrawler,
 )
 from crawlers.vista_vale import AmagaiCrawler, AdemirCrawler
+from crawlers.base_code49 import BaseCode49Crawler
+from crawlers.code49_vale import (
+    AlternativaImoveisCrawler,
+    CrezioImoveisCrawler,
+    MarceloTerraCrawler,
+    RosvaldoImoveisCrawler,
+    VictorianoImoveisCrawler,
+)
+from crawlers.riccio_independence import RiccioCrawler, IndependenceCrawler
+from crawlers.polen import PolenCrawler
+from crawlers.tecimob_vale import (
+    BaseTecimobCrawler,
+    GilImobCrawler,
+    LisuraCrawler,
+    DuabelasCrawler,
+)
 
 __all__ = [
     "BaseHomeclixCrawler",
@@ -132,4 +148,17 @@ __all__ = [
     "SistemaImoveisSJCCrawler",
     "AmagaiCrawler",
     "AdemirCrawler",
+    "BaseCode49Crawler",
+    "AlternativaImoveisCrawler",
+    "CrezioImoveisCrawler",
+    "MarceloTerraCrawler",
+    "RosvaldoImoveisCrawler",
+    "VictorianoImoveisCrawler",
+    "RiccioCrawler",
+    "IndependenceCrawler",
+    "PolenCrawler",
+    "BaseTecimobCrawler",
+    "GilImobCrawler",
+    "LisuraCrawler",
+    "DuabelasCrawler",
 ]

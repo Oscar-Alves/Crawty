@@ -67,6 +67,17 @@ from crawlers import (
     SistemaImoveisSJCCrawler,
     AmagaiCrawler,
     AdemirCrawler,
+    AlternativaImoveisCrawler,
+    CrezioImoveisCrawler,
+    MarceloTerraCrawler,
+    RosvaldoImoveisCrawler,
+    VictorianoImoveisCrawler,
+    RiccioCrawler,
+    IndependenceCrawler,
+    PolenCrawler,
+    GilImobCrawler,
+    LisuraCrawler,
+    DuabelasCrawler,
 )
 
 # Diretório padrão para salvar os arquivos individuais de cada crawler
@@ -185,32 +196,43 @@ TASKS_SJDR = [
     (SavioCrawler, 'Sávio Corretor'),
 ]
 
-# Fase 1 + Fase 2 — Vale do Paraíba (São José dos Campos, Jacareí e região)
-# Intercalado entre Kenlo, Arbo, Grupo Kaza, Union/USO, ImobiBrasil e Vista/Loft para balancear concorrência.
+# Fase 1 + Fase 2 + Fase 3 — Vale do Paraíba (São José dos Campos, Jacareí e região)
+# Intercalado entre todas as plataformas para balancear concorrência e evitar sobrecarga em APIs compartilhadas.
 TASKS_VALE_PARAIBA = [
     (GrotheLimaCrawler, 'Grothe e Lima'),
+    (RiccioCrawler, 'Riccio Imóveis'),
+    (AlternativaImoveisCrawler, 'Alternativa Imóveis SJC'),
     (PiramideCrawler, 'Pirâmide Imóveis'),
     (GrupoKazaCrawler, 'Grupo Kaza'),
     (AmagaiCrawler, 'Amagai Imóveis'),
     (AngelaMCrawler, 'Angela M. Imóveis'),
     (CasaImobiliariaCrawler, 'Casa Imobiliária'),
+    (IndependenceCrawler, 'Independence Imóveis'),
     (I9ValeCrawler, 'i9vale'),
     (LuccazaCrawler, 'Luccaza Imóveis'),
+    (CrezioImoveisCrawler, 'Crezio Imóveis'),
     (AdemirCrawler, 'Ademir Imóveis'),
+    (GilImobCrawler, 'Gil Imob'),
     (ImoveisAquariusCrawler, 'Imóveis Aquarius'),
     (EmbaixatrizCrawler, 'Embaixatriz Imóveis'),
     (HugoImobiliariaCrawler, 'Hugo Imobiliária'),
     (EmiliaImoveisCrawler, 'Emília Imóveis'),
+    (PolenCrawler, 'Pólen Imobiliária'),
     (NovellisCrawler, 'Novellis'),
+    (MarceloTerraCrawler, 'Marcelo Terra Imóveis'),
     (VistaVerdeCrawler, 'Vista Verde Imobiliária'),
     (CorretoraNascimentoCrawler, 'Corretora Nascimento'),
     (EspacoImobiliarioCrawler, 'Espaço Imobiliário'),
+    (LisuraCrawler, 'Lisura Imóveis'),
     (UnikeCrawler, 'Unike Imóveis'),
     (LigiaGaiosoCrawler, 'Lígia Gaioso Imóveis'),
+    (RosvaldoImoveisCrawler, 'Rosvaldo Imóveis'),
     (UrbanovaCrawler, 'Urbanova Imóveis'),
     (SistemaImoveisSJCCrawler, 'Sistema Imóveis SJC'),
+    (DuabelasCrawler, 'Duabelas Imobiliária'),
     (I9SelectCrawler, 'i9 Select'),
     (CMCorretoraCrawler, 'CM Corretora Imóveis'),
+    (VictorianoImoveisCrawler, 'Victoriano Imóveis'),
     (SilverioCrawler, 'Silvério Imobiliária'),
     (MartinsImobCrawler, 'Martins Assessoria'),
     (EthosCrawler, 'Ethos Imobiliária'),

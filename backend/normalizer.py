@@ -168,7 +168,155 @@ CIDADES_CANONICAS = {
     "sao bernardo do campo": "São Bernardo do Campo",
     "uberaba": "Uberaba",
     "jandira": "Jandira",
+    "peruibe": "Peruíbe",
+    "santana de parnaiba": "Santana de Parnaíba",
+    "barueri": "Barueri",
+    "canas": "Canas",
 }
+
+ESTADOS_NOMES_PARA_UF = {
+    "minas gerais": "MG",
+    "mg": "MG",
+    "sao paulo": "SP",
+    "sp": "SP",
+    "rio de janeiro": "RJ",
+    "rj": "RJ",
+    "espirito santo": "ES",
+    "es": "ES",
+    "bahia": "BA",
+    "ba": "BA",
+    "goias": "GO",
+    "go": "GO",
+    "parana": "PR",
+    "pr": "PR",
+    "distrito federal": "DF",
+    "df": "DF",
+    "santa catarina": "SC",
+    "sc": "SC",
+    "rio grande do sul": "RS",
+    "rs": "RS",
+}
+
+_CIDADES_SP_KEYS = {
+    "tremembe",
+    "braganca paulista",
+    "sao jose dos campos",
+    "sjc",
+    "jacarei",
+    "taubate",
+    "cacapava",
+    "pindamonhangaba",
+    "guaratingueta",
+    "lorena",
+    "cruzeiro",
+    "campos do jordao",
+    "santa branca",
+    "paraibuna",
+    "igarata",
+    "jambeiro",
+    "monteiro lobato",
+    "sao bento do sapucai",
+    "santo antonio do pinhal",
+    "caraguatatuba",
+    "sao sebastiao",
+    "ubatuba",
+    "ilhabela",
+    "mogi das cruzes",
+    "guararema",
+    "santa isabel",
+    "sao paulo",
+    "guarulhos",
+    "atibaia",
+    "campinas",
+    "santos",
+    "bertioga",
+    "salesopolis",
+    "redencao da serra",
+    "natividade da serra",
+    "sao luiz do paraitinga",
+    "sao luis do paraitinga",
+    "cunha",
+    "potim",
+    "aparecida",
+    "cachoeira paulista",
+    "roseira",
+    "lagoinha",
+    "piquete",
+    "aruja",
+    "suzano",
+    "poa",
+    "mairipora",
+    "nazare paulista",
+    "joanopolis",
+    "piracaia",
+    "itanhaem",
+    "sao bernardo do campo",
+    "jandira",
+    "peruibe",
+    "santana de parnaiba",
+    "barueri",
+    "canas",
+}
+
+_CIDADES_OUTROS_UFS = {
+    "rio de janeiro": "RJ",
+    "niteroi": "RJ",
+    "cabo frio": "RJ",
+    "itaguai": "RJ",
+    "sao pedro da aldeia": "RJ",
+    "itatiaia": "RJ",
+    "caldas novas": "GO",
+    "salvador": "BA",
+    "ilheus": "BA",
+    "souto soares": "BA",
+    "centenario do sul": "PR",
+    "taguatinga": "DF",
+}
+
+CIDADE_PARA_ESTADO: Dict[str, str] = {}
+for _chave_cid, _nome_cid in CIDADES_CANONICAS.items():
+    if _chave_cid in _CIDADES_SP_KEYS:
+        _uf = "SP"
+    elif _chave_cid in _CIDADES_OUTROS_UFS:
+        _uf = _CIDADES_OUTROS_UFS[_chave_cid]
+    else:
+        _uf = "MG"
+    CIDADE_PARA_ESTADO[_chave_cid] = _uf
+    CIDADE_PARA_ESTADO[_chave_comparacao(_nome_cid)] = _uf
+
+
+def inferir_estado_cidade(cidade: Optional[str], estado_raw: Optional[str] = None) -> str:
+    """
+    Infere a UF (ex.: 'MG', 'SP') a partir do nome da cidade ou de uma string de estado.
+    """
+    if cidade:
+        chave_cid = _chave_comparacao(cidade)
+        if chave_cid in CIDADE_PARA_ESTADO:
+            return CIDADE_PARA_ESTADO[chave_cid]
+
+    if estado_raw:
+        chave_uf = _chave_comparacao(estado_raw)
+        if chave_uf in ESTADOS_NOMES_PARA_UF:
+            return ESTADOS_NOMES_PARA_UF[chave_uf]
+        if len(chave_uf) == 2 and chave_uf.isalpha():
+            return chave_uf.upper()
+
+    return ""
+
+
+def obter_cidades_canonicas_por_estado(uf: str) -> list:
+    """
+    Retorna os nomes canônicos de todas as cidades mapeadas para a UF informada.
+    """
+    uf_norm = (uf or "").strip().upper()
+    if not uf_norm:
+        return []
+    cidades = {
+        nome_cid
+        for chave_cid, nome_cid in CIDADES_CANONICAS.items()
+        if CIDADE_PARA_ESTADO.get(chave_cid) == uf_norm
+    }
+    return sorted(cidades)
 
 # Bairros macro que, quando aparecem junto de um loteamento/sub-bairro entre parênteses,
 # cedem lugar ao nome específico do loteamento/sub-bairro.
@@ -839,18 +987,28 @@ def normalizar_bairro(bairro_raw: Optional[str], cidade_raw: Optional[str] = Non
 
 SUBTIPOS_PADRONIZADOS = {
     "Casa de condomínio": "Casa de Condomínio",
+    "Casa em condomínio": "Casa de Condomínio",
+    "Casa em Condomínio": "Casa de Condomínio",
     "Casa de vila": "Casa de Vila",
+    "Casa térrea": "Casa Térrea",
     "Duplex/triplex": "Duplex/Triplex",
     "Sítios e chácaras": SUBTIPO_SITIO,
     "Galpão": SUBTIPO_GALPAO,
     "Galpão / Barracão": SUBTIPO_GALPAO,
+    "Galpão/Depósito/Armazém": SUBTIPO_GALPAO,
     "Armazém": SUBTIPO_GALPAO,
     "Conjunto comercial": SUBTIPO_SALA_COMERCIAL,
+    "Conjunto Comercial": SUBTIPO_SALA_COMERCIAL,
+    "Salas Comerciais": SUBTIPO_SALA_COMERCIAL,
     "Sala": SUBTIPO_SALA_COMERCIAL,
     "Salao": "Salão Comercial",
     "Salão": "Salão Comercial",
+    "Loja/Salão": "Loja",
     "Ponto": SUBTIPO_PONTO_COMERCIAL,
     "Imovel Comercial": SUBTIPO_PONTO_COMERCIAL,
+    "Imóvel Comercial": SUBTIPO_PONTO_COMERCIAL,
+    "Imóvel comercial": SUBTIPO_PONTO_COMERCIAL,
+    "Prédio comercial": "Prédio Comercial",
     "Area": "Área",
     "Kit Net": "Kitnet",
 }
@@ -1054,6 +1212,11 @@ def normalizar_imovel(item: Dict[str, Any]) -> Dict[str, Any]:
     )
     item["bairro"] = bairro_norm
     item["cidade"] = cidade_norm
+
+    estado_norm = inferir_estado_cidade(cidade_norm, item.get("estado") or extras.get("estado"))
+    if estado_norm:
+        item["estado"] = estado_norm
+        extras["estado"] = estado_norm
 
     tipo_norm, subtipo_norm = normalizar_tipo_e_subtipo(
         item.get("tipo"),
