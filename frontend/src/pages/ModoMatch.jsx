@@ -32,7 +32,7 @@ import {
     salvarImovelCacheMemoria,
 } from '../utils/cookiesMatch';
 import {
-    META_ESTADOS,
+    obterNomeEstado,
     obterEstadosDisponiveis,
     obterCidadesDoEstado,
     obterBairrosDoEscopo,
@@ -273,40 +273,27 @@ const TelaPreferenciasMatch = ({
                 {/* Localização (Estado UF -> Cidade -> Bairro) */}
                 <div className="space-y-4">
                     <div>
-                        <span className="mb-2 block text-sm font-bold text-ink">
-                            Estado (MG / SP)
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                            <button
-                                type="button"
-                                onClick={() => selecionarEstado('')}
-                                className={`min-h-10 rounded-md border px-3.5 text-xs font-bold transition-colors sm:text-sm ${
-                                    !preferencias.estado
-                                        ? 'border-forest bg-forest text-white'
-                                        : 'border-line bg-paper text-ink hover:bg-sage'
-                                }`}
-                            >
-                                Todos os Estados
-                            </button>
-                            {estadosDisponiveis.map((uf) => {
-                                const ativo = preferencias.estado === uf;
-                                const meta = META_ESTADOS[uf];
-                                return (
-                                    <button
-                                        key={uf}
-                                        type="button"
-                                        onClick={() => selecionarEstado(uf)}
-                                        className={`min-h-10 rounded-md border px-3.5 text-xs font-bold transition-colors sm:text-sm ${
-                                            ativo
-                                                ? 'border-forest bg-forest text-white'
-                                                : 'border-line bg-paper text-ink hover:bg-sage'
-                                        }`}
-                                    >
-                                        {meta ? `${meta.nome} (${uf})` : uf}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <label
+                            htmlFor="match-select-estado"
+                            className="mb-1.5 block text-sm font-bold text-ink"
+                        >
+                            Estado (UF)
+                        </label>
+                        <select
+                            id="match-select-estado"
+                            value={preferencias.estado}
+                            onChange={(e) => selecionarEstado(e.target.value)}
+                            className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+                        >
+                            <option value="">
+                                Todos os Estados ({estadosDisponiveis.length})
+                            </option>
+                            {estadosDisponiveis.map((uf) => (
+                                <option key={uf} value={uf}>
+                                    {obterNomeEstado(uf)} ({uf})
+                                </option>
+                            ))}
+                        </select>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

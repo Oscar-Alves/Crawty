@@ -18,7 +18,7 @@ import {
 import { getEstatisticas } from "../services/api";
 import { FILTROS_INICIAIS, salvarFiltrosSalvos, salvarPaginaSalva } from "../components/Filtros";
 import { estaAutenticadoCorretor } from "../utils/authCorretor";
-import { META_ESTADOS } from "../utils/estados";
+import { META_ESTADOS, obterNomeEstado } from "../utils/estados";
 
 const formatarMoeda = (valor) => {
     if (!valor || valor <= 0) return "—";
@@ -101,8 +101,18 @@ const Estatisticas = () => {
     }, [dados?.cidades_disponiveis, estadoSelecionado]);
 
     const estadosDisponiveis = useMemo(() => {
-        const lista = dados?.estados_disponiveis || [];
-        if (lista.length > 0) return lista;
+        const lista = (dados?.estados_disponiveis || []).filter((item) => {
+            const uf = String(item?.estado || "").trim().toUpperCase();
+            return Boolean(META_ESTADOS[uf]);
+        });
+        if (lista.length > 0) {
+            const prioridade = { MG: 0, SP: 1 };
+            return [...lista].sort(
+                (a, b) =>
+                    (prioridade[a.estado] ?? 99) - (prioridade[b.estado] ?? 99) ||
+                    obterNomeEstado(a.estado).localeCompare(obterNomeEstado(b.estado), "pt-BR")
+            );
+        }
         return [
             { estado: "MG", ativos: 0 },
             { estado: "SP", ativos: 0 },
@@ -171,42 +181,30 @@ const Estatisticas = () => {
 
                     <div className="flex shrink-0 flex-col items-stretch gap-3 sm:flex-row sm:items-end">
                         <div className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2">
-                            <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[.12em] text-lime">
+                            <label
+                                htmlFor="seletor-estado-estatisticas"
+                                className="mb-1 block text-[10px] font-bold uppercase tracking-[.12em] text-lime"
+                            >
                                 Estado (UF)
-                            </span>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={() => handleTrocarEstado("")}
-                                    className={`rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
-                                        !estadoSelecionado
-                                            ? "bg-lime text-forest"
-                                            : "bg-white/10 text-[#e0e9dd] hover:bg-white/20"
-                                    }`}
-                                >
-                                    Todos
-                                </button>
+                            </label>
+                            <select
+                                id="seletor-estado-estatisticas"
+                                value={estadoSelecionado}
+                                onChange={(e) => handleTrocarEstado(e.target.value)}
+                                className="cursor-pointer bg-transparent pr-2 text-sm font-semibold text-white focus:outline-none"
+                            >
+                                <option value="" className="text-ink">
+                                    Todos os Estados ({estadosDisponiveis.length})
+                                </option>
                                 {estadosDisponiveis.map((item) => {
                                     const uf = item.estado;
-                                    const ativo = estadoSelecionado === uf;
-                                    const meta = META_ESTADOS[uf];
                                     return (
-                                        <button
-                                            key={uf}
-                                            type="button"
-                                            onClick={() => handleTrocarEstado(uf)}
-                                            title={meta ? `${meta.nome} — ${meta.regiao}` : uf}
-                                            className={`rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
-                                                ativo
-                                                    ? "bg-lime text-forest"
-                                                    : "bg-white/10 text-[#e0e9dd] hover:bg-white/20"
-                                            }`}
-                                        >
-                                            {uf}
-                                        </button>
+                                        <option key={uf} value={uf} className="text-ink">
+                                            {obterNomeEstado(uf)} ({uf})
+                                        </option>
                                     );
                                 })}
-                            </div>
+                            </select>
                         </div>
 
                         <div className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2">
