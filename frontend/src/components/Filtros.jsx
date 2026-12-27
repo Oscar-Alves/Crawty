@@ -927,7 +927,7 @@ const Filtros = ({
         <>
             {/* Sidebar Desktop */}
             <aside className="hidden w-72 flex-shrink-0 lg:block xl:w-80">
-                <div className="custom-scrollbar sticky top-[86px] max-h-[calc(100vh-6.5rem)] space-y-4 overflow-y-auto pb-2">
+                <div className="space-y-4">
                     <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
                         {conteudoFiltros}
                     </div>
