@@ -99,11 +99,11 @@ const formatarMoeda = (valor) => {
     }).format(valor);
 };
 
-const obterListaBairrosDaCidade = (opcoesBanco, cidadeSelecionada) => {
-    if (!cidadeSelecionada) return opcoesBanco.bairros || [];
-    const mapa = opcoesBanco.bairros_por_cidade || {};
-    return mapa[cidadeSelecionada] || opcoesBanco.bairros || [];
-};
+const extrairListaBairros = (valorBairro) =>
+    String(valorBairro || '')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
 
 const calcularPercentualQueda = (imovel) => {
     const atual = Number(imovel?.preco || 0);
@@ -185,6 +185,8 @@ const TelaPreferenciasMatch = ({
     onIniciarDeck,
     onResetarPreferencias,
 }) => {
+    const [buscaBairro, setBuscaBairro] = useState('');
+
     const estadosDisponiveis = useMemo(
         () => obterEstadosDisponiveis(opcoesBanco),
         [opcoesBanco]
@@ -199,6 +201,29 @@ const TelaPreferenciasMatch = ({
         () => obterBairrosDoEscopo(opcoesBanco, preferencias.estado, preferencias.cidade),
         [opcoesBanco, preferencias.estado, preferencias.cidade]
     );
+
+    const bairrosSelecionados = useMemo(
+        () => extrairListaBairros(preferencias.bairro),
+        [preferencias.bairro]
+    );
+
+    const bairrosFiltrados = useMemo(() => {
+        const termo = buscaBairro.trim().toLowerCase();
+        if (!termo) return bairrosDisponiveis;
+        return bairrosDisponiveis.filter((b) => b.toLowerCase().includes(termo));
+    }, [bairrosDisponiveis, buscaBairro]);
+
+    const alternarBairro = (bairroItem) => {
+        const novaLista = bairrosSelecionados.includes(bairroItem)
+            ? bairrosSelecionados.filter((b) => b !== bairroItem)
+            : [...bairrosSelecionados, bairroItem];
+        onAtualizarCampo('bairro', novaLista.join(','));
+    };
+
+    const limparBairros = () => {
+        onAtualizarCampo('bairro', '');
+        setBuscaBairro('');
+    };
 
     const faixasOrcamento =
         preferencias.modalidade === 'ALUGUEL' ? FAIXAS_ORCAMENTO_ALUGUEL : FAIXAS_ORCAMENTO_VENDA;
@@ -296,7 +321,7 @@ const TelaPreferenciasMatch = ({
                         </select>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-4">
                         <div>
                             <label
                                 htmlFor="match-select-cidade"
@@ -307,7 +332,10 @@ const TelaPreferenciasMatch = ({
                             <select
                                 id="match-select-cidade"
                                 value={preferencias.cidade}
-                                onChange={(e) => selecionarCidade(e.target.value)}
+                                onChange={(e) => {
+                                    selecionarCidade(e.target.value);
+                                    setBuscaBairro('');
+                                }}
                                 className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
                             >
                                 <option value="">
@@ -324,25 +352,104 @@ const TelaPreferenciasMatch = ({
                         </div>
 
                         <div>
-                            <label
-                                htmlFor="match-select-bairro"
-                                className="mb-1.5 block text-sm font-bold text-ink"
-                            >
-                                Bairro (opcional)
-                            </label>
-                            <select
-                                id="match-select-bairro"
-                                value={preferencias.bairro}
-                                onChange={(e) => onAtualizarCampo('bairro', e.target.value)}
-                                className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
-                            >
-                                <option value="">Todos os bairros</option>
-                                {bairrosDisponiveis.map((b) => (
-                                    <option key={b} value={b}>
-                                        {b}
-                                    </option>
-                                ))}
-                            </select>
+                            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                                <label
+                                    htmlFor="match-busca-bairro"
+                                    className="text-sm font-bold text-ink"
+                                >
+                                    Bairros de preferência{' '}
+                                    <span className="font-normal text-muted">(opcional · múltipla escolha)</span>
+                                </label>
+                                {bairrosSelecionados.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={limparBairros}
+                                        className="text-xs font-bold text-forest underline underline-offset-4 hover:text-ink"
+                                    >
+                                        Limpar ({bairrosSelecionados.length})
+                                    </button>
+                                )}
+                            </div>
+
+                            {bairrosSelecionados.length > 0 && (
+                                <div className="mb-2 flex flex-wrap gap-1.5">
+                                    {bairrosSelecionados.map((b) => (
+                                        <span
+                                            key={b}
+                                            className="inline-flex items-center gap-1 rounded-md border border-forest bg-sage px-2.5 py-1 text-xs font-bold text-forest"
+                                        >
+                                            {b}
+                                            <button
+                                                type="button"
+                                                onClick={() => alternarBairro(b)}
+                                                aria-label={`Remover bairro ${b}`}
+                                                className="rounded-full p-0.5 hover:bg-forest/10"
+                                            >
+                                                <X size={12} />
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+
+                            <div className="relative mb-2">
+                                <input
+                                    id="match-busca-bairro"
+                                    type="text"
+                                    value={buscaBairro}
+                                    onChange={(e) => setBuscaBairro(e.target.value)}
+                                    placeholder="Filtrar nome do bairro..."
+                                    className="min-h-10 w-full rounded-lg border border-line bg-paper px-3 pr-8 text-sm text-ink placeholder:text-muted/70 focus:border-forest focus:bg-white focus:outline-none"
+                                />
+                                {buscaBairro && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setBuscaBairro('')}
+                                        aria-label="Limpar busca de bairro"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="custom-scrollbar max-h-48 overflow-y-auto rounded-lg border border-line bg-paper p-2">
+                                <div className="flex flex-wrap gap-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={limparBairros}
+                                        className={`min-h-9 rounded-md border px-2.5 text-xs transition-colors ${
+                                            bairrosSelecionados.length === 0
+                                                ? 'border-forest bg-forest font-bold text-white'
+                                                : 'border-line bg-white text-ink hover:bg-sage'
+                                        }`}
+                                    >
+                                        Todos os bairros
+                                    </button>
+                                    {bairrosFiltrados.map((b) => {
+                                        const ativo = bairrosSelecionados.includes(b);
+                                        return (
+                                            <button
+                                                key={b}
+                                                type="button"
+                                                onClick={() => alternarBairro(b)}
+                                                className={`min-h-9 rounded-md border px-2.5 text-xs transition-colors ${
+                                                    ativo
+                                                        ? 'border-forest bg-sage font-bold text-forest'
+                                                        : 'border-line bg-white text-ink hover:bg-sage/60'
+                                                }`}
+                                            >
+                                                {b}
+                                            </button>
+                                        );
+                                    })}
+                                    {bairrosFiltrados.length === 0 && (
+                                        <span className="px-2 py-1 text-xs text-muted">
+                                            Nenhum bairro encontrado para &ldquo;{buscaBairro}&rdquo;.
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

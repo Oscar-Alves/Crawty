@@ -6,10 +6,10 @@ from typing import Dict, Any, List
 
 try:
     from models import SalvarImovelCorretorRequest
-    from normalizer import normalizar_cidade, normalizar_bairro, normalizar_localizacao
+    from normalizer import normalizar_localizacao, inferir_estado_cidade
 except ImportError:
     from backend.models import SalvarImovelCorretorRequest
-    from backend.normalizer import normalizar_cidade, normalizar_bairro, normalizar_localizacao
+    from backend.normalizer import normalizar_localizacao, inferir_estado_cidade
 
 
 PADRAO_URL_WEB = re.compile(r"^https?://", re.IGNORECASE)
@@ -115,9 +115,12 @@ def _gerar_codigo_e_id_unico(
     return codigo_limpo, id_unico
 
 
-def _extrair_extras_imovel(dados: SalvarImovelCorretorRequest) -> Dict[str, Any]:
+def _extrair_extras_imovel(
+    dados: SalvarImovelCorretorRequest,
+    estado_norm: str = "",
+) -> Dict[str, Any]:
     subtipo_limpo = (dados.subtipo or "Padrão").strip() or "Padrão"
-    return {
+    extras: Dict[str, Any] = {
         "subtipo": subtipo_limpo,
         "logradouro": (dados.logradouro or "").strip(),
         "numero": (dados.numero or "").strip(),
@@ -125,6 +128,9 @@ def _extrair_extras_imovel(dados: SalvarImovelCorretorRequest) -> Dict[str, Any]
         "salas": int(dados.salas or 0),
         "atributos": (dados.atributos or "").strip(),
     }
+    if estado_norm:
+        extras["estado"] = estado_norm
+    return extras
 
 
 def _extrair_campos_comuns_imovel(
@@ -132,8 +138,12 @@ def _extrair_campos_comuns_imovel(
     corretor: Dict[str, Any],
     codigo_original: str,
 ) -> Dict[str, Any]:
-    cidade_norm = normalizar_cidade(dados.cidade) or "São João del Rei"
-    bairro_norm = normalizar_bairro(dados.bairro) or "Centro"
+    bairro_norm, cidade_norm = normalizar_localizacao(
+        dados.bairro,
+        dados.cidade,
+        dados.logradouro,
+    )
+    estado_norm = inferir_estado_cidade(cidade_norm, dados.estado)
     nome_imob = (corretor.get("imobiliaria") or corretor.get("nome") or "Corretor Parceiro").strip()
 
     return {
@@ -144,6 +154,7 @@ def _extrair_campos_comuns_imovel(
         "modalidade": dados.modalidade.strip().upper(),
         "tipo": (dados.tipo or "Casa").strip(),
         "preco": float(dados.preco),
+        "estado": estado_norm,
         "cidade": cidade_norm,
         "bairro": bairro_norm,
         "quartos": int(dados.quartos or 0),
@@ -153,7 +164,7 @@ def _extrair_campos_comuns_imovel(
         "area_total": float(dados.area_total or 0.0),
         "fotos": _limpar_lista_fotos(dados.fotos),
         "link": gerar_link_anuncio_corretor(dados, corretor, codigo_original),
-        "extras": _extrair_extras_imovel(dados),
+        "extras": _extrair_extras_imovel(dados, estado_norm),
         "contato_corretor": _montar_contato_corretor(dados, corretor),
         "ativo": bool(dados.ativo),
     }

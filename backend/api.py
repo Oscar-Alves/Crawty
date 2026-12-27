@@ -31,7 +31,14 @@ try:
         obter_corretor_atual,
     )
     from foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
-    from normalizer import inferir_estado_cidade, obter_cidades_canonicas_por_estado
+    from normalizer import (
+        inferir_estado_cidade,
+        obter_cidades_canonicas_por_estado,
+        normalizar_localizacao,
+        CIDADES_CANONICAS,
+        BAIRROS_CANONICOS,
+        UFS_BRASIL,
+    )
     from corretor_service import (
         construir_filtro_carteira_corretor,
         verificar_permissao_imovel,
@@ -65,7 +72,14 @@ except ImportError:
         obter_corretor_atual,
     )
     from backend.foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
-    from backend.normalizer import inferir_estado_cidade, obter_cidades_canonicas_por_estado
+    from backend.normalizer import (
+        inferir_estado_cidade,
+        obter_cidades_canonicas_por_estado,
+        normalizar_localizacao,
+        CIDADES_CANONICAS,
+        BAIRROS_CANONICOS,
+        UFS_BRASIL,
+    )
     from backend.corretor_service import (
         construir_filtro_carteira_corretor,
         verificar_permissao_imovel,
@@ -183,6 +197,8 @@ def _acumular_item_filtro(
     imobiliarias_por_estado: Dict[str, set],
 ) -> None:
     cid = d.get("cidade")
+    if cid and cid.strip().lower() == "cidade inexistente":
+        cid = None
     bai = d.get("bairro")
     tip = d.get("tipo")
     extras = d.get("extras") or {}
@@ -371,7 +387,6 @@ def _adicionar_filtros_texto(params: FiltrosImoveisQuery, conds: List[Dict[str, 
 
     mapeamento_exato = (
         ("cidade", params.cidade),
-        ("bairro", params.bairro),
         ("imobiliaria", params.imobiliaria),
     )
     for campo, valor in mapeamento_exato:
@@ -379,6 +394,7 @@ def _adicionar_filtros_texto(params: FiltrosImoveisQuery, conds: List[Dict[str, 
             conds.append({campo: _regex_exato(valor)})
 
     mapeamento_multiplo = (
+        ("bairro", params.bairro),
         ("tipo", params.tipo),
         ("extras.subtipo", params.subtipo),
     )
@@ -991,7 +1007,7 @@ def obter_estatisticas_mercado(
 
     cliques_por_imob = _obter_cliques_por_imobiliaria(cidade, estado)
 
-    estado: Dict[str, Any] = {
+    acumulador: Dict[str, Any] = {
         "total_ativos": 0,
         "total_descontinuados": 0,
         "ativos_venda": 0,
@@ -1019,11 +1035,11 @@ def obter_estatisticas_mercado(
     }
 
     for d in docs:
-        _processar_documento_estatistica(d, cliques_por_imob, estado)
+        _processar_documento_estatistica(d, cliques_por_imob, acumulador)
 
-    lista_tipos, lista_bairros, lista_imobiliarias = _formatar_listas_estatisticas(estado)
-    total_ativos = estado["total_ativos"]
-    total_descontinuados = estado["total_descontinuados"]
+    lista_tipos, lista_bairros, lista_imobiliarias = _formatar_listas_estatisticas(acumulador)
+    total_ativos = acumulador["total_ativos"]
+    total_descontinuados = acumulador["total_descontinuados"]
     total_geral = total_ativos + total_descontinuados
 
     return {
@@ -1038,28 +1054,28 @@ def obter_estatisticas_mercado(
             "taxa_absorcao_pct": round((total_descontinuados / total_geral) * 100, 1)
             if total_geral > 0
             else 0.0,
-            "ativos_venda": estado["ativos_venda"],
-            "ativos_aluguel": estado["ativos_aluguel"],
-            "ticket_medio_venda": _calcular_media(estado["precos_venda"]),
-            "mediana_venda": _calcular_mediana(estado["precos_venda"]),
-            "ticket_medio_aluguel": _calcular_media(estado["precos_aluguel"]),
-            "mediana_aluguel": _calcular_mediana(estado["precos_aluguel"]),
-            "preco_m2_venda": _calcular_media(estado["m2_venda"]),
-            "preco_m2_aluguel": _calcular_media(estado["m2_aluguel"]),
+            "ativos_venda": acumulador["ativos_venda"],
+            "ativos_aluguel": acumulador["ativos_aluguel"],
+            "ticket_medio_venda": _calcular_media(acumulador["precos_venda"]),
+            "mediana_venda": _calcular_mediana(acumulador["precos_venda"]),
+            "ticket_medio_aluguel": _calcular_media(acumulador["precos_aluguel"]),
+            "mediana_aluguel": _calcular_mediana(acumulador["precos_aluguel"]),
+            "preco_m2_venda": _calcular_media(acumulador["m2_venda"]),
+            "preco_m2_aluguel": _calcular_media(acumulador["m2_aluguel"]),
             "total_imobiliarias_ativas": len(lista_imobiliarias),
             "total_cliques": sum(cliques_por_imob.values()),
-            "total_com_queda_preco": estado["total_com_queda"],
+            "total_com_queda_preco": acumulador["total_com_queda"],
         },
         "por_tipo": lista_tipos,
         "por_bairro": lista_bairros[:30],
         "por_imobiliaria": lista_imobiliarias,
         "faixas_venda": [
             {"faixa": f["faixa"], "quantidade": f["quantidade"]}
-            for f in estado["faixas_venda"]
+            for f in acumulador["faixas_venda"]
         ],
         "faixas_aluguel": [
             {"faixa": f["faixa"], "quantidade": f["quantidade"]}
-            for f in estado["faixas_aluguel"]
+            for f in acumulador["faixas_aluguel"]
         ],
     }
 
@@ -1232,6 +1248,58 @@ def listar_meus_imoveis(
     }
 
 
+def _validar_localizacao_normalizada_corretor(dados: SalvarImovelCorretorRequest) -> None:
+    bairro_norm, cidade_norm = normalizar_localizacao(
+        dados.bairro,
+        dados.cidade,
+        dados.logradouro,
+    )
+    estado_norm = inferir_estado_cidade(cidade_norm, dados.estado)
+
+    if not estado_norm or estado_norm not in UFS_BRASIL:
+        raise HTTPException(
+            status_code=400,
+            detail="Estado (UF) inválido. Selecione um estado normalizado da lista.",
+        )
+
+    cidades_validas = set(CIDADES_CANONICAS.values())
+    if imoveis_collection is not None:
+        cidades_banco = imoveis_collection.distinct(
+            "cidade",
+            {"ativo": {"$ne": False}, "excluido": {"$ne": True}},
+        )
+        cidades_validas.update(c for c in cidades_banco if c and c != "Cidade Inexistente")
+
+    if not cidade_norm or cidade_norm not in cidades_validas:
+        raise HTTPException(
+            status_code=400,
+            detail="Cidade inválida. Selecione uma cidade normalizada da lista.",
+        )
+
+    bairros_validos = set(BAIRROS_CANONICOS.values())
+    if imoveis_collection is not None:
+        bairros_banco = imoveis_collection.distinct(
+            "bairro",
+            {
+                "ativo": {"$ne": False},
+                "excluido": {"$ne": True},
+                "cidade": cidade_norm,
+            },
+        )
+        bairros_validos.update(b for b in bairros_banco if b and b != BAIRRO_NAO_INFORMADO)
+
+    if (
+        not dados.bairro
+        or not dados.bairro.strip()
+        or bairro_norm == BAIRRO_NAO_INFORMADO
+        or bairro_norm not in bairros_validos
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Bairro inválido. Selecione um bairro normalizado da lista para evitar registros duplicados.",
+        )
+
+
 @app.post("/corretor/imoveis", responses=RESPONSES_CORRETOR_IMOVEL)
 def cadastrar_imovel_corretor(
     dados: SalvarImovelCorretorRequest,
@@ -1240,6 +1308,7 @@ def cadastrar_imovel_corretor(
     if imoveis_collection is None:
         raise HTTPException(status_code=500, detail=ERROR_DB)
 
+    _validar_localizacao_normalizada_corretor(dados)
     novo_doc = montar_documento_novo_imovel(dados, corretor_atual)
     if imoveis_collection.find_one({"id_unico": novo_doc["id_unico"]}):
         raise HTTPException(
@@ -1262,6 +1331,7 @@ def editar_imovel_corretor(
     corretor_atual: Annotated[Dict[str, Any], Depends(obter_corretor_atual)],
 ):
     doc_existente = _obter_imovel_do_corretor_ou_erro(id_unico, corretor_atual)
+    _validar_localizacao_normalizada_corretor(dados)
     campos_atualizados = montar_atualizacao_imovel(doc_existente, dados, corretor_atual)
 
     imoveis_collection.update_one(

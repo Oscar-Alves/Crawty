@@ -92,6 +92,7 @@ class SalvarImovelCorretorRequest(BaseModel):
     tipo: str = Field(default="Casa", max_length=50)
     subtipo: Optional[str] = Field(default="Padrão", max_length=60)
     preco: float = Field(..., ge=0)
+    estado: Optional[str] = Field(default="", max_length=2)
     cidade: str = Field(default="São João del Rei", max_length=80)
     bairro: str = Field(default="Centro", max_length=100)
     logradouro: Optional[str] = Field(default="", max_length=160)
