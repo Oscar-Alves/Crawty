@@ -1,14 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
     SearchX,
+    Search,
     SlidersHorizontal,
     ArrowUpDown,
+    ArrowRight,
     X,
     ChevronLeft,
     ChevronRight,
     MapPin,
+    Heart,
 } from 'lucide-react';
 import ImovelCard from '../components/ImovelCard';
+import HeroArchitecture from '../components/HeroArchitecture';
 import Filtros, {
     FILTROS_INICIAIS,
     obterFiltrosSalvos,
@@ -94,21 +99,21 @@ const construirChipsFiltrosAtivos = (filtros) => {
 const GradeResultadosImoveis = ({ loading, erro, imoveis, onLimparFiltros }) => {
     if (loading) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {SKELETON_IDS.map((skId) => (
                     <div
                         key={skId}
-                        className="bg-white rounded-2xl h-[410px] animate-pulse border border-gray-100 overflow-hidden"
+                        className="h-[395px] animate-pulse overflow-hidden rounded-xl border border-line bg-white"
                     >
-                        <div className="h-52 bg-gray-200"></div>
-                        <div className="p-4 space-y-3">
-                            <div className="h-5 bg-gray-200 rounded w-3/4"></div>
-                            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                            <div className="grid grid-cols-4 gap-2 pt-2">
-                                <div className="h-12 bg-gray-100 rounded-xl"></div>
-                                <div className="h-12 bg-gray-100 rounded-xl"></div>
-                                <div className="h-12 bg-gray-100 rounded-xl"></div>
-                                <div className="h-12 bg-gray-100 rounded-xl"></div>
+                        <div className="aspect-[1.59] bg-sage"></div>
+                        <div className="space-y-3 p-4">
+                            <div className="h-6 w-2/5 rounded bg-sage"></div>
+                            <div className="h-4 w-4/5 rounded bg-sage"></div>
+                            <div className="h-3.5 w-1/2 rounded bg-paper"></div>
+                            <div className="flex gap-3 pt-2">
+                                <div className="h-4 w-14 rounded bg-paper"></div>
+                                <div className="h-4 w-14 rounded bg-paper"></div>
+                                <div className="h-4 w-12 rounded bg-paper"></div>
                             </div>
                         </div>
                     </div>
@@ -119,10 +124,12 @@ const GradeResultadosImoveis = ({ loading, erro, imoveis, onLimparFiltros }) => 
 
     if (erro) {
         return (
-            <div className="text-center py-20 bg-white rounded-2xl border border-red-100 border-dashed">
-                <SearchX size={56} className="mx-auto text-red-400 mb-4" />
-                <h3 className="text-lg font-bold text-gray-900 mb-1">Erro de Conexão com a API</h3>
-                <p className="text-sm text-gray-500">
+            <div className="rounded-xl border border-dashed border-[#e6d4a8] bg-[#f7eedb]/60 px-5 py-16 text-center">
+                <div className="mx-auto mb-3 grid size-12 place-items-center rounded-lg bg-[#f7eedb] text-[#774708]">
+                    <SearchX size={26} />
+                </div>
+                <h3 className="font-display text-2xl text-ink">Erro de conexão com a API</h3>
+                <p className="mx-auto mt-1.5 max-w-md text-sm text-muted">
                     Não foi possível carregar os imóveis. Verifique se o backend está em execução.
                 </p>
             </div>
@@ -131,7 +138,7 @@ const GradeResultadosImoveis = ({ loading, erro, imoveis, onLimparFiltros }) => 
 
     if (imoveis.length > 0) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {imoveis.map((imovel) => (
                     <ImovelCard key={imovel.id_unico} imovel={imovel} />
                 ))}
@@ -140,16 +147,18 @@ const GradeResultadosImoveis = ({ loading, erro, imoveis, onLimparFiltros }) => 
     }
 
     return (
-        <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 border-dashed">
-            <SearchX size={56} className="mx-auto text-gray-300 mb-4" />
-            <h3 className="text-lg font-bold text-gray-900 mb-1">Nenhum imóvel encontrado</h3>
-            <p className="text-sm text-gray-500 mb-4">
+        <div className="rounded-xl border border-line bg-white px-5 py-14 text-center">
+            <div className="mx-auto mb-3 grid size-12 place-items-center rounded-lg bg-sage text-forest">
+                <SearchX size={24} />
+            </div>
+            <h3 className="font-display text-2xl text-ink">Nenhum imóvel encontrado</h3>
+            <p className="mx-auto mt-1.5 mb-5 max-w-md text-sm text-muted">
                 Não encontramos imóveis com essa combinação exata de filtros.
             </p>
             <button
                 type="button"
                 onClick={onLimparFiltros}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-sage"
             >
                 Limpar todos os filtros
             </button>
@@ -183,6 +192,13 @@ const Home = () => {
     const [erro, setErro] = useState(false);
     const [abertoMobile, setAbertoMobile] = useState(false);
     const [scrollRestaurado, setScrollRestaurado] = useState(false);
+    const [buscaHero, setBuscaHero] = useState(() => filtros.busca || '');
+    const [cidadeHero, setCidadeHero] = useState(() => filtros.cidade || '');
+
+    useEffect(() => {
+        setBuscaHero(filtros.busca || '');
+        setCidadeHero(filtros.cidade || '');
+    }, [filtros.busca, filtros.cidade]);
 
     // Salva filtros e página atual no sessionStorage
     useEffect(() => {
@@ -323,237 +339,363 @@ const Home = () => {
     };
 
     const estadosDisponiveis = useMemo(() => obterEstadosDisponiveis(opcoesFiltro), [opcoesFiltro]);
+    const cidadesDisponiveisHero = useMemo(
+        () => obterCidadesDoEstado(opcoesFiltro, filtros.estado),
+        [opcoesFiltro, filtros.estado]
+    );
+
+    const handleSubmitHero = (e) => {
+        e.preventDefault();
+        salvarScrollSalvo(0);
+        setMeta((m) => ({ ...m, page: 1 }));
+        setFiltros((prev) => {
+            const trocouCidade = cidadeHero !== prev.cidade;
+            const bairrosValidos = obterBairrosDoEscopo(opcoesFiltro, prev.estado, cidadeHero);
+            const bairroMantido =
+                !trocouCidade || (prev.bairro && bairrosValidos.includes(prev.bairro))
+                    ? prev.bairro
+                    : '';
+            return {
+                ...prev,
+                cidade: cidadeHero,
+                busca: buscaHero.trim(),
+                bairro: bairroMantido,
+            };
+        });
+    };
 
     const sufixoModalidade = obterSufixoModalidadeTitulo(filtros.modalidade);
-    let sufixoLocalTitulo = '';
+    let labelLocalCabecalho = 'Todas as cidades';
     if (filtros.cidade) {
-        sufixoLocalTitulo = filtros.estado
-            ? ` em ${filtros.cidade} (${filtros.estado})`
-            : ` em ${filtros.cidade}`;
+        labelLocalCabecalho = filtros.estado
+            ? `${filtros.cidade} · ${filtros.estado}`
+            : filtros.cidade;
     } else if (filtros.estado) {
-        sufixoLocalTitulo = ` em ${obterNomeEstado(filtros.estado)} (${filtros.estado})`;
+        labelLocalCabecalho = `${obterNomeEstado(filtros.estado)} · ${filtros.estado}`;
     }
 
+    const calloutMatch = (
+        <section className="rounded-xl border border-[#d6dec8] bg-sage p-4">
+            <span className="grid size-10 place-items-center rounded-lg bg-lime text-forest">
+                <Heart size={18} strokeWidth={1.8} />
+            </span>
+            <h2 className="mt-3 font-display text-2xl tracking-tight text-ink">
+                Experimente o Match
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted">
+                Explore um imóvel de cada vez e salve os que combinam com você.
+            </p>
+            <Link
+                to="/match"
+                className="mt-1 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-forest hover:underline"
+            >
+                Ir para o Modo Match <ArrowRight size={15} />
+            </Link>
+        </section>
+    );
+
     return (
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            {/* Barra explícita de seleção de Estado (MG / SP) */}
-            <div className="mb-5 bg-white border border-gray-100 rounded-2xl shadow-sm p-2.5 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 px-2">
-                    <MapPin size={14} className="text-blue-600" />
-                    Região / Estado:
-                </span>
-                <button
-                    type="button"
-                    onClick={() => handleSelecionarEstadoRapido('')}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${
-                        !filtros.estado
-                            ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
-                            : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                    }`}
+        <div>
+            {/* Hero Editorial */}
+            <section className="relative isolate overflow-hidden bg-forest text-white">
+                <HeroArchitecture />
+                <div className="relative mx-auto max-w-[1440px] px-4 pb-14 pt-9 sm:px-8 sm:pb-16 sm:pt-11 xl:px-12">
+                    <p className="mb-4 flex items-center gap-2.5 text-sm font-bold uppercase tracking-[.12em] text-lime">
+                        <span className="h-px w-6 bg-lime" />
+                        Guia imobiliário regional
+                    </p>
+                    <h1 className="max-w-[700px] font-display text-[clamp(2.6rem,5.2vw,5rem)] leading-[.99] tracking-[-.055em]">
+                        Encontre o seu lugar<span className="text-lime">.</span>
+                    </h1>
+                    <p className="mt-4 max-w-[530px] text-base leading-relaxed text-[#e0e9dd] sm:text-lg">
+                        Imóveis de diferentes imobiliárias e corretores da região, reunidos em uma só busca.
+                    </p>
+                </div>
+            </section>
+
+            <div className="relative mx-auto max-w-[1440px] px-4 sm:px-8 xl:px-12">
+                {/* Barra de busca flutuante */}
+                <form
+                    onSubmit={handleSubmitHero}
+                    className="relative -mt-8 grid gap-1.5 rounded-xl border border-line bg-white p-2 shadow-[0_5px_20px_#1933280c] sm:grid-cols-[1fr_1fr_auto] sm:gap-0 sm:p-2.5 lg:grid-cols-[.9fr_1.1fr_auto]"
                 >
-                    Todos os Estados
-                </button>
-                {estadosDisponiveis.map((uf) => {
-                    const ativo = filtros.estado === uf;
-                    const metaEstado = META_ESTADOS[uf];
-                    const qtdCidades = obterCidadesDoEstado(opcoesFiltro, uf).length;
-                    return (
-                        <button
-                            key={uf}
-                            type="button"
-                            onClick={() => handleSelecionarEstadoRapido(uf)}
-                            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
-                                ativo
-                                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700'
-                            }`}
-                        >
-                            <span>{metaEstado ? `${metaEstado.nome} (${uf})` : uf}</span>
-                            {metaEstado?.regiao && (
-                                <span className={`hidden sm:inline text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${ativo ? 'bg-white/20 text-white' : 'bg-gray-200/70 text-gray-600'}`}>
-                                    {metaEstado.regiao}
-                                </span>
-                            )}
-                            {qtdCidades > 0 && (
-                                <span className={`text-[10px] font-extrabold ${ativo ? 'text-blue-100' : 'text-gray-400'}`}>
-                                    • {qtdCidades} cid.
-                                </span>
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
+                    <label className="flex min-w-0 items-center gap-3 rounded-md px-3 sm:border-r sm:border-line">
+                        <MapPin size={20} className="shrink-0 text-forest" />
+                        <span className="flex min-w-0 flex-1 flex-col pt-1 text-sm font-bold text-ink">
+                            Onde você quer morar?
+                            <select
+                                aria-label="Cidade da busca"
+                                value={cidadeHero}
+                                onChange={(e) => setCidadeHero(e.target.value)}
+                                className="min-h-10 w-full bg-transparent text-sm font-normal text-muted outline-none"
+                            >
+                                <option value="">
+                                    {filtros.estado
+                                        ? `Todas as cidades de ${filtros.estado}`
+                                        : 'Todas as cidades'}
+                                </option>
+                                {cidadesDisponiveisHero.map((c) => (
+                                    <option key={c} value={c}>
+                                        {c}{filtros.estado ? `, ${filtros.estado}` : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </span>
+                    </label>
 
-            <div className="flex flex-col lg:flex-row gap-7 items-start">
-                <Filtros
-                    opcoes={opcoesFiltro}
-                    filtros={filtros}
-                    onAplicar={handleAplicarFiltros}
-                    onLimpar={handleLimparFiltros}
-                    abertoMobile={abertoMobile}
-                    setAbertoMobile={setAbertoMobile}
-                    totalResultados={meta.total}
-                />
+                    <label className="flex min-w-0 items-center gap-3 rounded-md px-3 sm:px-5">
+                        <Search size={20} className="shrink-0 text-forest" />
+                        <span className="flex min-w-0 flex-1 flex-col pt-1 text-sm font-bold text-ink">
+                            O que você procura?
+                            <input
+                                type="text"
+                                placeholder="Bairro, código ou palavra-chave"
+                                value={buscaHero}
+                                onChange={(e) => setBuscaHero(e.target.value)}
+                                className="min-h-10 w-full bg-transparent text-sm font-normal text-ink outline-none placeholder:text-muted"
+                            />
+                        </span>
+                    </label>
 
-                <main className="flex-1 w-full min-w-0">
-                    <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm mb-5">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div className="flex items-center justify-between sm:justify-start gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setAbertoMobile(true)}
-                                    className="lg:hidden flex items-center gap-2 px-3.5 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-sm"
-                                >
-                                    <SlidersHorizontal size={15} />
-                                    Filtros
-                                    {chipsAtivos.length > 0 && (
-                                        <span className="bg-white text-blue-600 px-1.5 py-0.5 rounded-full text-[10px]">
-                                            {chipsAtivos.length}
-                                        </span>
-                                    )}
-                                </button>
+                    <button
+                        type="submit"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-5 text-sm font-bold text-white transition-colors hover:bg-forest-hover sm:self-stretch sm:px-6"
+                    >
+                        <Search size={17} />
+                        Buscar imóveis
+                    </button>
+                </form>
 
+                {/* Barra explícita de seleção de Estado (MG / SP) */}
+                <div className="mt-5 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-2.5">
+                    <span className="inline-flex items-center gap-1.5 px-2 text-xs font-bold uppercase tracking-wider text-muted">
+                        <MapPin size={14} className="text-forest" />
+                        Região / Estado:
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => handleSelecionarEstadoRapido('')}
+                        className={`min-h-9 rounded-lg border px-3.5 text-xs font-bold transition-colors ${
+                            !filtros.estado
+                                ? 'border-forest bg-forest text-white'
+                                : 'border-line bg-paper text-ink hover:bg-sage'
+                        }`}
+                    >
+                        Todos os Estados
+                    </button>
+                    {estadosDisponiveis.map((uf) => {
+                        const ativo = filtros.estado === uf;
+                        const metaEstado = META_ESTADOS[uf];
+                        const qtdCidades = obterCidadesDoEstado(opcoesFiltro, uf).length;
+                        return (
+                            <button
+                                key={uf}
+                                type="button"
+                                onClick={() => handleSelecionarEstadoRapido(uf)}
+                                className={`flex min-h-9 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-bold transition-colors ${
+                                    ativo
+                                        ? 'border-forest bg-forest text-white'
+                                        : 'border-line bg-paper text-ink hover:bg-sage'
+                                }`}
+                            >
+                                <span>{metaEstado ? `${metaEstado.nome} (${uf})` : uf}</span>
+                                {metaEstado?.regiao && (
+                                    <span
+                                        className={`hidden rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:inline ${
+                                            ativo
+                                                ? 'bg-lime/20 text-lime'
+                                                : 'bg-sage text-forest'
+                                        }`}
+                                    >
+                                        {metaEstado.regiao}
+                                    </span>
+                                )}
+                                {qtdCidades > 0 && (
+                                    <span
+                                        className={`text-[10px] font-bold ${
+                                            ativo ? 'text-[#e0e9dd]' : 'text-muted'
+                                        }`}
+                                    >
+                                        · {qtdCidades} cid.
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="flex flex-col items-start gap-6 pb-14 pt-7 lg:flex-row xl:gap-8">
+                    <Filtros
+                        opcoes={opcoesFiltro}
+                        filtros={filtros}
+                        onAplicar={handleAplicarFiltros}
+                        onLimpar={handleLimparFiltros}
+                        abertoMobile={abertoMobile}
+                        setAbertoMobile={setAbertoMobile}
+                        totalResultados={meta.total}
+                        extraAposSidebar={calloutMatch}
+                    />
+
+                    <main className="w-full min-w-0 flex-1">
+                        <div className="mb-5">
+                            <div className="flex flex-wrap items-end justify-between gap-3">
                                 <div>
-                                    <h2 className="text-gray-900 font-bold text-base sm:text-lg leading-tight">
+                                    <p className="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-muted">
+                                        <MapPin size={15} className="text-moss" />
+                                        {labelLocalCabecalho}
+                                    </p>
+                                    <h2 className="font-display text-[clamp(1.9rem,3.2vw,2.75rem)] leading-none tracking-[-.045em] text-ink">
                                         {filtros.tipo || 'Imóveis'} {sufixoModalidade}
-                                        {sufixoLocalTitulo}
                                     </h2>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="mt-2 text-sm text-muted" aria-live="polite">
                                         {loading
                                             ? 'Buscando imóveis...'
-                                            : `${meta.total.toLocaleString('pt-BR')} imóvel(is) encontrado(s)`}
+                                            : `${meta.total.toLocaleString('pt-BR')} ${meta.total === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}`}
                                     </p>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setAbertoMobile(true)}
+                                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-sm font-bold text-ink transition-colors hover:bg-sage lg:hidden"
+                                    >
+                                        <SlidersHorizontal size={16} />
+                                        Filtros
+                                        {chipsAtivos.length > 0 && (
+                                            <span className="rounded-full bg-forest px-1.5 py-0.5 text-[11px] font-bold leading-none text-lime">
+                                                {chipsAtivos.length}
+                                            </span>
+                                        )}
+                                    </button>
+
+                                    <div className="flex items-center gap-2">
+                                        <ArrowUpDown size={15} className="hidden shrink-0 text-muted sm:block" />
+                                        <label htmlFor="seletor-ordenar-por" className="sr-only">
+                                            Ordenar por
+                                        </label>
+                                        <select
+                                            id="seletor-ordenar-por"
+                                            value={filtros.ordenar_por}
+                                            onChange={(e) => handleOrdenarPor(e.target.value)}
+                                            className="min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-forest"
+                                        >
+                                            <option value="">Mais relevantes</option>
+                                            <option value="menor_preco">Menor preço</option>
+                                            <option value="maior_preco">Maior preço</option>
+                                            <option value="maior_area">Maior área (m²)</option>
+                                            <option value="menor_area">Menor área (m²)</option>
+                                            <option value="recente">Mais recentes</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 self-end sm:self-auto">
-                                <ArrowUpDown size={15} className="text-gray-400 shrink-0" />
-                                <label
-                                    htmlFor="seletor-ordenar-por"
-                                    className="text-xs font-semibold text-gray-500 whitespace-nowrap"
-                                >
-                                    Ordenar por:
-                                </label>
-                                <select
-                                    id="seletor-ordenar-por"
-                                    value={filtros.ordenar_por}
-                                    onChange={(e) => handleOrdenarPor(e.target.value)}
-                                    className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 focus:bg-white focus:border-blue-600 outline-none"
-                                >
-                                    <option value="">Mais Relevantes (Destaques & Populares)</option>
-                                    <option value="menor_preco">Menor Preço</option>
-                                    <option value="maior_preco">Maior Preço</option>
-                                    <option value="maior_area">Maior Área (m²)</option>
-                                    <option value="menor_area">Menor Área (m²)</option>
-                                    <option value="recente">Mais Recentes</option>
-                                </select>
-                            </div>
+                            {chipsAtivos.length > 0 && (
+                                <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+                                    {chipsAtivos.map((chip) => (
+                                        <span
+                                            key={chip.key}
+                                            className="inline-flex items-center gap-1.5 rounded-md border border-[#d6dec8] bg-sage px-2.5 py-1 text-xs font-bold text-forest"
+                                        >
+                                            {chip.label}
+                                            <button
+                                                type="button"
+                                                onClick={() => removerFiltroIndividual(chip.key)}
+                                                className="rounded-full p-0.5 hover:bg-forest/10"
+                                                title="Remover filtro"
+                                            >
+                                                <X size={12} />
+                                            </button>
+                                        </span>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={handleLimparFiltros}
+                                        className="ml-2 text-xs font-bold text-muted underline underline-offset-4 transition-colors hover:text-ink"
+                                    >
+                                        Limpar todos
+                                    </button>
+                                </div>
+                            )}
                         </div>
 
-                        {chipsAtivos.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1.5 mt-3.5 pt-3 border-t border-gray-100">
-                                {chipsAtivos.map((chip) => (
-                                    <span
-                                        key={chip.key}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70"
-                                    >
-                                        {chip.label}
-                                        <button
-                                            type="button"
-                                            onClick={() => removerFiltroIndividual(chip.key)}
-                                            className="hover:text-blue-900 rounded-full p-0.5"
-                                            title="Remover filtro"
-                                        >
-                                            <X size={12} />
-                                        </button>
-                                    </span>
-                                ))}
+                        <GradeResultadosImoveis
+                            loading={loading}
+                            erro={erro}
+                            imoveis={imoveis}
+                            onLimparFiltros={handleLimparFiltros}
+                        />
+
+                        {!loading && meta.pages > 1 && (
+                            <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
                                 <button
                                     type="button"
-                                    onClick={handleLimparFiltros}
-                                    className="text-xs font-semibold text-gray-500 hover:text-red-600 ml-2 transition-colors"
+                                    onClick={() => mudarPagina(meta.page - 1)}
+                                    disabled={meta.page === 1}
+                                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line bg-white px-3.5 text-sm font-bold text-ink transition-colors hover:bg-sage disabled:pointer-events-none disabled:opacity-40"
                                 >
-                                    Limpar todos
+                                    <ChevronLeft size={16} /> Anterior
+                                </button>
+
+                                {paginasVisiveis[0] > 1 && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() => mudarPagina(1)}
+                                            className="h-10 w-10 rounded-lg border border-line bg-white text-sm font-semibold text-ink hover:bg-sage"
+                                        >
+                                            1
+                                        </button>
+                                        {paginasVisiveis[0] > 2 && (
+                                            <span className="px-1 text-muted">...</span>
+                                        )}
+                                    </>
+                                )}
+
+                                {paginasVisiveis.map((num) => (
+                                    <button
+                                        type="button"
+                                        key={num}
+                                        onClick={() => mudarPagina(num)}
+                                        className={`h-10 w-10 rounded-lg border text-sm font-bold transition-colors ${
+                                            meta.page === num
+                                                ? 'border-forest bg-forest text-white'
+                                                : 'border-line bg-white text-ink hover:bg-sage'
+                                        }`}
+                                    >
+                                        {num}
+                                    </button>
+                                ))}
+
+                                {paginasVisiveis[paginasVisiveis.length - 1] < meta.pages && (
+                                    <>
+                                        {paginasVisiveis[paginasVisiveis.length - 1] <
+                                            meta.pages - 1 && (
+                                            <span className="px-1 text-muted">...</span>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => mudarPagina(meta.pages)}
+                                            className="h-10 w-10 rounded-lg border border-line bg-white text-sm font-semibold text-ink hover:bg-sage"
+                                        >
+                                            {meta.pages}
+                                        </button>
+                                    </>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={() => mudarPagina(meta.page + 1)}
+                                    disabled={meta.page === meta.pages}
+                                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line bg-white px-3.5 text-sm font-bold text-ink transition-colors hover:bg-sage disabled:pointer-events-none disabled:opacity-40"
+                                >
+                                    Próxima <ChevronRight size={16} />
                                 </button>
                             </div>
                         )}
-                    </div>
-
-                    <GradeResultadosImoveis
-                        loading={loading}
-                        erro={erro}
-                        imoveis={imoveis}
-                        onLimparFiltros={handleLimparFiltros}
-                    />
-
-                    {!loading && meta.pages > 1 && (
-                        <div className="mt-10 flex flex-wrap justify-center items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => mudarPagina(meta.page - 1)}
-                                disabled={meta.page === 1}
-                                className="flex items-center gap-1 px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                            >
-                                <ChevronLeft size={15} /> Anterior
-                            </button>
-
-                            {paginasVisiveis[0] > 1 && (
-                                <>
-                                    <button
-                                        type="button"
-                                        onClick={() => mudarPagina(1)}
-                                        className="w-9 h-9 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-                                    >
-                                        1
-                                    </button>
-                                    {paginasVisiveis[0] > 2 && (
-                                        <span className="text-gray-400 px-1">...</span>
-                                    )}
-                                </>
-                            )}
-
-                            {paginasVisiveis.map((num) => (
-                                <button
-                                    type="button"
-                                    key={num}
-                                    onClick={() => mudarPagina(num)}
-                                    className={`w-9 h-9 rounded-xl text-xs font-bold border transition-all ${
-                                        meta.page === num
-                                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                            : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
-                                    }`}
-                                >
-                                    {num}
-                                </button>
-                            ))}
-
-                            {paginasVisiveis[paginasVisiveis.length - 1] < meta.pages && (
-                                <>
-                                    {paginasVisiveis[paginasVisiveis.length - 1] <
-                                        meta.pages - 1 && (
-                                        <span className="text-gray-400 px-1">...</span>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={() => mudarPagina(meta.pages)}
-                                        className="w-9 h-9 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-                                    >
-                                        {meta.pages}
-                                    </button>
-                                </>
-                            )}
-
-                            <button
-                                type="button"
-                                onClick={() => mudarPagina(meta.page + 1)}
-                                disabled={meta.page === meta.pages}
-                                className="flex items-center gap-1 px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                            >
-                                Próxima <ChevronRight size={15} />
-                            </button>
-                        </div>
-                    )}
-                </main>
+                    </main>
+                </div>
             </div>
         </div>
     );

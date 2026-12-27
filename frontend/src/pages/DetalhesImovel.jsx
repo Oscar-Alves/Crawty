@@ -66,10 +66,10 @@ const GaleriaFotos = ({ fotos, fotoAtiva, onSelectFoto }) => {
 
     return (
         <>
-            <div className="bg-gray-100 rounded-2xl overflow-hidden h-[380px] md:h-[500px] mb-4 relative group">
+            <div className="relative mb-4 h-[380px] overflow-hidden rounded-xl border border-line bg-sage md:h-[500px]">
                 <img
                     src={fotoPrincipal}
-                    className="w-full h-full object-contain bg-black"
+                    className="h-full w-full bg-ink object-contain"
                     alt="Foto Principal"
                     onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -77,28 +77,28 @@ const GaleriaFotos = ({ fotos, fotoAtiva, onSelectFoto }) => {
                     }}
                 />
                 {listaFotos.length > 0 && (
-                    <div className="absolute bottom-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-xs backdrop-blur-sm">
+                    <div className="absolute bottom-4 right-4 rounded-md bg-ink/80 px-3 py-1 text-xs font-bold text-paper backdrop-blur-sm">
                         {fotoAtiva + 1} / {listaFotos.length}
                     </div>
                 )}
             </div>
 
             {listaFotos.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-2 mb-8 custom-scrollbar">
+                <div className="custom-scrollbar mb-8 flex gap-2 overflow-x-auto pb-2">
                     {listaFotos.map((foto, idx) => (
                         <button
                             key={foto}
                             type="button"
                             onClick={() => onSelectFoto(idx)}
-                            className={`shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all ${
+                            className={`h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
                                 fotoAtiva === idx
-                                    ? 'border-blue-600 opacity-100'
-                                    : 'border-transparent opacity-60 hover:opacity-100'
+                                    ? 'border-forest opacity-100'
+                                    : 'border-transparent opacity-65 hover:opacity-100'
                             }`}
                         >
                             <img
                                 src={foto}
-                                className="w-full h-full object-cover"
+                                className="h-full w-full object-cover"
                                 alt=""
                                 onError={(e) => {
                                     e.currentTarget.onerror = null;
@@ -122,9 +122,9 @@ const ListaDiferenciais = ({ salas, atributosStr }) => {
         : [];
 
     return (
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="mb-6 flex flex-wrap gap-2">
             {salas > 0 && (
-                <span className="bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-blue-100">
+                <span className="rounded-md border border-[#d6dec8] bg-sage px-3 py-1.5 text-xs font-bold text-forest">
                     {salas} {salas > 1 ? 'Salas' : 'Sala'}
                 </span>
             )}
@@ -132,14 +132,14 @@ const ListaDiferenciais = ({ salas, atributosStr }) => {
                 atributos.map((attr) => (
                     <span
                         key={attr}
-                        className="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-100"
+                        className="rounded-md border border-[#d6dec8] bg-sage/80 px-3 py-1.5 text-xs font-semibold text-ink"
                     >
                         {attr}
                     </span>
                 ))
             ) : (
                 salas === 0 && (
-                    <p className="text-gray-400 italic text-sm">
+                    <p className="text-sm italic text-muted">
                         Nenhum atributo adicional informado.
                     </p>
                 )
@@ -154,21 +154,21 @@ const SecaoHistoricoPrecos = ({ historicoPrecos }) => {
     }
 
     return (
-        <div className="mt-6 pt-6 border-t border-gray-100">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-3">
-                <History size={16} className="text-blue-600" />
+        <div className="mt-6 border-t border-line pt-6">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+                <History size={16} className="text-forest" />
                 Histórico de Preços Capturados
             </h3>
             <div className="space-y-2">
                 {historicoPrecos.map((reg) => (
                     <div
                         key={`${reg.data || 'sem-data'}-${reg.preco}`}
-                        className="flex items-center justify-between text-xs bg-gray-50 px-3 py-2 rounded-lg border border-gray-100"
+                        className="flex items-center justify-between rounded-lg border border-line bg-paper px-3 py-2 text-xs"
                     >
-                        <span className="text-gray-500">
+                        <span className="text-muted">
                             {reg.data ? new Date(reg.data).toLocaleDateString('pt-BR') : '-'}
                         </span>
-                        <span className="font-bold text-gray-800">{formatarMoeda(reg.preco)}</span>
+                        <span className="font-bold text-ink">{formatarMoeda(reg.preco)}</span>
                     </div>
                 ))}
             </div>
@@ -205,14 +205,26 @@ const DetalhesImovel = () => {
 
     if (loading) {
         return (
-            <div className="h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="flex h-[70vh] items-center justify-center">
+                <div className="h-10 w-10 animate-spin rounded-full border-2 border-sage border-t-forest"></div>
             </div>
         );
     }
 
     if (!imovel) {
-        return <div className="text-center py-20">Imóvel não encontrado.</div>;
+        return (
+            <div className="mx-auto max-w-xl px-4 py-20 text-center">
+                <h2 className="font-display text-3xl text-ink">Imóvel não encontrado</h2>
+                <p className="mt-2 text-sm text-muted">O anúncio pode ter sido removido ou o endereço está incorreto.</p>
+                <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-5 text-sm font-bold text-white hover:bg-forest-hover"
+                >
+                    <ArrowLeft size={16} /> Voltar para a busca
+                </button>
+            </div>
+        );
     }
 
     const subtipo = imovel.extras?.subtipo;
@@ -224,16 +236,16 @@ const DetalhesImovel = () => {
     );
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 xl:px-12">
             <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="flex items-center text-gray-500 hover:text-blue-600 mb-6 transition-colors font-medium text-sm"
+                className="mb-6 inline-flex min-h-10 items-center text-sm font-bold text-muted transition-colors hover:text-forest"
             >
                 <ArrowLeft size={18} className="mr-1.5" /> Voltar para a busca
             </button>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                 <div className="lg:col-span-2">
                     <GaleriaFotos
                         fotos={imovel.fotos}
@@ -241,94 +253,94 @@ const DetalhesImovel = () => {
                         onSelectFoto={setFotoAtiva}
                     />
 
-                    <div className="bg-white rounded-2xl border border-gray-100 p-6 md:p-8 shadow-sm mb-8">
-                        <div className="flex flex-wrap justify-between items-start gap-4 mb-4">
+                    <div className="mb-8 rounded-xl border border-line bg-white p-6 md:p-8">
+                        <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
                             <div>
-                                <div className="flex flex-wrap gap-2 items-center mb-2">
-                                    <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold border border-blue-100">
+                                <div className="mb-3 flex flex-wrap items-center gap-2">
+                                    <span className="rounded-md bg-sage px-3 py-1 text-xs font-bold text-forest">
                                         {imovel.tipo}
                                     </span>
                                     {imovel.destaque && (
-                                        <span className="flex items-center gap-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-white px-3 py-1 rounded-full text-xs font-extrabold shadow-sm">
+                                        <span className="flex items-center gap-1 rounded-md bg-lime px-3 py-1 text-xs font-bold text-forest">
                                             <Sparkles size={13} /> Imóvel em Destaque
                                         </span>
                                     )}
                                     {exibirSubtipo && (
-                                        <span className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-semibold">
+                                        <span className="rounded-md border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink">
                                             {subtipo}
                                         </span>
                                     )}
                                     {baixouPreco && (
-                                        <span className="flex items-center gap-1 bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-xs font-bold border border-rose-200">
+                                        <span className="flex items-center gap-1 rounded-md border border-[#e6d4a8] bg-[#f7eedb] px-3 py-1 text-xs font-bold text-[#774708]">
                                             <TrendingDown size={13} /> Redução de Preço
                                         </span>
                                     )}
                                     {imovel.ativo === false && (
-                                        <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold border border-amber-200">
+                                        <span className="rounded-md border border-[#e6d4a8] bg-[#f7eedb] px-3 py-1 text-xs font-bold text-[#774708]">
                                             Descontinuado
                                         </span>
                                     )}
                                 </div>
-                                <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+                                <h1 className="mb-2 font-display text-2xl leading-tight tracking-[-.03em] text-ink md:text-4xl">
                                     {imovel.titulo}
                                 </h1>
-                                <p className="text-gray-500 flex items-center gap-2 text-sm">
-                                    <MapPin size={18} className="text-blue-600 shrink-0" />
+                                <p className="flex items-center gap-2 text-sm text-muted">
+                                    <MapPin size={17} className="shrink-0 text-moss" />
                                     <span>{formatarEnderecoCompleto(imovel)}</span>
                                 </p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 py-6 border-y border-gray-100 mb-6">
-                            <div className="text-center p-3 bg-gray-50 rounded-xl">
-                                <BedDouble className="mx-auto mb-1.5 text-blue-600" size={22} />
-                                <div className="font-bold text-lg text-gray-900">
+                        <div className="mb-6 grid grid-cols-2 gap-3 border-y border-line py-6 sm:grid-cols-3 md:grid-cols-6">
+                            <div className="rounded-lg border border-line bg-paper p-3 text-center">
+                                <BedDouble className="mx-auto mb-1.5 text-forest" size={20} />
+                                <div className="text-lg font-bold text-ink">
                                     {imovel.quartos}
                                 </div>
-                                <div className="text-[11px] text-gray-500 uppercase font-medium">
+                                <div className="text-[11px] font-bold uppercase tracking-wide text-muted">
                                     Quartos
                                 </div>
                             </div>
-                            <div className="text-center p-3 bg-gray-50 rounded-xl">
-                                <Sparkles className="mx-auto mb-1.5 text-blue-600" size={22} />
-                                <div className="font-bold text-lg text-gray-900">{suites}</div>
-                                <div className="text-[11px] text-gray-500 uppercase font-medium">
+                            <div className="rounded-lg border border-line bg-paper p-3 text-center">
+                                <Sparkles className="mx-auto mb-1.5 text-forest" size={20} />
+                                <div className="text-lg font-bold text-ink">{suites}</div>
+                                <div className="text-[11px] font-bold uppercase tracking-wide text-muted">
                                     Suítes
                                 </div>
                             </div>
-                            <div className="text-center p-3 bg-gray-50 rounded-xl">
-                                <Bath className="mx-auto mb-1.5 text-blue-600" size={22} />
-                                <div className="font-bold text-lg text-gray-900">
+                            <div className="rounded-lg border border-line bg-paper p-3 text-center">
+                                <Bath className="mx-auto mb-1.5 text-forest" size={20} />
+                                <div className="text-lg font-bold text-ink">
                                     {imovel.banheiros}
                                 </div>
-                                <div className="text-[11px] text-gray-500 uppercase font-medium">
+                                <div className="text-[11px] font-bold uppercase tracking-wide text-muted">
                                     Banheiros
                                 </div>
                             </div>
-                            <div className="text-center p-3 bg-gray-50 rounded-xl">
-                                <Car className="mx-auto mb-1.5 text-blue-600" size={22} />
-                                <div className="font-bold text-lg text-gray-900">
+                            <div className="rounded-lg border border-line bg-paper p-3 text-center">
+                                <Car className="mx-auto mb-1.5 text-forest" size={20} />
+                                <div className="text-lg font-bold text-ink">
                                     {imovel.vagas}
                                 </div>
-                                <div className="text-[11px] text-gray-500 uppercase font-medium">
+                                <div className="text-[11px] font-bold uppercase tracking-wide text-muted">
                                     Vagas
                                 </div>
                             </div>
-                            <div className="text-center p-3 bg-gray-50 rounded-xl">
-                                <Ruler className="mx-auto mb-1.5 text-blue-600" size={22} />
-                                <div className="font-bold text-lg text-gray-900">
+                            <div className="rounded-lg border border-line bg-paper p-3 text-center">
+                                <Ruler className="mx-auto mb-1.5 text-forest" size={20} />
+                                <div className="text-lg font-bold text-ink">
                                     {imovel.area_util ? `${imovel.area_util} m²` : '-'}
                                 </div>
-                                <div className="text-[11px] text-gray-500 uppercase font-medium">
+                                <div className="text-[11px] font-bold uppercase tracking-wide text-muted">
                                     Área Útil
                                 </div>
                             </div>
-                            <div className="text-center p-3 bg-gray-50 rounded-xl">
-                                <Ruler className="mx-auto mb-1.5 text-blue-600" size={22} />
-                                <div className="font-bold text-lg text-gray-900">
+                            <div className="rounded-lg border border-line bg-paper p-3 text-center">
+                                <Ruler className="mx-auto mb-1.5 text-forest" size={20} />
+                                <div className="text-lg font-bold text-ink">
                                     {imovel.area_total ? `${imovel.area_total} m²` : '-'}
                                 </div>
-                                <div className="text-[11px] text-gray-500 uppercase font-medium">
+                                <div className="text-[11px] font-bold uppercase tracking-wide text-muted">
                                     Área Terreno
                                 </div>
                             </div>
@@ -336,23 +348,23 @@ const DetalhesImovel = () => {
 
                         {imovel.descricao && (
                             <div className="mb-6">
-                                <h3 className="text-base font-bold text-gray-900 mb-2">
-                                    Descrição do Imóvel
+                                <h3 className="mb-2 font-display text-2xl text-ink">
+                                    Descrição do imóvel
                                 </h3>
-                                <p className="text-sm text-gray-600 whitespace-pre-line leading-relaxed">
+                                <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
                                     {imovel.descricao}
                                 </p>
                             </div>
                         )}
 
-                        <h3 className="text-base font-bold text-gray-900 mb-3">
-                            Diferenciais e Informações Adicionais
+                        <h3 className="mb-3 font-display text-xl text-ink">
+                            Diferenciais e informações adicionais
                         </h3>
                         <ListaDiferenciais salas={salas} atributosStr={imovel.extras?.atributos} />
 
                         <SecaoHistoricoPrecos historicoPrecos={imovel.historico_precos} />
 
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 mt-8">
+                        <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-line pt-4 text-xs text-muted">
                             {imovel.criado_em && (
                                 <span className="flex items-center gap-1.5">
                                     <Calendar size={13} /> Capturado desde:{' '}
@@ -370,17 +382,17 @@ const DetalhesImovel = () => {
                 </div>
 
                 <div className="lg:col-span-1">
-                    <div className="sticky top-24 space-y-4">
-                        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-lg">
-                            <p className="text-xs text-gray-500 mb-1 font-bold uppercase tracking-wider">
+                    <div className="sticky top-[88px] space-y-4">
+                        <div className="rounded-xl border border-line bg-white p-6">
+                            <p className="mb-1 text-xs font-bold uppercase tracking-[.12em] text-muted">
                                 Valor de {imovel.modalidade}
                             </p>
                             {baixouPreco && (
-                                <p className="text-sm text-gray-400 line-through font-medium">
+                                <p className="text-sm font-medium text-muted line-through">
                                     De {formatarMoeda(imovel.preco_anterior)}
                                 </p>
                             )}
-                            <p className="text-3xl md:text-4xl font-extrabold text-blue-600 mb-6 tracking-tight">
+                            <p className="mb-6 font-display text-3xl tracking-[-.04em] text-ink md:text-4xl">
                                 {formatarMoeda(imovel.preco)}
                             </p>
 
@@ -394,11 +406,11 @@ const DetalhesImovel = () => {
                             <button
                                 type="button"
                                 onClick={compartilhar}
-                                className="w-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-center font-medium py-3 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
+                                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-white text-center text-sm font-bold text-ink transition-colors hover:bg-sage"
                             >
                                 {copiado ? (
                                     <>
-                                        <Check size={17} className="text-emerald-600" /> Link copiado!
+                                        <Check size={17} className="text-forest" /> Link copiado!
                                     </>
                                 ) : (
                                     <>
@@ -408,9 +420,9 @@ const DetalhesImovel = () => {
                             </button>
                         </div>
 
-                        <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                            <p className="text-sm text-blue-800 font-medium">
-                                💡 <strong>Dica:</strong> Ao entrar em contato com{' '}
+                        <div className="rounded-xl border border-[#d6dec8] bg-sage p-4">
+                            <p className="text-sm text-ink">
+                                <strong>Dica:</strong> Ao entrar em contato com{' '}
                                 <strong>{imovel.imobiliaria}</strong>, informe o código{' '}
                                 <strong>{imovel.codigo_original}</strong>.
                             </p>
@@ -426,31 +438,31 @@ const CartaoContatoCorretor = ({ contato, imobiliaria }) => {
     if (!contato) return null;
 
     return (
-        <div className="mb-5 p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 space-y-1.5 text-xs text-gray-700">
-            <div className="font-bold text-gray-900 flex items-center justify-between">
+        <div className="mb-5 space-y-1.5 rounded-lg border border-line bg-paper p-3.5 text-xs text-ink">
+            <div className="flex items-center justify-between font-bold text-ink">
                 <span>{contato.nome || imobiliaria}</span>
                 {contato.creci && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-extrabold">
+                    <span className="inline-flex items-center gap-1 rounded bg-lime px-2 py-0.5 text-[10px] font-bold text-forest">
                         <Award size={11} />
                         CRECI {contato.creci}
                     </span>
                 )}
             </div>
             {contato.whatsapp && (
-                <p className="flex items-center gap-1.5 text-gray-600">
-                    <Phone size={13} className="text-emerald-600" />
+                <p className="flex items-center gap-1.5 text-muted">
+                    <Phone size={13} className="text-forest" />
                     <span>WhatsApp: {contato.whatsapp}</span>
                 </p>
             )}
             {contato.telefone && (
-                <p className="flex items-center gap-1.5 text-gray-600">
-                    <Phone size={13} className="text-blue-600" />
+                <p className="flex items-center gap-1.5 text-muted">
+                    <Phone size={13} className="text-moss" />
                     <span>Tel: {contato.telefone}</span>
                 </p>
             )}
             {contato.email && (
-                <p className="flex items-center gap-1.5 text-gray-600 truncate">
-                    <Mail size={13} className="text-blue-600" />
+                <p className="flex items-center gap-1.5 truncate text-muted">
+                    <Mail size={13} className="text-moss" />
                     <span>{contato.email}</span>
                 </p>
             )}
@@ -461,8 +473,8 @@ const CartaoContatoCorretor = ({ contato, imobiliaria }) => {
 const BotoesAcaoImovel = ({ imovel }) => {
     if (imovel.ativo === false) {
         return (
-            <div className="block w-full bg-amber-50 text-amber-800 text-center font-medium py-3 rounded-xl mb-3 border border-amber-200 text-sm">
-                ⚠️ Imóvel retirado do ar pelo anunciante
+            <div className="mb-3 block w-full rounded-lg border border-[#e6d4a8] bg-[#f7eedb] py-3 text-center text-sm font-bold text-[#774708]">
+                Imóvel retirado do ar pelo anunciante
             </div>
         );
     }
@@ -475,14 +487,14 @@ const BotoesAcaoImovel = ({ imovel }) => {
             : '';
 
     return (
-        <div className="space-y-2.5 mb-3">
+        <div className="mb-3 space-y-2.5">
             {linkPrincipal && !linkPrincipal.startsWith('#') && (
                 <a
                     href={construirLinkRastreado(linkPrincipal)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => registrarCliqueLead(imovel.id_unico, 'detalhes')}
-                    className="block w-full bg-emerald-600 hover:bg-emerald-700 text-white text-center font-bold py-4 rounded-xl transition-all shadow-md hover:shadow-lg"
+                    className="flex min-h-12 w-full items-center justify-center rounded-lg bg-forest px-4 text-center text-sm font-bold text-white transition-colors hover:bg-forest-hover"
                 >
                     {ehLinkWhatsapp
                         ? `Falar no WhatsApp com ${imovel.imobiliaria}`
@@ -496,7 +508,7 @@ const BotoesAcaoImovel = ({ imovel }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => registrarCliqueLead(imovel.id_unico, 'whatsapp')}
-                    className="flex items-center justify-center gap-2 w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold py-3 rounded-xl transition-all text-sm"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#d6dec8] bg-sage text-sm font-bold text-forest transition-colors hover:bg-lime"
                 >
                     <Phone size={16} />
                     <span>Chamar no WhatsApp</span>

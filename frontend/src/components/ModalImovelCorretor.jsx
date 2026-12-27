@@ -110,12 +110,12 @@ const SecaoGaleriaFotosForm = ({ fotos, onAdicionarUrls, onRemoverFoto }) => {
     };
 
     return (
-        <div className="pt-4 border-t border-gray-100">
+        <div className="border-t border-line pt-4">
             <label
                 htmlFor="modal-imovel-nova-foto"
-                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-700 mb-2"
+                className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink"
             >
-                <ImageIcon size={15} className="text-blue-600" />
+                <ImageIcon size={15} className="text-forest" />
                 <span>Fotos do Imóvel ({fotos.length})</span>
             </label>
 
@@ -132,35 +132,35 @@ const SecaoGaleriaFotosForm = ({ fotos, onAdicionarUrls, onRemoverFoto }) => {
                             handleInserir();
                         }
                     }}
-                    className="flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    className="min-h-11 flex-1 rounded-lg border border-line bg-white px-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                 />
                 <button
                     type="button"
                     onClick={handleInserir}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs sm:text-sm transition-colors shrink-0"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[#d6dec8] bg-sage px-4 text-xs font-bold text-forest transition-colors hover:bg-lime sm:text-sm"
                 >
                     <Plus size={16} />
-                    <span>Adicionar Foto</span>
+                    <span>Adicionar</span>
                 </button>
             </div>
 
             {fotos.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {fotos.map((url) => (
                         <div
                             key={url}
-                            className="relative group rounded-xl overflow-hidden border border-gray-200 bg-gray-100 h-24"
+                            className="group relative h-24 overflow-hidden rounded-lg border border-line bg-sage"
                         >
                             <img
                                 src={url}
                                 alt="Preview do imóvel"
-                                className="w-full h-full object-cover"
+                                className="h-full w-full object-cover"
                             />
                             <button
                                 type="button"
                                 onClick={() => onRemoverFoto(url)}
                                 title="Remover foto"
-                                className="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-black/70 text-white hover:bg-rose-600 transition-colors"
+                                className="absolute right-1.5 top-1.5 rounded-md bg-ink/75 p-1.5 text-white transition-colors hover:bg-[#774708]"
                             >
                                 <Trash2 size={13} />
                             </button>
@@ -243,21 +243,21 @@ const ModalImovelCorretor = ({
     };
 
     const inputClass =
-        'w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none';
-    const labelClass = 'block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5';
+        'min-h-11 w-full rounded-lg border border-line bg-white px-3.5 py-2 text-sm text-ink focus:border-forest focus:outline-none';
+    const labelClass = 'mb-1.5 block text-xs font-bold text-ink';
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
-            <div className="bg-white rounded-3xl border border-gray-200 shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/60 p-3 backdrop-blur-sm sm:p-6">
+            <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-line bg-white shadow-2xl">
                 {/* Cabeçalho do Modal */}
-                <div className="px-6 py-4 bg-gradient-to-r from-slate-900 to-blue-950 text-white flex items-center justify-between shrink-0">
+                <div className="flex shrink-0 items-center justify-between bg-forest px-6 py-4 text-white">
                     <div>
-                        <h2 className="text-lg font-extrabold">
-                            {imovelEdicao ? 'Editar Imóvel / Alterar Preço' : 'Cadastrar Novo Imóvel'}
+                        <h2 className="font-display text-2xl">
+                            {imovelEdicao ? 'Editar imóvel / alterar preço' : 'Cadastrar novo imóvel'}
                         </h2>
-                        <p className="text-xs text-blue-200">
+                        <p className="text-xs text-[#e0e9dd]">
                             {imovelEdicao
-                                ? `Editando código ${imovelEdicao.codigo_original} • Alterações de preço geram histórico automático`
+                                ? `Editando código ${imovelEdicao.codigo_original} · Alterações de preço geram histórico automático`
                                 : 'Preencha os dados abaixo para publicar seu imóvel na vitrine e no Modo Match'}
                         </p>
                     </div>
@@ -265,16 +265,16 @@ const ModalImovelCorretor = ({
                         type="button"
                         onClick={onFechar}
                         aria-label="Fechar janela"
-                        className="p-2 rounded-xl text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+                        className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Corpo do Formulário */}
-                <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-6 flex-1">
+                <form onSubmit={handleSubmit} className="flex-1 space-y-6 overflow-y-auto p-6">
                     {erroValidacao && (
-                        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2 text-rose-700 text-xs sm:text-sm font-semibold">
+                        <div className="flex items-center gap-2 rounded-lg border border-[#e6d4a8] bg-[#f7eedb] p-3.5 text-xs font-bold text-[#774708] sm:text-sm">
                             <AlertCircle size={18} className="shrink-0" />
                             <span>{erroValidacao}</span>
                         </div>
@@ -282,9 +282,9 @@ const ModalImovelCorretor = ({
 
                     {/* 1. Dados Principais e Preço */}
                     <div>
-                        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">
+                        <div className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest">
                             <Home size={15} />
-                            <span>1. Informações Principais & Valor</span>
+                            <span>1. Informações principais &amp; valor</span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
@@ -380,15 +380,15 @@ const ModalImovelCorretor = ({
                                     placeholder="Ex: 450000"
                                     value={form.preco}
                                     onChange={(e) => atualizarCampo('preco', e.target.value)}
-                                    className={`${inputClass} font-bold text-blue-700`}
+                                    className={`${inputClass} font-bold text-forest`}
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* 2. Localização */}
-                    <div className="pt-4 border-t border-gray-100">
-                        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">
+                    <div className="border-t border-line pt-4">
+                        <div className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest">
                             <MapPin size={15} />
                             <span>2. Localização</span>
                         </div>
@@ -438,7 +438,7 @@ const ModalImovelCorretor = ({
                     </div>
 
                     {/* 3. Cômodos, Áreas e Descrição */}
-                    <div className="pt-4 border-t border-gray-100 space-y-4">
+                    <div className="space-y-4 border-t border-line pt-4">
                         <div className="grid grid-cols-2 sm:grid-cols-7 gap-3">
                             <div>
                                 <label htmlFor="modal-imovel-quartos" className={labelClass}>
@@ -578,12 +578,12 @@ const ModalImovelCorretor = ({
                     />
 
                     {/* 5. Contato Direto & Redirecionamento */}
-                    <div className="pt-4 border-t border-gray-100">
-                        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
+                    <div className="border-t border-line pt-4">
+                        <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest">
                             <Phone size={15} />
-                            <span>5. Contato Direto do Corretor (Para receber os clientes)</span>
+                            <span>5. Contato direto do corretor</span>
                         </div>
-                        <p className="text-xs text-gray-500 mb-3">
+                        <p className="mb-3 text-xs text-muted">
                             Se você não tiver site próprio, deixe o Link Externo em branco: o botão do imóvel abrirá diretamente uma conversa no seu WhatsApp!
                         </p>
 
@@ -633,23 +633,23 @@ const ModalImovelCorretor = ({
                     </div>
 
                     {/* Rodapé do Modal */}
-                    <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
+                    <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
                         <button
                             type="button"
                             onClick={onFechar}
-                            className="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs sm:text-sm font-semibold transition-colors"
+                            className="min-h-11 rounded-lg border border-line bg-white px-5 text-sm font-bold text-ink transition-colors hover:bg-sage"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={salvando}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-6 text-sm font-bold text-white transition-colors hover:bg-forest-hover disabled:opacity-60"
                         >
                             <Save size={16} />
                             <span>
                                 {salvando && 'Salvando...'}
-                                {!salvando && (imovelEdicao ? 'Salvar Alterações' : 'Publicar Imóvel')}
+                                {!salvando && (imovelEdicao ? 'Salvar alterações' : 'Publicar imóvel')}
                             </span>
                         </button>
                     </div>
