@@ -31,7 +31,7 @@ const formatarDataHora = (iso) => {
 const BadgeStatus = ({ status }) => {
     if (status === 'falha') {
         return (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#e6c4a8] bg-[#f7eadb] px-2.5 py-0.5 text-[11px] font-bold text-[#8a2c14]">
                 <XCircle size={12} />
                 <span>Falha</span>
             </span>
@@ -39,14 +39,14 @@ const BadgeStatus = ({ status }) => {
     }
     if (status === 'alerta') {
         return (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#e6d4a8] bg-[#f7eedb] px-2.5 py-0.5 text-[11px] font-bold text-[#774708]">
                 <AlertTriangle size={12} />
                 <span>Alerta</span>
             </span>
         );
     }
     return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+        <span className="inline-flex items-center gap-1 rounded-md bg-sage px-2.5 py-0.5 text-[11px] font-bold text-forest">
             <CheckCircle2 size={12} />
             <span>Saudável</span>
         </span>
@@ -121,23 +121,23 @@ const BannerAlertas = ({ problemas, anomaliasNorm }) => {
     if (problemas.length === 0 && anomaliasNorm === 0) return null;
 
     return (
-        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:p-5 shadow-sm">
+        <div className="mb-6 rounded-xl border border-[#e6d4a8] bg-[#f7eedb] p-5">
             <div className="flex items-start gap-3">
-                <ShieldAlert className="text-rose-600 shrink-0 mt-0.5" size={22} />
+                <ShieldAlert className="mt-0.5 shrink-0 text-[#774708]" size={22} />
                 <div className="min-w-0 flex-1">
-                    <h2 className="text-sm sm:text-base font-extrabold text-rose-900">
-                        Atenção: inconsistências detectadas na operação
+                    <h2 className="font-display text-xl text-ink">
+                        Fontes que precisam de atenção
                     </h2>
-                    <ul className="mt-2 space-y-1 text-xs sm:text-sm text-rose-800">
+                    <ul className="mt-2 space-y-1.5 text-sm text-[#774708]">
                         {problemas.map((p) => (
                             <li key={p.nome}>
-                                <strong>{p.nome}</strong> ({p.status === 'falha' ? 'Falha' : 'Alerta'}):{' '}
+                                <strong className="text-ink">{p.nome}</strong> ({p.status === 'falha' ? 'Falha' : 'Alerta'}):{' '}
                                 {p.motivo || 'Verificar execução do crawler'}
                             </li>
                         ))}
                         {anomaliasNorm > 0 && (
                             <li>
-                                <strong>Normalização:</strong> {anomaliasNorm} registro(s) ativo(s) no banco com cidade/bairro suspeito.
+                                <strong className="text-ink">Normalização:</strong> {anomaliasNorm} registro(s) ativo(s) no banco com cidade/bairro suspeito.
                             </li>
                         )}
                     </ul>
@@ -154,73 +154,57 @@ const CardsResumoSaude = ({ linhas, ultimaExecucao, qualidade }) => {
     const anomalias = qualidade?.total_anomalias ?? 0;
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm flex items-center justify-between">
-                <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                        Fontes Saudáveis
-                    </span>
-                    <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">
-                        {qtdSaudaveis}/{totalFontes}
-                    </p>
-                    <span className="text-xs text-gray-500">Crawlers operando normalmente</span>
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-line bg-white p-5">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-muted">Fontes saudáveis</span>
+                    <CheckCircle2 size={18} className="text-forest" />
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <CheckCircle2 size={22} />
-                </div>
+                <p className="mt-2 font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-tight tracking-tight text-ink">
+                    {qtdSaudaveis}/{totalFontes}
+                </p>
+                <p className="mt-1 text-sm text-muted">Crawlers operando normalmente</p>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm flex items-center justify-between">
-                <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                        Falhas / Alertas
-                    </span>
-                    <p className={`text-2xl sm:text-3xl font-extrabold mt-1 ${qtdProblemas > 0 ? 'text-rose-600' : 'text-gray-900'}`}>
-                        {qtdProblemas}
-                    </p>
-                    <span className="text-xs text-gray-500">
-                        {qtdProblemas > 0 ? 'Requer verificação imediata' : 'Nenhum problema ativo'}
-                    </span>
+            <div className="rounded-xl border border-line bg-white p-5">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-muted">Falhas / alertas</span>
+                    <AlertTriangle size={18} className={qtdProblemas > 0 ? 'text-[#774708]' : 'text-moss'} />
                 </div>
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${qtdProblemas > 0 ? 'bg-rose-50 text-rose-600' : 'bg-gray-100 text-gray-500'}`}>
-                    <AlertTriangle size={22} />
-                </div>
+                <p className={`mt-2 font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-tight tracking-tight ${qtdProblemas > 0 ? 'text-[#774708]' : 'text-ink'}`}>
+                    {qtdProblemas}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                    {qtdProblemas > 0 ? 'Requer verificação imediata' : 'Nenhum problema ativo'}
+                </p>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm flex items-center justify-between">
-                <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                        Última Rodada Actions
-                    </span>
-                    <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-1.5">
-                        {ultimaExecucao ? formatarDataHora(ultimaExecucao.executado_em) : 'Sem registro ainda'}
-                    </p>
-                    <span className="text-xs text-gray-500">
-                        {ultimaExecucao
-                            ? `${ultimaExecucao.total_imoveis} imóveis em ${Number(ultimaExecucao.duracao_total_s || 0).toFixed(1)}s`
-                            : 'Aguardando próxima execução'}
-                    </span>
+            <div className="rounded-xl border border-line bg-white p-5">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-muted">Última rodada</span>
+                    <Clock size={18} className="text-moss" />
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                    <Clock size={22} />
-                </div>
+                <p className="mt-2 font-display text-xl leading-tight tracking-tight text-ink">
+                    {ultimaExecucao ? formatarDataHora(ultimaExecucao.executado_em) : 'Sem registro'}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                    {ultimaExecucao
+                        ? `${ultimaExecucao.total_imoveis} imóveis em ${Number(ultimaExecucao.duracao_total_s || 0).toFixed(1)}s`
+                        : 'Aguardando próxima execução'}
+                </p>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm flex items-center justify-between">
-                <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                        Normalização no Banco
-                    </span>
-                    <p className={`text-2xl sm:text-3xl font-extrabold mt-1 ${anomalias > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                        {anomalias}
-                    </p>
-                    <span className="text-xs text-gray-500">
-                        {anomalias > 0 ? 'Registros com texto sujo' : 'Base 100% limpa'}
-                    </span>
+            <div className="rounded-xl border border-line bg-white p-5">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-muted">Normalização</span>
+                    <Sparkles size={18} className={anomalias > 0 ? 'text-[#774708]' : 'text-forest'} />
                 </div>
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${anomalias > 0 ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                    <Sparkles size={22} />
-                </div>
+                <p className={`mt-2 font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-tight tracking-tight ${anomalias > 0 ? 'text-[#774708]' : 'text-forest'}`}>
+                    {anomalias}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                    {anomalias > 0 ? 'Registros com texto sujo' : 'Base 100% limpa'}
+                </p>
             </div>
         </div>
     );
@@ -274,50 +258,48 @@ const Monitoramento = () => {
     const historico = dados?.historico_execucoes || [];
 
     return (
-        <main className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-            <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-md mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div className="flex items-start sm:items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
-                        <Activity size={24} />
-                    </div>
-                    <div>
-                        <h1 className="text-xl sm:text-2xl font-extrabold">
-                            Monitoramento de Crawlers & Qualidade dos Dados
-                        </h1>
-                        <p className="text-xs sm:text-sm text-blue-200/80 mt-1">
-                            Acompanhamento em tempo real da coleta das imobiliárias e integridade da normalização no MongoDB.
-                        </p>
-                    </div>
+        <main className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 sm:py-12 xl:px-12">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p className="mb-2 text-sm font-bold uppercase tracking-[.12em] text-muted">
+                        Operação · Telemetria
+                    </p>
+                    <h1 className="font-display text-4xl leading-[1.06] tracking-[-.04em] text-ink md:text-5xl">
+                        Qualidade dos dados
+                    </h1>
+                    <p className="mt-3 text-muted">
+                        Acompanhamento da coleta das imobiliárias e integridade da normalização no MongoDB.
+                    </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                        to="/corretor"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-sage"
+                    >
+                        <ArrowLeft size={15} />
+                        <span>Área do corretor</span>
+                    </Link>
                     <button
                         type="button"
                         onClick={carregar}
                         disabled={loading}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white text-xs sm:text-sm font-bold shadow-sm transition-all"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-bold text-white transition-colors hover:bg-forest-hover disabled:opacity-60"
                     >
                         <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-                        <span>Atualizar agora</span>
+                        <span>Atualizar painel</span>
                     </button>
-                    <Link
-                        to="/corretor"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition-all"
-                    >
-                        <ArrowLeft size={15} />
-                        <span>Voltar ao Painel</span>
-                    </Link>
                 </div>
             </div>
 
             {erro && (
-                <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 font-medium">
+                <div className="mb-6 rounded-xl border border-[#e6d4a8] bg-[#f7eedb] p-4 text-sm font-medium text-[#774708]">
                     {erro}
                 </div>
             )}
 
             {loading && !dados ? (
-                <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500 text-sm">
+                <div className="rounded-xl border border-line bg-white p-10 text-center text-sm text-muted">
                     Carregando telemetria dos crawlers e auditoria do banco...
                 </div>
             ) : (
@@ -333,28 +315,26 @@ const Monitoramento = () => {
                         qualidade={qualidade}
                     />
 
-                    <div className="bg-white rounded-2xl border border-gray-200/90 shadow-sm overflow-hidden mb-6">
-                        <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div className="flex items-center gap-2">
-                                <Database size={18} className="text-blue-600" />
-                                <h2 className="text-base font-extrabold text-gray-900">
-                                    Saúde por Imobiliária ({linhasFiltradas.length})
-                                </h2>
-                            </div>
-                            <div className="flex items-center gap-1.5">
+                    <section className="mb-6 overflow-hidden rounded-xl border border-line bg-white">
+                        <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+                            <h2 className="flex items-center gap-2 font-display text-2xl text-ink">
+                                <Database size={18} className="text-forest" />
+                                Saúde por imobiliária ({linhasFiltradas.length})
+                            </h2>
+                            <div className="flex flex-wrap items-center gap-2">
                                 {[
                                     { id: 'todas', label: `Todas (${linhas.length})` },
-                                    { id: 'problemas', label: `Com Problemas (${problemas.length})` },
+                                    { id: 'problemas', label: `Com alertas (${problemas.length})` },
                                     { id: 'saudaveis', label: `Saudáveis (${linhas.length - problemas.length})` },
                                 ].map((op) => (
                                     <button
                                         key={op.id}
                                         type="button"
                                         onClick={() => setFiltro(op.id)}
-                                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                                        className={`inline-flex min-h-10 items-center rounded-lg px-3.5 text-xs font-bold transition-colors ${
                                             filtro === op.id
-                                                ? 'bg-slate-900 text-white'
-                                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                                ? 'bg-forest text-white'
+                                                : 'border border-line bg-white text-ink hover:bg-sage'
                                         }`}
                                     >
                                         {op.label}
@@ -365,49 +345,49 @@ const Monitoramento = () => {
 
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs sm:text-sm">
-                                <thead className="bg-gray-50 text-gray-500 uppercase text-[11px] font-bold">
+                                <thead className="border-y border-line bg-sage text-xs font-bold text-forest">
                                     <tr>
                                         <th className="px-4 py-3">Status</th>
                                         <th className="px-4 py-3">Imobiliária</th>
-                                        <th className="px-4 py-3 text-right">Ativos no Banco</th>
-                                        <th className="px-4 py-3 text-right">Última Captura</th>
-                                        <th className="px-4 py-3">Última Atualização</th>
+                                        <th className="px-4 py-3 text-right">Ativos no banco</th>
+                                        <th className="px-4 py-3 text-right">Última captura</th>
+                                        <th className="px-4 py-3">Última atualização</th>
                                         <th className="px-4 py-3 text-right">Tempo</th>
                                         <th className="px-4 py-3">Observação / Erro</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-line">
                                     {linhasFiltradas.map((item) => (
-                                        <tr key={`${item.nome}-${item.source}`} className="hover:bg-gray-50/70">
-                                            <td className="px-4 py-3 whitespace-nowrap">
+                                        <tr key={`${item.nome}-${item.source}`} className="transition-colors hover:bg-paper">
+                                            <td className="whitespace-nowrap px-4 py-3">
                                                 <BadgeStatus status={item.status} />
                                             </td>
-                                            <td className="px-4 py-3 font-bold text-gray-900">
+                                            <td className="px-4 py-3 font-bold text-ink">
                                                 {item.nome}
                                                 {item.source && item.source !== item.nome && (
-                                                    <span className="block text-[11px] font-normal text-gray-400">
+                                                    <span className="block text-[11px] font-normal text-muted">
                                                         {item.source}
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold text-gray-800">
+                                            <td className="px-4 py-3 text-right font-semibold text-ink">
                                                 {item.ativosBanco}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-gray-700">
+                                            <td className="px-4 py-3 text-right text-muted">
                                                 {item.capturadosUltima !== null ? item.capturadosUltima : '—'}
                                             </td>
-                                            <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                                            <td className="whitespace-nowrap px-4 py-3 text-muted">
                                                 {formatarDataHora(item.ultimaAtualizacao)}
                                                 {item.diasSemAtualizar !== null && (
-                                                    <span className="ml-1.5 text-[11px] text-gray-400">
+                                                    <span className="ml-1.5 text-[11px] text-muted">
                                                         ({item.diasSemAtualizar}d)
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-gray-600 whitespace-nowrap">
+                                            <td className="whitespace-nowrap px-4 py-3 text-right text-muted">
                                                 {item.tempoUltima !== null ? `${Number(item.tempoUltima).toFixed(1)}s` : '—'}
                                             </td>
-                                            <td className="px-4 py-3 text-gray-600 max-w-xs truncate" title={item.motivo || ''}>
+                                            <td className="max-w-xs truncate px-4 py-3 text-muted" title={item.motivo || ''}>
                                                 {item.motivo || '—'}
                                             </td>
                                         </tr>
@@ -415,23 +395,23 @@ const Monitoramento = () => {
                                 </tbody>
                             </table>
                         </div>
-                    </div>
+                    </section>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm">
-                            <h2 className="text-base font-extrabold text-gray-900 mb-3">
-                                Auditoria de Normalização no Banco
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        <div className="rounded-xl border border-line bg-white p-5">
+                            <h2 className="mb-3 font-display text-2xl text-ink">
+                                Auditoria de normalização
                             </h2>
-                            <div className="grid grid-cols-2 gap-3 mb-4">
-                                <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <span className="text-xs text-gray-500">Cidades suspeitas</span>
-                                    <p className="text-xl font-extrabold text-gray-900 mt-0.5">
+                            <div className="mb-4 grid grid-cols-2 gap-3">
+                                <div className="rounded-lg border border-line bg-paper p-3">
+                                    <span className="text-xs font-bold text-muted">Cidades suspeitas</span>
+                                    <p className="mt-0.5 font-display text-2xl text-ink">
                                         {qualidade?.cidades_sujas ?? 0}
                                     </p>
                                 </div>
-                                <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                    <span className="text-xs text-gray-500">Bairros suspeitos</span>
-                                    <p className="text-xl font-extrabold text-gray-900 mt-0.5">
+                                <div className="rounded-lg border border-line bg-paper p-3">
+                                    <span className="text-xs font-bold text-muted">Bairros suspeitos</span>
+                                    <p className="mt-0.5 font-display text-2xl text-ink">
                                         {qualidade?.bairros_sujos ?? 0}
                                     </p>
                                 </div>
@@ -441,26 +421,26 @@ const Monitoramento = () => {
                                     {qualidade.exemplos.map((ex, idx) => (
                                         <li
                                             key={`${ex.campo}-${ex.valor}-${idx}`}
-                                            className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"
+                                            className="rounded-lg border border-[#e6d4a8] bg-[#f7eedb] p-2.5 text-[#774708]"
                                         >
-                                            <strong>{ex.imobiliaria || 'Desconhecida'}</strong> — {ex.campo}:{' '}
-                                            <code className="font-mono break-all">{ex.valor}</code>
+                                            <strong className="text-ink">{ex.imobiliaria || 'Desconhecida'}</strong> — {ex.campo}:{' '}
+                                            <code className="break-all font-mono">{ex.valor}</code>
                                         </li>
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                                <p className="rounded-lg border border-[#d6dec8] bg-sage p-3 text-xs font-bold text-forest">
                                     Nenhuma anomalia de entidade HTML, UF trocada ou descrição longa encontrada nos imóveis ativos.
                                 </p>
                             )}
                         </div>
 
-                        <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm">
-                            <h2 className="text-base font-extrabold text-gray-900 mb-3">
-                                Histórico das Últimas Execuções
+                        <div className="rounded-xl border border-line bg-white p-5">
+                            <h2 className="mb-3 font-display text-2xl text-ink">
+                                Histórico das últimas execuções
                             </h2>
                             {historico.length === 0 ? (
-                                <p className="text-xs text-gray-500 bg-gray-50 rounded-xl p-4 border border-gray-100">
+                                <p className="rounded-lg border border-line bg-paper p-4 text-xs text-muted">
                                     Ainda não há rodadas registradas na coleção <code className="font-mono">crawler_runs</code>.
                                     O histórico passará a ser preenchido automaticamente na próxima execução do GitHub Actions ou <code className="font-mono">loader_mongo.py</code>.
                                 </p>
@@ -471,27 +451,27 @@ const Monitoramento = () => {
                                         return (
                                             <div
                                                 key={`${run.executado_em}-${idx}`}
-                                                className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-gray-100 bg-gray-50/70 text-xs"
+                                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper p-3 text-xs"
                                             >
                                                 <div>
-                                                    <p className="font-bold text-gray-900">
+                                                    <p className="font-bold text-ink">
                                                         {formatarDataHora(run.executado_em)}
                                                     </p>
-                                                    <p className="text-gray-500">
-                                                        {run.total_imoveis} imóveis • {Number(run.duracao_total_s || 0).toFixed(1)}s
+                                                    <p className="text-muted">
+                                                        {run.total_imoveis} imóveis · {Number(run.duracao_total_s || 0).toFixed(1)}s
                                                     </p>
                                                 </div>
                                                 <div className="flex items-center gap-1.5 font-bold">
-                                                    <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+                                                    <span className="rounded-md bg-sage px-2 py-0.5 text-forest">
                                                         {r.ok ?? 0} OK
                                                     </span>
                                                     {(r.alerta ?? 0) > 0 && (
-                                                        <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">
+                                                        <span className="rounded-md bg-[#f7eedb] px-2 py-0.5 text-[#774708]">
                                                             {r.alerta} Alerta
                                                         </span>
                                                     )}
                                                     {(r.falha ?? 0) > 0 && (
-                                                        <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800">
+                                                        <span className="rounded-md bg-[#f7eadb] px-2 py-0.5 text-[#8a2c14]">
                                                             {r.falha} Falha
                                                         </span>
                                                     )}

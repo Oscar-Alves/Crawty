@@ -85,53 +85,48 @@ const filtrarImoveisCarteira = (lista, termoBusca, filtroStatus) => {
 };
 
 const CabecalhoPainelCorretor = ({ corretor, onNovoImovel, onLogout }) => (
-    <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-md mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div className="flex items-start sm:items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
-                <Building2 size={28} />
-            </div>
-            <div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                        Parceiro Verificado
+    <div className="mb-6 flex flex-col gap-5 rounded-xl bg-forest p-6 text-white sm:p-8 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold uppercase tracking-[.12em] text-lime">
+                    Área do corretor · Parceiro verificado
+                </span>
+                {corretor?.creci && (
+                    <span className="rounded-md bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-[#e0e9dd]">
+                        CRECI {corretor.creci}
                     </span>
-                    {corretor?.creci && (
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-blue-100">
-                            CRECI: {corretor.creci}
-                        </span>
-                    )}
-                </div>
-                <h1 className="text-xl sm:text-2xl font-extrabold mt-1.5">
-                    {corretor?.imobiliaria || corretor?.nome || 'Área do Corretor'}
-                </h1>
-                <p className="text-xs sm:text-sm text-blue-200/80 mt-0.5">
-                    Responsável: <strong className="text-white">{corretor?.nome}</strong> ({corretor?.usuario})
-                </p>
+                )}
             </div>
+            <h1 className="break-words font-display text-3xl leading-tight tracking-[-.04em] sm:text-4xl">
+                {corretor?.imobiliaria || corretor?.nome || 'Área do Corretor'}
+            </h1>
+            <p className="mt-1.5 text-sm text-[#e0e9dd]">
+                Responsável: <strong className="text-white">{corretor?.nome}</strong> ({corretor?.usuario})
+            </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
             <button
                 type="button"
                 onClick={onNovoImovel}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-lime px-4 text-sm font-bold text-forest transition-colors hover:bg-[#cdd988]"
             >
                 <Plus size={17} />
-                <span>Cadastrar Imóvel</span>
+                <span>Cadastrar imóvel</span>
             </button>
 
             <Link
                 to="/estatisticas"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-sm transition-all"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 text-sm font-bold text-white transition-colors hover:bg-white/20"
             >
                 <BarChart3 size={16} />
-                <span>Inteligência de Mercado</span>
-                <ArrowUpRight size={15} />
+                <span>Mercado</span>
+                <ArrowUpRight size={14} />
             </Link>
 
             <Link
                 to="/monitoramento"
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/15 transition-all"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3.5 text-sm font-bold text-white transition-colors hover:bg-white/20"
             >
                 <Activity size={16} />
                 <span>Monitoramento</span>
@@ -140,7 +135,7 @@ const CabecalhoPainelCorretor = ({ corretor, onNovoImovel, onLogout }) => (
             <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition-all"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3.5 text-sm font-bold text-white transition-colors hover:bg-white/20"
             >
                 <LogOut size={16} />
                 <span>Sair</span>
@@ -150,100 +145,84 @@ const CabecalhoPainelCorretor = ({ corretor, onNovoImovel, onLogout }) => (
 );
 
 const ResumoMetricasCorretor = ({ resumoConta, metricas }) => (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm flex items-center justify-between">
-            <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                    Imóveis na Carteira
-                </span>
-                <p className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">
-                    {metricas?.total_imoveis ?? (resumoConta.imoveis_ativos + resumoConta.imoveis_inativos)}
-                </p>
-                <span className="text-xs text-gray-500">
-                    {metricas?.ativos ?? resumoConta.imoveis_ativos} ativos • {metricas?.pausados ?? resumoConta.imoveis_inativos} pausados
-                    {(metricas?.arquivados || 0) > 0 && ` • ${metricas.arquivados} no histórico`}
-                </span>
+    <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-xl border border-line bg-white p-5">
+            <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-muted">Imóveis na carteira</span>
+                <Home size={18} className="text-moss" />
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <Home size={24} />
-            </div>
+            <p className="mt-2 font-display text-[clamp(1.7rem,3vw,2.4rem)] leading-tight tracking-tight text-ink">
+                {metricas?.total_imoveis ?? (resumoConta.imoveis_ativos + resumoConta.imoveis_inativos)}
+            </p>
+            <p className="mt-1 text-sm text-muted">
+                {metricas?.ativos ?? resumoConta.imoveis_ativos} ativos · {metricas?.pausados ?? resumoConta.imoveis_inativos} pausados
+                {(metricas?.arquivados || 0) > 0 && ` · ${metricas.arquivados} no histórico`}
+            </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm flex items-center justify-between">
-            <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                    Cliques & Leads Totais
-                </span>
-                <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">
-                    {metricas?.total_cliques ?? resumoConta.cliques_totais}
-                </p>
-                <span className="text-xs text-gray-500">
-                    Histórico acumulado preservado
-                </span>
+        <div className="rounded-xl border border-line bg-white p-5">
+            <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-muted">Cliques &amp; leads totais</span>
+                <MousePointerClick size={18} className="text-moss" />
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <MousePointerClick size={24} />
-            </div>
+            <p className="mt-2 font-display text-[clamp(1.7rem,3vw,2.4rem)] leading-tight tracking-tight text-forest">
+                {metricas?.total_cliques ?? resumoConta.cliques_totais}
+            </p>
+            <p className="mt-1 text-sm text-muted">Histórico acumulado preservado</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-amber-200/90 p-5 shadow-sm bg-gradient-to-br from-white to-amber-50/40 flex items-center justify-between">
-            <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-600">
-                    Imóveis em Destaque
-                </span>
-                <p className="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">
-                    {metricas?.impulsionados ?? 0}
-                </p>
-                <span className="text-xs text-amber-900/70">
-                    Prioridade no topo por relevância
-                </span>
+        <div className="rounded-xl border border-[#d6dec8] bg-sage p-5">
+            <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-forest">Imóveis em destaque</span>
+                <Sparkles size={18} className="text-forest" />
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                <Sparkles size={24} />
-            </div>
+            <p className="mt-2 font-display text-[clamp(1.7rem,3vw,2.4rem)] leading-tight tracking-tight text-ink">
+                {metricas?.impulsionados ?? 0}
+            </p>
+            <p className="mt-1 text-sm text-muted">Prioridade no topo por relevância</p>
         </div>
     </div>
 );
 
 const obterClasseCardImovel = (ehExcluido, ehDestaque) => {
-    if (ehExcluido) return 'bg-slate-50/70 border border-dashed border-gray-300 opacity-90';
-    if (ehDestaque) return 'bg-white border-2 border-amber-400/90 shadow-amber-100/50';
-    return 'bg-white border border-gray-200/90 hover:border-blue-200';
+    if (ehExcluido) return 'border border-dashed border-line bg-paper opacity-90';
+    if (ehDestaque) return 'border border-forest bg-white ring-1 ring-lime';
+    return 'border border-line bg-white hover:border-moss/60';
 };
 
 const BadgesImovelCarteira = ({ ehExcluido, ehDestaque, ativo, modalidade, tipo, codigo }) => (
-    <div className="flex flex-wrap items-center gap-1.5 mb-1">
+    <div className="mb-1 flex flex-wrap items-center gap-1.5">
         {ehExcluido ? (
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-slate-200 text-slate-700 border border-slate-300 flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 rounded-md border border-line bg-paper px-2 py-0.5 text-[10px] font-bold uppercase text-muted">
                 <Archive size={11} />
-                <span>Histórico / Arquivado</span>
+                <span>Arquivado</span>
             </span>
         ) : (
             <>
                 {ehDestaque && (
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-sm flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-lime px-2 py-0.5 text-[10px] font-bold uppercase text-forest">
                         <Sparkles size={11} />
-                        <span>Em Destaque</span>
+                        <span>Destaque</span>
                     </span>
                 )}
                 <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
                         ativo
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            ? 'bg-sage text-forest'
+                            : 'border border-[#e6d4a8] bg-[#f7eedb] text-[#774708]'
                     }`}
                 >
-                    {ativo ? 'Ativo na Vitrine' : 'Pausado / Inativo'}
+                    {ativo ? 'Ativo na vitrine' : 'Pausado'}
                 </span>
             </>
         )}
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-50 text-blue-700">
+        <span className="rounded-md border border-line bg-paper px-2 py-0.5 text-[10px] font-bold uppercase text-ink">
             {modalidade}
         </span>
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-gray-100 text-gray-700">
+        <span className="rounded-md bg-paper px-2 py-0.5 text-[10px] font-semibold text-muted">
             {tipo}
         </span>
-        <span className="text-[11px] text-gray-400 font-medium">
+        <span className="text-[11px] font-medium text-muted">
             Cód. {codigo}
         </span>
     </div>
@@ -262,21 +241,21 @@ const AcoesImovelCarteira = ({
 }) => {
     if (ehExcluido) {
         return (
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-200">
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 border-t border-line pt-3 sm:w-auto sm:flex-nowrap sm:border-t-0 sm:pt-0">
                 <button
                     type="button"
                     onClick={() => onReativar(imovel)}
                     title="Reativar este imóvel na vitrine ativa"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-forest px-3.5 text-xs font-bold text-white transition-colors hover:bg-forest-hover"
                 >
                     <RotateCcw size={14} />
-                    <span>Reativar Imóvel</span>
+                    <span>Reativar</span>
                 </button>
 
                 <button
                     type="button"
                     onClick={() => onEditar(imovel)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold border border-gray-200 transition-colors"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-sage"
                 >
                     <Pencil size={14} />
                     <span>Editar</span>
@@ -286,25 +265,25 @@ const AcoesImovelCarteira = ({
     }
 
     return (
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-100">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 border-t border-line pt-3 sm:w-auto sm:flex-nowrap sm:border-t-0 sm:pt-0">
             <button
                 type="button"
                 onClick={() => onImpulsionar(imovel)}
                 title={ehDestaque ? 'Gerenciar destaque ativo' : 'Impulsionar imóvel para o topo'}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors ${
                     ehDestaque
-                        ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'
-                        : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white shadow-sm'
+                        ? 'border border-forest bg-sage text-forest hover:bg-lime'
+                        : 'bg-forest text-white hover:bg-forest-hover'
                 }`}
             >
                 <Sparkles size={14} />
-                <span>{ehDestaque ? 'Destaque Ativo' : 'Impulsionar'}</span>
+                <span>{ehDestaque ? 'Destaque ativo' : 'Dar destaque'}</span>
             </button>
 
             <button
                 type="button"
                 onClick={() => onEditar(imovel)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-sage"
             >
                 <Pencil size={14} />
                 <span>Editar</span>
@@ -314,11 +293,7 @@ const AcoesImovelCarteira = ({
                 type="button"
                 onClick={() => onAlternarStatus(imovel)}
                 title={ativo ? 'Pausar exibição do imóvel' : 'Reativar imóvel na vitrine'}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
-                    ativo
-                        ? 'bg-amber-50 hover:bg-amber-100 text-amber-800'
-                        : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'
-                }`}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold text-ink transition-colors hover:bg-sage"
             >
                 <Power size={14} />
                 <span>{ativo ? 'Pausar' : 'Ativar'}</span>
@@ -329,7 +304,7 @@ const AcoesImovelCarteira = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Visualizar página pública do imóvel"
-                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-sage"
             >
                 <Eye size={15} />
             </Link>
@@ -338,7 +313,7 @@ const AcoesImovelCarteira = ({
                 type="button"
                 onClick={() => onExcluir(imovel)}
                 title="Mover imóvel para o histórico de arquivados"
-                className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#e6d4a8] bg-[#f7eedb] text-[#774708] transition-colors hover:bg-[#efe0c0]"
             >
                 <Trash2 size={15} />
             </button>
@@ -363,13 +338,13 @@ const ItemImovelCarteira = ({
         Number(imovel.preco || 0) > 0;
 
     return (
-        <div
-            className={`rounded-2xl p-4 shadow-sm transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${obterClasseCardImovel(
+        <article
+            className={`flex flex-col items-start justify-between gap-4 rounded-xl p-4 transition-colors sm:flex-row sm:items-center ${obterClasseCardImovel(
                 ehExcluido,
                 ehDestaque
             )}`}
         >
-            <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
                 <img
                     src={fotoCapa}
                     alt={imovel.titulo}
@@ -377,8 +352,8 @@ const ItemImovelCarteira = ({
                         e.target.onerror = null;
                         e.target.src = IMAGEM_PADRAO;
                     }}
-                    className={`w-24 h-24 rounded-xl object-cover shrink-0 bg-gray-100 ${
-                        ativo ? '' : 'grayscale opacity-65'
+                    className={`h-24 w-24 shrink-0 rounded-lg bg-sage object-cover ${
+                        ativo ? '' : 'opacity-65 grayscale'
                     }`}
                 />
 
@@ -392,31 +367,31 @@ const ItemImovelCarteira = ({
                         codigo={imovel.codigo_original}
                     />
 
-                    <h3 className="text-sm sm:text-base font-extrabold text-gray-900 truncate">
+                    <h3 className="truncate text-sm font-bold text-ink sm:text-base">
                         {imovel.titulo}
                     </h3>
 
-                    <p className="text-xs text-gray-500 mt-0.5 truncate">
-                        {imovel.bairro} • {imovel.cidade} | {imovel.quartos || 0} qts •{' '}
-                        {imovel.banheiros || 0} banh • {imovel.vagas || 0} vagas
+                    <p className="mt-0.5 truncate text-xs text-muted">
+                        {imovel.bairro} · {imovel.cidade} | {imovel.quartos || 0} qts ·{' '}
+                        {imovel.banheiros || 0} banh · {imovel.vagas || 0} vagas
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 mt-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
                         <div className="flex items-baseline gap-2">
-                            <span className="text-base font-extrabold text-blue-600">
+                            <span className="text-base font-bold text-ink">
                                 {formatarMoeda(imovel.preco)}
                             </span>
                             {temQueda && (
-                                <span className="inline-flex items-center gap-0.5 text-xs text-rose-600 font-bold">
+                                <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#774708]">
                                     <TrendingDown size={12} />
-                                    <span className="line-through text-gray-400 font-normal">
+                                    <span className="font-normal text-muted line-through">
                                         {formatarMoeda(imovel.preco_anterior)}
                                     </span>
                                 </span>
                             )}
                         </div>
 
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-sage px-2 py-0.5 text-xs font-bold text-forest">
                             <MousePointerClick size={12} />
                             <span>{imovel.cliques || 0} cliques</span>
                         </span>
@@ -435,7 +410,7 @@ const ItemImovelCarteira = ({
                 onExcluir={onExcluir}
                 onReativar={onReativar}
             />
-        </div>
+        </article>
     );
 };
 
@@ -492,11 +467,11 @@ const AbaCarteiraImoveis = ({
 
     return (
         <div className="space-y-4">
-            <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-line bg-white p-4 sm:flex-row sm:items-center">
                 <div className="relative flex-1">
                     <Search
                         size={16}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
                     />
                     <input
                         type="text"
@@ -504,20 +479,20 @@ const AbaCarteiraImoveis = ({
                         placeholder="Buscar por título, código ou bairro..."
                         value={busca}
                         onChange={(e) => setBusca(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs sm:text-sm text-gray-800 focus:bg-white focus:border-blue-600 focus:outline-none"
+                        className="min-h-10 w-full rounded-lg border border-line bg-white pl-9 pr-4 text-xs text-ink focus:border-forest focus:outline-none sm:text-sm"
                     />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                     {opcoesFiltro.map((op) => (
                         <button
                             key={op.id}
                             type="button"
                             onClick={() => setFiltroStatus(op.id)}
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                            className={`min-h-10 rounded-lg border px-3 text-xs font-bold transition-colors ${
                                 filtroStatus === op.id
-                                    ? 'bg-slate-900 text-white border-slate-900'
-                                    : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                                    ? 'border-forest bg-forest text-white'
+                                    : 'border-line bg-paper text-ink hover:bg-sage'
                             }`}
                         >
                             {op.label}
@@ -527,30 +502,30 @@ const AbaCarteiraImoveis = ({
             </div>
 
             {carregandoImoveis && (
-                <div className="bg-white rounded-3xl border border-gray-200 p-12 text-center text-sm text-gray-500">
+                <div className="rounded-xl border border-line bg-white p-12 text-center text-sm text-muted">
                     Carregando sua carteira de imóveis...
                 </div>
             )}
 
             {!carregandoImoveis && filtrados.length === 0 && (
-                <div className="bg-white rounded-3xl border border-gray-200 p-12 text-center shadow-sm">
-                    <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
-                        <Home size={28} />
+                <div className="rounded-xl border border-line bg-white p-12 text-center">
+                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-sage text-forest">
+                        <Home size={24} />
                     </div>
-                    <h3 className="text-base sm:text-lg font-extrabold text-gray-900">
+                    <h3 className="font-display text-2xl text-ink">
                         {mensagemVazia.titulo}
                     </h3>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-md mx-auto">
+                    <p className="mx-auto mt-1 max-w-md text-sm text-muted">
                         {mensagemVazia.subtitulo}
                     </p>
                     {imoveis.length === 0 && (
                         <button
                             type="button"
                             onClick={onNovoImovel}
-                            className="mt-5 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all"
+                            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-6 text-sm font-bold text-white transition-colors hover:bg-forest-hover"
                         >
                             <Plus size={18} />
-                            <span>Cadastrar Meu Primeiro Imóvel</span>
+                            <span>Cadastrar meu primeiro imóvel</span>
                         </button>
                     )}
                 </div>
@@ -575,50 +550,50 @@ const AbaCarteiraImoveis = ({
 const FormularioContatoProfissional = ({ formPerfil, onChangeCampo, onSalvarPerfil, salvando }) => (
     <form
         onSubmit={onSalvarPerfil}
-        className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-8 shadow-sm space-y-5"
+        className="space-y-5 rounded-xl border border-line bg-white p-6 sm:p-8"
     >
         <div>
-            <h2 className="text-lg font-extrabold text-gray-900">
-                Meus Dados Comerciais & Contato Direto
+            <h2 className="font-display text-2xl text-ink">
+                Meus dados comerciais
             </h2>
-            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                Estes dados serão exibidos nos seus imóveis para que os clientes entrem em contato direto com você (mesmo que você não possua site próprio).
+            <p className="mt-1 text-sm text-muted">
+                Estes dados serão exibidos nos seus imóveis para que os clientes entrem em contato direto com você (mesmo sem site próprio).
             </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
                 <label
                     htmlFor="perfil-input-nome"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
-                    Nome do Responsável / Corretor
+                    Nome do responsável / corretor
                 </label>
                 <input
                     id="perfil-input-nome"
                     type="text"
                     value={formPerfil.nome}
                     onChange={(e) => onChangeCampo('nome', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    className="min-h-11 w-full rounded-lg border border-line bg-white px-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                 />
             </div>
 
             <div>
                 <label
                     htmlFor="perfil-input-creci"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
                     Registro CRECI
                 </label>
                 <div className="relative">
-                    <Award size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Award size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                     <input
                         id="perfil-input-creci"
                         type="text"
                         placeholder="Ex: MG-12345"
                         value={formPerfil.creci}
                         onChange={(e) => onChangeCampo('creci', e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border border-line bg-white pl-10 pr-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                     />
                 </div>
             </div>
@@ -626,19 +601,19 @@ const FormularioContatoProfissional = ({ formPerfil, onChangeCampo, onSalvarPerf
             <div>
                 <label
                     htmlFor="perfil-input-whatsapp"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
-                    WhatsApp para Receber Leads
+                    WhatsApp para receber leads
                 </label>
                 <div className="relative">
-                    <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                     <input
                         id="perfil-input-whatsapp"
                         type="text"
                         placeholder="Ex: (32) 99999-9999"
                         value={formPerfil.whatsapp}
                         onChange={(e) => onChangeCampo('whatsapp', e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border border-line bg-white pl-10 pr-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                     />
                 </div>
             </div>
@@ -646,19 +621,19 @@ const FormularioContatoProfissional = ({ formPerfil, onChangeCampo, onSalvarPerf
             <div>
                 <label
                     htmlFor="perfil-input-telefone"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
-                    Telefone Fixo / Secundário
+                    Telefone fixo / secundário
                 </label>
                 <div className="relative">
-                    <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                     <input
                         id="perfil-input-telefone"
                         type="text"
                         placeholder="Ex: (32) 3371-0000"
                         value={formPerfil.telefone}
                         onChange={(e) => onChangeCampo('telefone', e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border border-line bg-white pl-10 pr-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                     />
                 </div>
             </div>
@@ -666,19 +641,19 @@ const FormularioContatoProfissional = ({ formPerfil, onChangeCampo, onSalvarPerf
             <div>
                 <label
                     htmlFor="perfil-input-email"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
-                    E-mail Comercial
+                    E-mail comercial
                 </label>
                 <div className="relative">
-                    <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                     <input
                         id="perfil-input-email"
                         type="email"
                         placeholder="contato@exemplo.com.br"
                         value={formPerfil.email}
                         onChange={(e) => onChangeCampo('email', e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border border-line bg-white pl-10 pr-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                     />
                 </div>
             </div>
@@ -686,32 +661,32 @@ const FormularioContatoProfissional = ({ formPerfil, onChangeCampo, onSalvarPerf
             <div>
                 <label
                     htmlFor="perfil-input-site"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
-                    Site ou Instagram (Opcional)
+                    Site ou Instagram (opcional)
                 </label>
                 <div className="relative">
-                    <Globe size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Globe size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                     <input
                         id="perfil-input-site"
                         type="text"
                         placeholder="https://instagram.com/seuperfil"
                         value={formPerfil.site_externo}
                         onChange={(e) => onChangeCampo('site_externo', e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border border-line bg-white pl-10 pr-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                     />
                 </div>
             </div>
         </div>
 
-        <div className="pt-2 flex justify-end">
+        <div className="flex justify-end pt-2">
             <button
                 type="submit"
                 disabled={salvando}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-xs sm:text-sm font-bold shadow-sm transition-all"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-6 text-sm font-bold text-white transition-colors hover:bg-forest-hover disabled:opacity-60"
             >
                 <Save size={16} />
-                <span>{salvando ? 'Salvando alterações...' : 'Salvar Dados de Contato'}</span>
+                <span>{salvando ? 'Salvando alterações...' : 'Salvar dados de contato'}</span>
             </button>
         </div>
     </form>
@@ -720,17 +695,17 @@ const FormularioContatoProfissional = ({ formPerfil, onChangeCampo, onSalvarPerf
 const FormularioAlterarSenha = ({ formSenha, onChangeSenha, onSalvarSenha, salvando }) => (
     <form
         onSubmit={onSalvarSenha}
-        className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-8 shadow-sm space-y-5"
+        className="space-y-5 rounded-xl border border-line bg-white p-6 sm:p-8"
     >
         <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sage text-forest">
                 <Lock size={18} />
             </div>
             <div>
-                <h2 className="text-base font-extrabold text-gray-900">
-                    Alterar Senha de Acesso
+                <h2 className="font-display text-xl text-ink">
+                    Alterar senha
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted">
                     Mantenha sua conta segura atualizando sua senha periodicamente.
                 </p>
             </div>
@@ -740,9 +715,9 @@ const FormularioAlterarSenha = ({ formSenha, onChangeSenha, onSalvarSenha, salva
             <div>
                 <label
                     htmlFor="perfil-input-senha-atual"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
-                    Senha Atual
+                    Senha atual
                 </label>
                 <input
                     id="perfil-input-senha-atual"
@@ -750,16 +725,16 @@ const FormularioAlterarSenha = ({ formSenha, onChangeSenha, onSalvarSenha, salva
                     autoComplete="current-password"
                     value={formSenha.senha_atual}
                     onChange={(e) => onChangeSenha('senha_atual', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    className="min-h-11 w-full rounded-lg border border-line bg-white px-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                 />
             </div>
 
             <div>
                 <label
                     htmlFor="perfil-input-nova-senha"
-                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5"
+                    className="mb-1.5 block text-sm font-bold text-ink"
                 >
-                    Nova Senha (mínimo 6 caracteres)
+                    Nova senha (mín. 6 caracteres)
                 </label>
                 <input
                     id="perfil-input-nova-senha"
@@ -767,7 +742,7 @@ const FormularioAlterarSenha = ({ formSenha, onChangeSenha, onSalvarSenha, salva
                     autoComplete="new-password"
                     value={formSenha.nova_senha}
                     onChange={(e) => onChangeSenha('nova_senha', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none"
+                    className="min-h-11 w-full rounded-lg border border-line bg-white px-3.5 text-sm text-ink focus:border-forest focus:outline-none"
                 />
             </div>
         </div>
@@ -775,10 +750,10 @@ const FormularioAlterarSenha = ({ formSenha, onChangeSenha, onSalvarSenha, salva
         <button
             type="submit"
             disabled={salvando}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-xs sm:text-sm font-bold transition-all"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-forest px-5 text-sm font-bold text-white transition-colors hover:bg-forest-hover disabled:opacity-60"
         >
             <Lock size={15} />
-            <span>{salvando ? 'Atualizando...' : 'Atualizar Senha'}</span>
+            <span>{salvando ? 'Atualizando...' : 'Atualizar senha'}</span>
         </button>
     </form>
 );
@@ -1035,7 +1010,7 @@ const PainelCorretor = () => {
     const totalImoveisCarteira = meusImoveis.filter((i) => !i.excluido).length;
 
     return (
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="mx-auto max-w-6xl px-4 py-9 sm:px-8 sm:py-12">
             <CabecalhoPainelCorretor
                 corretor={corretor}
                 onNovoImovel={handleAbrirNovoImovel}
@@ -1043,15 +1018,15 @@ const PainelCorretor = () => {
             />
 
             {mensagemSucesso && (
-                <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5 text-emerald-800 text-sm font-semibold">
-                    <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+                <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-[#d6dec8] bg-sage p-4 text-sm font-bold text-forest">
+                    <CheckCircle2 size={18} className="shrink-0 text-forest" />
                     <span>{mensagemSucesso}</span>
                 </div>
             )}
 
             {mensagemErro && (
-                <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2.5 text-rose-700 text-sm font-semibold">
-                    <AlertCircle size={18} className="text-rose-600 shrink-0" />
+                <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-[#e6d4a8] bg-[#f7eedb] p-4 text-sm font-bold text-[#774708]">
+                    <AlertCircle size={18} className="shrink-0 text-[#774708]" />
                     <span>{mensagemErro}</span>
                 </div>
             )}
@@ -1062,31 +1037,31 @@ const PainelCorretor = () => {
             />
 
             {/* Navegação por Abas Internas */}
-            <div className="flex items-center gap-2 mb-6 border-b border-gray-200 pb-3">
+            <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-line pb-3">
                 <button
                     type="button"
                     onClick={() => setAbaAtiva('imoveis')}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold transition-colors ${
                         abaAtiva === 'imoveis'
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+                            ? 'bg-forest text-white'
+                            : 'border border-line bg-white text-ink hover:bg-sage'
                     }`}
                 >
                     <Home size={16} />
-                    <span>Meus Imóveis ({totalImoveisCarteira})</span>
+                    <span>Meus imóveis ({totalImoveisCarteira})</span>
                 </button>
 
                 <button
                     type="button"
                     onClick={() => setAbaAtiva('perfil')}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold transition-colors ${
                         abaAtiva === 'perfil'
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+                            ? 'bg-forest text-white'
+                            : 'border border-line bg-white text-ink hover:bg-sage'
                     }`}
                 >
                     <UserCog size={16} />
-                    <span>Meus Dados & Senha</span>
+                    <span>Meus dados &amp; senha</span>
                 </button>
             </div>
 

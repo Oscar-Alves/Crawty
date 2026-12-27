@@ -54,107 +54,101 @@ const LoginCorretor = () => {
     };
 
     return (
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-gray-200 shadow-lg overflow-hidden">
+        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14">
+            <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-line bg-white lg:grid-cols-12">
                 {/* Coluna Esquerda: Apresentação Comercial B2B */}
-                <div className="lg:col-span-6 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-8 sm:p-10 flex flex-col justify-between">
+                <div className="flex flex-col justify-between bg-forest p-6 text-white sm:p-10 lg:col-span-6">
                     <div>
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold uppercase tracking-wider mb-6">
+                        <p className="mb-4 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[.12em] text-lime">
                             <ShieldCheck size={15} />
-                            <span>Portal Exclusivo para Parceiros</span>
-                        </div>
+                            <span>Para profissionais da região</span>
+                        </p>
 
-                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                            Área do Corretor & Imobiliárias Parceiras
+                        <h1 className="font-display text-4xl leading-[1.06] tracking-[-.04em] md:text-5xl">
+                            Área do corretor
                         </h1>
-                        <p className="text-blue-100/85 text-sm mt-3 leading-relaxed">
+                        <p className="mt-4 leading-relaxed text-[#e0e9dd]">
                             Gerencie sua carteira de imóveis diretamente no MatchLar, receba leads no seu WhatsApp e tome decisões baseadas nos dados reais do mercado regional.
                         </p>
 
-                        <div className="mt-8 space-y-4">
-                            <div className="flex items-start gap-3.5">
-                                <div className="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/25 flex items-center justify-center text-blue-300 shrink-0 mt-0.5">
-                                    <Building2 size={18} />
-                                </div>
+                        <ul className="mt-7 grid gap-4 text-[#e0e9dd]">
+                            <li className="flex items-start gap-3">
+                                <Building2 size={18} className="mt-0.5 shrink-0 text-lime" />
                                 <div>
-                                    <h2 className="text-sm font-bold text-white">
+                                    <span className="block font-bold text-white">
                                         Publique sem precisar de site próprio
-                                    </h2>
-                                    <p className="text-xs text-blue-100/75 mt-0.5">
-                                        Ideal para corretores autônomos e imobiliárias: cadastre seus imóveis, edite preços e receba contatos diretos.
-                                    </p>
+                                    </span>
+                                    <span className="text-sm text-[#e0e9dd]/85">
+                                        Ideal para corretores autônomos e imobiliárias: cadastre imóveis, edite preços e receba contatos diretos.
+                                    </span>
                                 </div>
-                            </div>
+                            </li>
 
-                            <div className="flex items-start gap-3.5">
-                                <div className="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/25 flex items-center justify-center text-blue-300 shrink-0 mt-0.5">
-                                    <BarChart3 size={18} />
-                                </div>
+                            <li className="flex items-start gap-3">
+                                <BarChart3 size={18} className="mt-0.5 shrink-0 text-lime" />
                                 <div>
-                                    <h2 className="text-sm font-bold text-white">
-                                        Inteligência de Mercado Exclusiva
-                                    </h2>
-                                    <p className="text-xs text-blue-100/75 mt-0.5">
-                                        Acesso restrito ao painel de valorização por bairro, preço médio do m², liquidez e estoque da região.
-                                    </p>
+                                    <span className="block font-bold text-white">
+                                        Entenda o mercado da sua cidade
+                                    </span>
+                                    <span className="text-sm text-[#e0e9dd]/85">
+                                        Acesso ao painel de valorização por bairro, preço médio do m², liquidez e estoque da região.
+                                    </span>
                                 </div>
-                            </div>
+                            </li>
 
-                            <div className="flex items-start gap-3.5">
-                                <div className="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/25 flex items-center justify-center text-blue-300 shrink-0 mt-0.5">
-                                    <Sparkles size={18} />
-                                </div>
+                            <li className="flex items-start gap-3">
+                                <Sparkles size={18} className="mt-0.5 shrink-0 text-lime" />
                                 <div>
-                                    <h2 className="text-sm font-bold text-white">
-                                        Impulsionamento e Destaque
-                                    </h2>
-                                    <p className="text-xs text-blue-100/75 mt-0.5">
+                                    <span className="block font-bold text-white">
+                                        Dê destaque aos seus anúncios
+                                    </span>
+                                    <span className="text-sm text-[#e0e9dd]/85">
                                         Posicione suas melhores oportunidades no topo das buscas e nas recomendações relevantes.
-                                    </p>
+                                    </span>
                                 </div>
-                            </div>
-                        </div>
+                            </li>
+                        </ul>
                     </div>
 
-                    <div className="mt-10 pt-6 border-t border-white/15">
-                        <p className="text-xs text-blue-200 font-semibold">
+                    <div className="mt-8 border-t border-white/15 pt-5">
+                        <p className="text-xs font-bold text-lime">
                             Ainda não possui credenciais de parceiro?
                         </p>
-                        <p className="text-xs text-blue-100/75 mt-1">
+                        <p className="mt-1 text-xs text-[#e0e9dd]/85">
                             O acesso é liberado mediante credenciamento comercial. Entre em contato com a administração do MatchLar para contratar seu plano.
                         </p>
                     </div>
                 </div>
 
                 {/* Coluna Direita: Formulário de Login */}
-                <div className="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center">
-                    <div className="max-w-sm mx-auto w-full">
-                        <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">
-                            Acesse sua conta
+                <div className="flex flex-col justify-center p-6 sm:p-10 lg:col-span-6">
+                    <div className="mx-auto w-full max-w-sm">
+                        <h2 className="font-display text-3xl text-ink">
+                            Acessar o painel
                         </h2>
-                        <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                        <p className="mt-2 text-sm text-muted">
                             Informe o usuário e a senha fornecidos no seu credenciamento.
                         </p>
 
                         {erro && (
-                            <div className="mt-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-rose-700 text-xs sm:text-sm">
-                                <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                            <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-[#e6d4a8] bg-[#f7eedb] p-3.5 text-sm text-[#774708]">
+                                <AlertCircle size={18} className="mt-0.5 shrink-0" />
                                 <span>{erro}</span>
                             </div>
                         )}
 
-                        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+                        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                             <div>
                                 <label
                                     htmlFor="corretor-input-usuario"
-                                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2"
+                                    className="mb-1.5 block text-sm font-bold text-ink"
                                 >
                                     Usuário
                                 </label>
                                 <div className="relative">
                                     <User
                                         size={17}
-                                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
                                     />
                                     <input
                                         id="corretor-input-usuario"
@@ -163,7 +157,7 @@ const LoginCorretor = () => {
                                         placeholder="ex: joao.corretor"
                                         value={usuario}
                                         onChange={(e) => setUsuario(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none transition-colors"
+                                        className="min-h-11 w-full rounded-lg border border-line bg-white pl-10 pr-4 text-sm text-ink outline-none focus:border-forest"
                                     />
                                 </div>
                             </div>
@@ -171,14 +165,14 @@ const LoginCorretor = () => {
                             <div>
                                 <label
                                     htmlFor="corretor-input-senha"
-                                    className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2"
+                                    className="mb-1.5 block text-sm font-bold text-ink"
                                 >
                                     Senha
                                 </label>
                                 <div className="relative">
                                     <Lock
                                         size={17}
-                                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
                                     />
                                     <input
                                         id="corretor-input-senha"
@@ -187,7 +181,7 @@ const LoginCorretor = () => {
                                         placeholder="••••••••"
                                         value={senha}
                                         onChange={(e) => setSenha(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:bg-white focus:border-blue-600 focus:outline-none transition-colors"
+                                        className="min-h-11 w-full rounded-lg border border-line bg-white pl-10 pr-4 text-sm text-ink outline-none focus:border-forest"
                                     />
                                 </div>
                             </div>
@@ -195,17 +189,17 @@ const LoginCorretor = () => {
                             <button
                                 type="submit"
                                 disabled={carregando}
-                                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold text-sm shadow-sm transition-all"
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-forest px-5 text-sm font-bold text-white transition-colors hover:bg-forest-hover disabled:opacity-60"
                             >
                                 <span>{carregando ? 'Autenticando...' : 'Entrar no Painel do Corretor'}</span>
                                 {!carregando && <ArrowRight size={17} />}
                             </button>
                         </form>
 
-                        <div className="mt-8 pt-6 border-t border-gray-100 text-center">
+                        <div className="mt-7 border-t border-line pt-5 text-center">
                             <Link
                                 to="/"
-                                className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors"
+                                className="text-sm font-bold text-forest hover:underline"
                             >
                                 ← Voltar para a busca pública de imóveis
                             </Link>

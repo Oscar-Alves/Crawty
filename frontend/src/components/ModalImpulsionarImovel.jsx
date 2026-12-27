@@ -90,49 +90,50 @@ const ModalImpulsionarImovel = ({
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-white rounded-3xl max-w-lg w-full border border-gray-100 shadow-2xl overflow-hidden my-6">
-                <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 p-6 text-white relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/60 p-3 backdrop-blur-sm sm:p-4">
+            <div className="my-6 w-full max-w-lg overflow-hidden rounded-xl border border-line bg-white shadow-2xl">
+                <div className="relative bg-forest p-6 text-white">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="absolute right-4 top-4 p-2 rounded-full bg-black/10 hover:bg-black/20 text-white transition-colors"
+                        aria-label="Fechar"
+                        className="absolute right-4 top-4 rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                     >
                         <X size={18} />
                     </button>
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shrink-0">
-                            <Sparkles size={24} />
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-lime text-forest">
+                            <Sparkles size={22} />
                         </div>
                         <div>
-                            <span className="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/20 text-yellow-100">
-                                Vitrine Premium
+                            <span className="text-[11px] font-bold uppercase tracking-[.12em] text-lime">
+                                Vitrine premium
                             </span>
-                            <h2 className="text-xl font-extrabold mt-0.5">Impulsionar Imóvel</h2>
+                            <h2 className="font-display text-2xl">Impulsionar imóvel</h2>
                         </div>
                     </div>
                 </div>
 
-                <div className="p-6 space-y-5">
-                    <div className="p-3.5 bg-gray-50 border border-gray-200/80 rounded-2xl">
-                        <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">
-                            Imóvel Selecionado
+                <div className="space-y-5 p-6">
+                    <div className="rounded-lg border border-line bg-paper p-3.5">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                            Imóvel selecionado
                         </p>
-                        <h3 className="text-sm font-extrabold text-gray-900 truncate mt-0.5">
+                        <h3 className="mt-0.5 truncate text-sm font-bold text-ink">
                             {imovel.titulo}
                         </h3>
-                        <p className="text-xs text-gray-500">
-                            Cód. {imovel.codigo_original} • {imovel.bairro}, {imovel.cidade}
+                        <p className="text-xs text-muted">
+                            Cód. {imovel.codigo_original} · {imovel.bairro}, {imovel.cidade}
                         </p>
                     </div>
 
                     {ehDestaqueAtivo && (
-                        <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
-                            <Sparkles size={20} className="text-amber-600 shrink-0 mt-0.5" />
-                            <div className="text-xs text-amber-900 flex-1">
+                        <div className="flex items-start gap-3 rounded-lg border border-[#d6dec8] bg-sage p-4">
+                            <Sparkles size={19} className="mt-0.5 shrink-0 text-forest" />
+                            <div className="flex-1 text-xs text-ink">
                                 <p className="font-bold">Este imóvel já está em Destaque!</p>
-                                <p className="text-amber-800/90 mt-0.5">
-                                    Vigente até: <strong>{formatarData(imovel.destaque_ate) || 'Ativo'}</strong>.
+                                <p className="mt-0.5 text-muted">
+                                    Vigente até: <strong className="text-ink">{formatarData(imovel.destaque_ate) || 'Ativo'}</strong>.
                                     Você pode estender o prazo selecionando um novo plano abaixo ou cancelar o destaque.
                                 </p>
                             </div>
@@ -140,7 +141,7 @@ const ModalImpulsionarImovel = ({
                     )}
 
                     {erro && (
-                        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                        <div className="flex items-center gap-2 rounded-lg border border-[#e6d4a8] bg-[#f7eedb] p-3.5 text-xs text-[#774708]">
                             <ShieldAlert size={16} className="shrink-0" />
                             <span>{erro}</span>
                         </div>
@@ -148,10 +149,10 @@ const ModalImpulsionarImovel = ({
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <span className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                            <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-muted">
                                 Escolha o período de impulsionamento:
                             </span>
-                            <div className="grid grid-cols-1 gap-2.5">
+                            <div className="grid grid-cols-1 gap-2">
                                 {PLANOS_IMPULSIONAMENTO.map((plano) => {
                                     const selecionado = planoSelecionado === plano.id;
                                     return (
@@ -159,40 +160,40 @@ const ModalImpulsionarImovel = ({
                                             key={plano.id}
                                             type="button"
                                             onClick={() => setPlanoSelecionado(plano.id)}
-                                            className={`w-full text-left p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${
+                                            className={`flex w-full items-center justify-between gap-3 rounded-lg border p-3.5 text-left transition-colors ${
                                                 selecionado
-                                                    ? 'border-amber-500 bg-amber-50/60 shadow-sm'
-                                                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                                                    ? 'border-forest bg-sage'
+                                                    : 'border-line bg-white hover:bg-paper'
                                             }`}
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div
-                                                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
                                                         selecionado
-                                                            ? 'border-amber-600 bg-amber-600 text-white'
-                                                            : 'border-gray-300'
+                                                            ? 'border-forest bg-forest text-lime'
+                                                            : 'border-line'
                                                     }`}
                                                 >
                                                     {selecionado && <Check size={12} />}
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-xs font-extrabold text-gray-900">
+                                                        <span className="text-sm font-bold text-ink">
                                                             {plano.nome}
                                                         </span>
                                                         {plano.popular && (
-                                                            <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500 text-white">
-                                                                Mais Popular
+                                                            <span className="rounded bg-lime px-2 py-0.5 text-[10px] font-bold text-forest">
+                                                                Popular
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <p className="text-[11px] text-gray-500 mt-0.5">
+                                                    <p className="mt-0.5 text-xs text-muted">
                                                         {plano.beneficio}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="text-right shrink-0">
-                                                <span className="text-sm font-extrabold text-amber-700">
+                                            <div className="shrink-0 text-right">
+                                                <span className="text-sm font-bold text-forest">
                                                     {plano.valor}
                                                 </span>
                                             </div>
@@ -202,41 +203,41 @@ const ModalImpulsionarImovel = ({
                             </div>
                         </div>
 
-                        <div className="p-3.5 bg-gray-50 rounded-2xl border border-gray-100 space-y-2">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                                Benefícios Garantidos:
+                        <div className="space-y-2 rounded-lg border border-line bg-paper p-3.5">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                                Benefícios garantidos:
                             </p>
-                            <ul className="text-xs text-gray-600 space-y-1.5">
+                            <ul className="space-y-1.5 text-xs text-muted">
                                 <li className="flex items-center gap-2">
-                                    <TrendingUp size={14} className="text-amber-600 shrink-0" />
-                                    <span><strong>Topo dos Resultados:</strong> Exibição prioritária na busca padrão por relevância.</span>
+                                    <TrendingUp size={14} className="shrink-0 text-forest" />
+                                    <span><strong className="text-ink">Topo dos resultados:</strong> Exibição prioritária na busca por relevância.</span>
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <Sparkles size={14} className="text-amber-600 shrink-0" />
-                                    <span><strong>Selo Dourado:</strong> Destaque visual nos cards e detalhes do imóvel.</span>
+                                    <Sparkles size={14} className="shrink-0 text-forest" />
+                                    <span><strong className="text-ink">Selo Destaque:</strong> Identificação visual nos cards e detalhes do imóvel.</span>
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <Flame size={14} className="text-amber-600 shrink-0" />
-                                    <span><strong>Prioridade no Modo Match:</strong> Aparece primeiro na pilha de swipes dos usuários.</span>
+                                    <Flame size={14} className="shrink-0 text-forest" />
+                                    <span><strong className="text-ink">Prioridade no Modo Match:</strong> Aparece primeiro na fila dos usuários.</span>
                                 </li>
                             </ul>
                         </div>
 
-                        <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                        <div className="flex flex-col items-stretch justify-between gap-2.5 pt-2 sm:flex-row sm:items-center">
                             {ehDestaqueAtivo ? (
                                 <button
                                     type="button"
                                     onClick={handleCancelar}
                                     disabled={carregando}
-                                    className="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors disabled:opacity-50 text-center"
+                                    className="min-h-11 rounded-lg border border-[#e6d4a8] bg-[#f7eedb] px-4 text-center text-xs font-bold text-[#774708] transition-colors hover:bg-[#efe0c0] disabled:opacity-50"
                                 >
-                                    Cancelar Destaque
+                                    Cancelar destaque
                                 </button>
                             ) : (
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-xs font-bold transition-colors text-center"
+                                    className="min-h-11 rounded-lg border border-line bg-white px-4 text-center text-sm font-bold text-ink transition-colors hover:bg-sage"
                                 >
                                     Voltar
                                 </button>
@@ -245,14 +246,14 @@ const ModalImpulsionarImovel = ({
                             <button
                                 type="submit"
                                 disabled={carregando}
-                                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+                                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-forest px-5 text-sm font-bold text-white transition-colors hover:bg-forest-hover disabled:opacity-50"
                             >
                                 <Sparkles size={16} />
                                 <span>
                                     {(() => {
                                         if (carregando) return 'Ativando...';
                                         if (ehDestaqueAtivo) return `Renovar por ${planoAtual.dias} dias`;
-                                        return `Ativar Destaque (${planoAtual.valor})`;
+                                        return `Ativar destaque (${planoAtual.valor})`;
                                     })()}
                                 </span>
                             </button>

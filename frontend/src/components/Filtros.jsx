@@ -199,6 +199,7 @@ const Filtros = ({
     abertoMobile,
     setAbertoMobile,
     totalResultados,
+    extraAposSidebar = null,
 }) => {
     // Mantém estado de rascunho local para que alterações não disparem requisições imediatas
     const [rascunho, setRascunho] = useState(() => ({ ...filtros }));
@@ -340,26 +341,26 @@ const Filtros = ({
     };
 
     const inputClass =
-        'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all';
+        'w-full min-h-10 px-3 py-2 bg-white border border-line rounded-lg text-sm text-ink placeholder:text-muted/70 focus:border-forest outline-none transition-colors';
     const sectionTitleClass =
-        'flex items-center gap-1.5 text-xs font-bold text-gray-700 uppercase tracking-wider mb-2.5';
+        'flex items-center gap-1.5 text-xs font-bold text-ink uppercase tracking-wider mb-2.5';
 
     const renderSeletorMinimo = (label, icone, campo, opcoesValores = [1, 2, 3, 4]) => {
         const valorAtual = String(rascunho[campo] || '');
         return (
             <div>
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 mb-1.5">
+                <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted">
                     {icone}
                     {label}
                 </span>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-5 gap-1">
                     <button
                         type="button"
                         onClick={() => atualizarCampo(campo, '')}
-                        className={`py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                        className={`min-h-9 rounded-md border text-xs font-bold transition-colors ${
                             valorAtual === ''
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                                ? 'border-forest bg-forest text-white'
+                                : 'border-line bg-paper text-ink hover:bg-sage'
                         }`}
                     >
                         Todos
@@ -371,10 +372,10 @@ const Filtros = ({
                                 key={num}
                                 type="button"
                                 onClick={() => atualizarCampo(campo, ativo ? '' : String(num))}
-                                className={`py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                                className={`min-h-9 rounded-md border text-xs font-bold transition-colors ${
                                     ativo
-                                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                        ? 'border-forest bg-forest text-white'
+                                        : 'border-line bg-paper text-ink hover:bg-sage'
                                 }`}
                             >
                                 {num}+
@@ -390,16 +391,16 @@ const Filtros = ({
         rascunho.modalidade === 'ALUGUEL' ? FAIXAS_PRECO_ALUGUEL : FAIXAS_PRECO_VENDA;
 
     const conteudoFiltros = (
-        <div className="space-y-6">
+        <div className="space-y-5">
             {/* Cabeçalho do Painel */}
-            <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+            <div className="flex items-center justify-between border-b border-line pb-3">
                 <div className="flex items-center gap-2">
-                    <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
-                        <SlidersHorizontal size={18} />
+                    <div className="rounded-lg bg-sage p-2 text-forest">
+                        <SlidersHorizontal size={17} />
                     </div>
                     <div>
-                        <h2 className="font-bold text-gray-900 text-base leading-tight">Filtros</h2>
-                        <p className="text-xs text-gray-500">
+                        <h2 className="text-base font-bold leading-tight text-ink">Filtros</h2>
+                        <p className="text-xs text-muted">
                             {qtdFiltrosAtivosRascunho > 0
                                 ? `${qtdFiltrosAtivosRascunho} filtro(s) selecionado(s)`
                                 : 'Refine sua busca'}
@@ -412,7 +413,7 @@ const Filtros = ({
                         <button
                             type="button"
                             onClick={handleLimpar}
-                            className="flex items-center gap-1 text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded-lg transition-colors"
+                            className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-bold text-muted underline underline-offset-4 transition-colors hover:text-ink"
                         >
                             <RotateCcw size={13} />
                             Limpar
@@ -422,7 +423,8 @@ const Filtros = ({
                         <button
                             type="button"
                             onClick={() => setAbertoMobile(false)}
-                            className="lg:hidden p-1.5 text-gray-400 hover:text-gray-700 rounded-lg"
+                            aria-label="Fechar filtros"
+                            className="rounded-lg p-1.5 text-muted hover:bg-sage hover:text-ink lg:hidden"
                         >
                             <X size={20} />
                         </button>
@@ -435,21 +437,21 @@ const Filtros = ({
                 <button
                     type="button"
                     onClick={handleAplicar}
-                    className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm ${
+                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold transition-colors ${
                         temAlteracoesPendentes
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/25 ring-2 ring-blue-500/30'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            ? 'bg-forest text-white ring-2 ring-lime hover:bg-forest-hover'
+                            : 'bg-forest text-white hover:bg-forest-hover'
                     }`}
                 >
                     <Check size={16} />
-                    {temAlteracoesPendentes ? 'Aplicar Alterações' : 'Aplicar Filtros'}
+                    {temAlteracoesPendentes ? 'Aplicar alterações' : 'Aplicar filtros'}
                 </button>
             </div>
 
             {/* 1. Finalidade (Comprar / Alugar) */}
             <div>
                 <span className={sectionTitleClass}>Finalidade</span>
-                <div className="grid grid-cols-3 gap-1.5 bg-gray-100 p-1 rounded-xl">
+                <div className="grid grid-cols-3 gap-1 rounded-lg bg-paper p-1 border border-line/60">
                     {[
                         { label: 'Todos', value: '' },
                         { label: 'Comprar', value: 'VENDA' },
@@ -461,10 +463,10 @@ const Filtros = ({
                                 key={opt.value}
                                 type="button"
                                 onClick={() => atualizarCampo('modalidade', opt.value)}
-                                className={`py-2 rounded-lg text-xs font-bold transition-all ${
+                                className={`min-h-10 rounded-md text-xs font-bold transition-colors ${
                                     ativo
-                                        ? 'bg-white text-blue-600 shadow-sm'
-                                        : 'text-gray-600 hover:text-gray-900'
+                                        ? 'bg-forest text-white'
+                                        : 'text-ink hover:bg-sage'
                                 }`}
                             >
                                 {opt.label}
@@ -477,7 +479,7 @@ const Filtros = ({
             {/* 2. Busca por Código, Rua ou Palavra-chave */}
             <div>
                 <label htmlFor="filtro-busca" className={sectionTitleClass}>
-                    <Search size={14} className="text-blue-600" />
+                    <Search size={14} className="text-forest" />
                     Busca Rápida ou Código
                 </label>
                 <div className="relative">
@@ -495,7 +497,7 @@ const Filtros = ({
                         <button
                             type="button"
                             onClick={() => atualizarCampo('busca', '')}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
                         >
                             <X size={15} />
                         </button>
@@ -504,24 +506,24 @@ const Filtros = ({
             </div>
 
             {/* 3. Localização (Estado UF -> Cidade -> Bairro com busca) */}
-            <div className="space-y-3 pt-2 border-t border-gray-100">
+            <div className="space-y-3 border-t border-line pt-4">
                 <span className={sectionTitleClass}>
-                    <MapPin size={14} className="text-blue-600" />
+                    <MapPin size={14} className="text-forest" />
                     Localização
                 </span>
 
                 <div>
-                    <span className="block text-xs font-medium text-gray-600 mb-1.5">
+                    <span className="mb-1.5 block text-xs font-medium text-muted">
                         Estado (UF)
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                         <button
                             type="button"
                             onClick={() => atualizarCampo('estado', '')}
-                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                            className={`min-h-9 rounded-md border px-2.5 text-xs font-bold transition-colors ${
                                 !rascunho.estado
-                                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                    ? 'border-forest bg-forest text-white'
+                                    : 'border-line bg-paper text-ink hover:bg-sage'
                             }`}
                         >
                             Todos
@@ -535,10 +537,10 @@ const Filtros = ({
                                     type="button"
                                     onClick={() => atualizarCampo('estado', ativo ? '' : uf)}
                                     title={meta ? `${meta.nome} — ${meta.regiao}` : uf}
-                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                                    className={`min-h-9 rounded-md border px-2.5 text-xs font-bold transition-colors ${
                                         ativo
-                                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                            : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                            ? 'border-forest bg-forest text-white'
+                                            : 'border-line bg-paper text-ink hover:bg-sage'
                                     }`}
                                 >
                                     {meta ? `${uf} • ${meta.nome}` : uf}
@@ -549,7 +551,7 @@ const Filtros = ({
                 </div>
 
                 <div>
-                    <label htmlFor="filtro-cidade" className="block text-xs font-medium text-gray-600 mb-1">
+                    <label htmlFor="filtro-cidade" className="mb-1 block text-xs font-medium text-muted">
                         Cidade {rascunho.estado ? `(${rascunho.estado})` : ''}
                     </label>
                     <select
@@ -573,11 +575,11 @@ const Filtros = ({
                 </div>
 
                 <div>
-                    <div className="flex items-center justify-between mb-1">
-                        <label htmlFor="filtro-bairro" className="block text-xs font-medium text-gray-600">
+                    <div className="mb-1 flex items-center justify-between">
+                        <label htmlFor="filtro-bairro" className="block text-xs font-medium text-muted">
                             Bairro / Loteamento
                         </label>
-                        <span className="text-[11px] text-gray-400">
+                        <span className="text-[11px] text-muted">
                             {bairrosDisponiveis.length} opções
                         </span>
                     </div>
@@ -590,13 +592,13 @@ const Filtros = ({
                             value={buscaBairro}
                             onChange={(e) => setBuscaBairro(e.target.value)}
                             placeholder="Filtrar nome do bairro..."
-                            className="w-full px-2.5 py-1.5 bg-gray-50/70 border border-gray-200 rounded-lg text-xs text-gray-700 placeholder-gray-400 focus:bg-white focus:border-blue-500 outline-none"
+                            className="w-full rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs text-ink outline-none placeholder:text-muted/70 focus:border-forest focus:bg-white"
                         />
                         {buscaBairro && (
                             <button
                                 type="button"
                                 onClick={() => setBuscaBairro('')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
                             >
                                 <X size={13} />
                             </button>
@@ -625,23 +627,23 @@ const Filtros = ({
             </div>
 
             {/* 4. Tipo e Subtipo de Imóvel */}
-            <div className="space-y-3 pt-2 border-t border-gray-100">
+            <div className="space-y-3 border-t border-line pt-4">
                 <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-gray-700 uppercase tracking-wider">
-                        <HomeIcon size={14} className="text-blue-600" />
+                    <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+                        <HomeIcon size={14} className="text-forest" />
                         Tipo de Imóvel
                     </span>
-                    <span className="text-[11px] text-gray-400">Múltipla escolha</span>
+                    <span className="text-[11px] text-muted">Múltipla</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
                     <button
                         type="button"
                         onClick={() => atualizarCampo('tipo', '')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                        className={`min-h-9 rounded-md border px-2.5 text-xs font-semibold transition-colors ${
                             tiposSelecionados.length === 0
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                ? 'border-forest bg-sage font-bold text-forest'
+                                : 'border-line bg-white text-ink hover:bg-paper'
                         }`}
                     >
                         Todos
@@ -655,10 +657,10 @@ const Filtros = ({
                                 onClick={() =>
                                     atualizarCampo('tipo', alternarTipoNaString(rascunho.tipo, t))
                                 }
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                                className={`min-h-9 rounded-md border px-2.5 text-xs font-semibold transition-colors ${
                                     ativo
-                                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                        ? 'border-forest bg-sage font-bold text-forest'
+                                        : 'border-line bg-white text-ink hover:bg-paper'
                                 }`}
                             >
                                 {t}
@@ -669,7 +671,7 @@ const Filtros = ({
 
                 {subtiposDisponiveis.length > 0 && (
                     <div>
-                        <label htmlFor="filtro-subtipo" className="block text-xs font-medium text-gray-600 mb-1">
+                        <label htmlFor="filtro-subtipo" className="mb-1 block text-xs font-medium text-muted">
                             Subtipo / Categoria Específica
                         </label>
                         <select
@@ -695,15 +697,15 @@ const Filtros = ({
             </div>
 
             {/* 5. Faixa de Preço */}
-            <div className="space-y-3 pt-2 border-t border-gray-100">
+            <div className="space-y-3 border-t border-line pt-4">
                 <span className={sectionTitleClass}>
-                    <DollarSign size={14} className="text-blue-600" />
+                    <DollarSign size={14} className="text-forest" />
                     Faixa de Preço (R$)
                 </span>
 
                 <div className="grid grid-cols-2 gap-2">
                     <div>
-                        <label htmlFor="filtro-preco-min" className="block text-[11px] font-medium text-gray-500 mb-1">
+                        <label htmlFor="filtro-preco-min" className="mb-1 block text-[11px] font-medium text-muted">
                             Mínimo (R$)
                         </label>
                         <input
@@ -720,7 +722,7 @@ const Filtros = ({
                         />
                     </div>
                     <div>
-                        <label htmlFor="filtro-preco-max" className="block text-[11px] font-medium text-gray-500 mb-1">
+                        <label htmlFor="filtro-preco-max" className="mb-1 block text-[11px] font-medium text-muted">
                             Máximo (R$)
                         </label>
                         <input
@@ -749,10 +751,10 @@ const Filtros = ({
                                 key={f.label}
                                 type="button"
                                 onClick={() => aplicarFaixaPreco(f.min, f.max)}
-                                className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors ${
+                                className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                     selecionada
-                                        ? 'bg-blue-50 text-blue-700 border-blue-300 font-semibold'
-                                        : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                                        ? 'border-forest bg-sage text-forest'
+                                        : 'border-line bg-paper text-muted hover:bg-sage hover:text-ink'
                                 }`}
                             >
                                 {f.label}
@@ -763,47 +765,47 @@ const Filtros = ({
             </div>
 
             {/* 6. Características (Quartos, Suítes, Banheiros, Vagas) */}
-            <div className="space-y-3.5 pt-2 border-t border-gray-100">
+            <div className="space-y-3.5 border-t border-line pt-4">
                 <span className={sectionTitleClass}>Características do Imóvel</span>
 
                 {renderSeletorMinimo(
                     'Quartos',
-                    <BedDouble size={14} className="text-blue-600" />,
+                    <BedDouble size={14} className="text-forest" />,
                     'quartos_min',
                     [1, 2, 3, 4]
                 )}
 
                 {renderSeletorMinimo(
                     'Suítes',
-                    <Sparkles size={14} className="text-blue-600" />,
+                    <Sparkles size={14} className="text-forest" />,
                     'suites_min',
                     [1, 2, 3, 4]
                 )}
 
                 {renderSeletorMinimo(
                     'Banheiros',
-                    <Bath size={14} className="text-blue-600" />,
+                    <Bath size={14} className="text-forest" />,
                     'banheiros_min',
                     [1, 2, 3, 4]
                 )}
 
                 {renderSeletorMinimo(
                     'Vagas de Garagem',
-                    <Car size={14} className="text-blue-600" />,
+                    <Car size={14} className="text-forest" />,
                     'vagas_min',
                     [1, 2, 3, 4]
                 )}
             </div>
 
             {/* 7. Área (m²) */}
-            <div className="space-y-2.5 pt-2 border-t border-gray-100">
+            <div className="space-y-2.5 border-t border-line pt-4">
                 <span className={sectionTitleClass}>
-                    <Ruler size={14} className="text-blue-600" />
+                    <Ruler size={14} className="text-forest" />
                     Área (m²)
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                     <div>
-                        <label htmlFor="filtro-area-min" className="block text-[11px] font-medium text-gray-500 mb-1">
+                        <label htmlFor="filtro-area-min" className="mb-1 block text-[11px] font-medium text-muted">
                             Mínima (m²)
                         </label>
                         <input
@@ -819,7 +821,7 @@ const Filtros = ({
                         />
                     </div>
                     <div>
-                        <label htmlFor="filtro-area-max" className="block text-[11px] font-medium text-gray-500 mb-1">
+                        <label htmlFor="filtro-area-max" className="mb-1 block text-[11px] font-medium text-muted">
                             Máxima (m²)
                         </label>
                         <input
@@ -838,14 +840,14 @@ const Filtros = ({
             </div>
 
             {/* 8. Imobiliária & Opções Extras */}
-            <div className="space-y-3 pt-2 border-t border-gray-100">
+            <div className="space-y-3 border-t border-line pt-4">
                 <span className={sectionTitleClass}>
-                    <Building2 size={14} className="text-blue-600" />
-                    Fonte & Preferências
+                    <Building2 size={14} className="text-forest" />
+                    Fonte &amp; Preferências
                 </span>
 
                 <div>
-                    <label htmlFor="filtro-imobiliaria" className="block text-xs font-medium text-gray-600 mb-1">
+                    <label htmlFor="filtro-imobiliaria" className="mb-1 block text-xs font-medium text-muted">
                         Imobiliária
                     </label>
                     <select
@@ -869,8 +871,8 @@ const Filtros = ({
                 </div>
 
                 <div>
-                    <label htmlFor="filtro-status" className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1">
-                        <Database size={13} className="text-gray-400" />
+                    <label htmlFor="filtro-status" className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted">
+                        <Database size={13} className="text-moss" />
                         Disponibilidade do Anúncio
                     </label>
                     <select
@@ -886,9 +888,12 @@ const Filtros = ({
                     </select>
                 </div>
 
-                <label htmlFor="filtro-apenas-com-foto" className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100/80 rounded-xl border border-gray-200 cursor-pointer transition-colors">
-                    <span className="flex items-center gap-2 text-xs font-semibold text-gray-700">
-                        <Camera size={15} className="text-blue-600" />
+                <label
+                    htmlFor="filtro-apenas-com-foto"
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-line bg-paper p-3 transition-colors hover:bg-sage"
+                >
+                    <span className="flex items-center gap-2 text-xs font-semibold text-ink">
+                        <Camera size={15} className="text-forest" />
                         Apenas imóveis com fotos
                     </span>
                     <input
@@ -897,13 +902,16 @@ const Filtros = ({
                         name="apenas_com_foto"
                         checked={Boolean(rascunho.apenas_com_foto)}
                         onChange={handleInputChange}
-                        className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                        className="h-4 w-4 rounded border-line accent-[#13362d]"
                     />
                 </label>
 
-                <label htmlFor="filtro-apenas-queda-preco" className="flex items-center justify-between p-3 bg-rose-50/60 hover:bg-rose-50 rounded-xl border border-rose-200/70 cursor-pointer transition-colors">
-                    <span className="flex items-center gap-2 text-xs font-semibold text-rose-800">
-                        <TrendingDown size={15} className="text-rose-600" />
+                <label
+                    htmlFor="filtro-apenas-queda-preco"
+                    className="flex cursor-pointer items-center justify-between rounded-lg border border-[#e6d4a8] bg-[#f7eedb]/70 p-3 transition-colors hover:bg-[#f7eedb]"
+                >
+                    <span className="flex items-center gap-2 text-xs font-semibold text-[#774708]">
+                        <TrendingDown size={15} className="text-[#774708]" />
                         Apenas com redução de preço
                     </span>
                     <input
@@ -912,20 +920,20 @@ const Filtros = ({
                         name="apenas_queda_preco"
                         checked={Boolean(rascunho.apenas_queda_preco)}
                         onChange={handleInputChange}
-                        className="w-4 h-4 text-rose-600 rounded border-gray-300 focus:ring-rose-500"
+                        className="h-4 w-4 rounded border-[#e6d4a8] accent-[#774708]"
                     />
                 </label>
             </div>
 
             {/* Botão de Aplicar no Rodapé da Sidebar (Desktop) */}
-            <div className="hidden lg:block pt-2">
+            <div className="hidden pt-2 lg:block">
                 <button
                     type="button"
                     onClick={handleAplicar}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-colors"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-bold text-white transition-colors hover:bg-forest-hover"
                 >
                     <Check size={16} />
-                    Aplicar Filtros
+                    Aplicar filtros
                 </button>
             </div>
         </div>
@@ -934,38 +942,41 @@ const Filtros = ({
     return (
         <>
             {/* Sidebar Desktop */}
-            <aside className="hidden lg:block w-80 flex-shrink-0">
-                <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
-                    {conteudoFiltros}
+            <aside className="hidden w-72 flex-shrink-0 lg:block xl:w-80">
+                <div className="custom-scrollbar sticky top-[86px] max-h-[calc(100vh-6.5rem)] space-y-4 overflow-y-auto pb-2">
+                    <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
+                        {conteudoFiltros}
+                    </div>
+                    {extraAposSidebar}
                 </div>
             </aside>
 
             {/* Drawer Mobile */}
             {abertoMobile && (
-                <div className="fixed inset-0 z-50 lg:hidden flex">
+                <div className="fixed inset-0 z-50 flex lg:hidden">
                     <button
                         type="button"
                         aria-label="Fechar painel de filtros"
-                        className="fixed inset-0 w-full h-full bg-black/50 backdrop-blur-sm transition-opacity border-0 cursor-default"
+                        className="fixed inset-0 h-full w-full cursor-default border-0 bg-ink/55 backdrop-blur-sm transition-opacity"
                         onClick={() => setAbertoMobile(false)}
                     />
-                    <div className="relative ml-auto w-full max-w-sm bg-white h-full shadow-2xl flex flex-col z-10">
+                    <div className="relative z-10 ml-auto flex h-full w-full max-w-sm flex-col bg-paper shadow-2xl">
                         <div className="flex-1 overflow-y-auto p-5">{conteudoFiltros}</div>
-                        <div className="p-4 border-t border-gray-100 bg-white flex gap-2">
+                        <div className="flex gap-2 border-t border-line bg-white p-4">
                             <button
                                 type="button"
                                 onClick={handleLimpar}
-                                className="py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors text-sm"
+                                className="min-h-11 rounded-lg border border-line bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-sage"
                             >
                                 Limpar
                             </button>
                             <button
                                 type="button"
                                 onClick={handleAplicar}
-                                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-colors text-sm flex items-center justify-center gap-2"
+                                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-forest text-sm font-bold text-white transition-colors hover:bg-forest-hover"
                             >
                                 <Check size={18} />
-                                Aplicar Filtros
+                                Aplicar filtros
                             </button>
                         </div>
                     </div>

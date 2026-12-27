@@ -1,22 +1,18 @@
-import { MapPin, BedDouble, Bath, Car, Ruler, TrendingDown, Sparkles } from 'lucide-react';
+import { MapPin, BedDouble, Bath, Car, Ruler, TrendingDown, Star, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { normalizarUrlFoto, FOTO_FALLBACK } from '../utils/imagem';
 
 const formatMoney = (value) => {
-    if (!value || value <= 0) return 'Sob Consulta';
-    return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    if (!value || value <= 0) return 'Sob consulta';
+    return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 };
 
-const getBadgeColor = (modalidade) => {
-    return modalidade === 'VENDA'
-        ? 'bg-blue-600/95 text-white border-blue-500'
-        : 'bg-emerald-600/95 text-white border-emerald-500';
-};
-
-const obterLabelQuartos = (suites) => {
-    if (suites <= 0) return 'Quartos';
-    const sufixo = suites > 1 ? 's' : '';
-    return `${suites} suíte${sufixo}`;
+const obterLabelQuartos = (quartos, suites) => {
+    const base = quartos === 1 ? 'quarto' : 'quartos';
+    if (suites > 0) {
+        return `${quartos} ${base} (${suites} ${suites > 1 ? 'suítes' : 'suíte'})`;
+    }
+    return `${quartos} ${base}`;
 };
 
 const obterEnderecoCurto = (imovel) => {
@@ -68,148 +64,130 @@ const ImovelCard = ({ imovel }) => {
     } = obterMetricasCard(imovel);
 
     const textoBadgeDesconto = percentualDesconto > 0 ? `-${percentualDesconto}%` : 'Baixou';
-    const tituloQuartos = suites > 0 ? `${imovel.quartos} quartos (${suites} suíte)` : 'Quartos';
-    const labelQuartos = obterLabelQuartos(suites);
-    const labelModalidadePreco = imovel.modalidade === 'ALUGUEL' ? 'Aluguel' : 'Valor de Venda';
+    const tituloQuartos = suites > 0 ? `${imovel.quartos} quartos (${suites} suíte${suites > 1 ? 's' : ''})` : 'Quartos';
+    const labelQuartos = obterLabelQuartos(imovel.quartos || 0, suites);
 
     return (
-        <div
-            className={`bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col h-full group ${
+        <article
+            className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border bg-white transition-colors ${
                 ehDestaque
-                    ? 'border-2 border-amber-400 shadow-amber-100/60 ring-1 ring-amber-300/40'
-                    : 'border border-gray-100'
+                    ? 'border-forest ring-1 ring-lime'
+                    : 'border-line hover:border-moss/60'
             }`}
         >
-            <div className="relative h-52 overflow-hidden bg-gray-100">
+            <div className="relative aspect-[1.59] overflow-hidden bg-sage">
                 <img
                     src={fotoCapa}
                     alt={imovel.titulo}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = FOTO_FALLBACK;
                     }}
                 />
-                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+
+                <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 pr-16">
+                    <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink shadow-sm">
+                        {imovel.modalidade === 'VENDA' ? 'Venda' : 'Aluguel'}
+                    </span>
                     {ehDestaque && (
-                        <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-md">
-                            <Sparkles size={11} />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-lime px-2 py-1 text-[11px] font-bold text-forest shadow-sm">
+                            <Star size={11} strokeWidth={2.2} fill="currentColor" />
                             Destaque
                         </span>
                     )}
-                    <span
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-wide shadow-sm backdrop-blur-sm border ${getBadgeColor(
-                            imovel.modalidade
-                        )}`}
-                    >
-                        {imovel.modalidade === 'VENDA' ? 'VENDA' : 'ALUGUEL'}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/95 text-gray-800 shadow-sm backdrop-blur-sm">
+                    <span className="rounded-md bg-white/95 px-2 py-1 text-[11px] font-semibold text-muted shadow-sm backdrop-blur-sm">
                         {imovel.tipo}
-                        {exibirSubtipo ? ` • ${subtipo}` : ''}
+                        {exibirSubtipo ? ` · ${subtipo}` : ''}
                     </span>
                 </div>
 
-                <div className="absolute top-3 right-3 flex flex-col items-end gap-1">
+                <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
                     {baixouPreco && (
-                        <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-600 text-white shadow-sm">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#774708] px-2 py-1 text-[11px] font-bold text-[#f7eedb] shadow-sm">
                             <TrendingDown size={12} />
                             {textoBadgeDesconto}
                         </span>
                     )}
                     {imovel.ativo === false && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                        <span className="rounded-md border border-[#e6d4a8] bg-[#f7eedb] px-2 py-0.5 text-[10px] font-bold text-[#774708]">
                             Inativo
                         </span>
                     )}
                 </div>
 
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 pt-8 flex items-end justify-between gap-2">
-                    <p className="text-white text-xs font-semibold truncate uppercase tracking-wider">
-                        {imovel.imobiliaria}
-                    </p>
-                    {imovel.codigo_original && (
-                        <span className="text-[10px] text-gray-200 bg-black/40 px-2 py-0.5 rounded font-mono shrink-0">
-                            Cód. {imovel.codigo_original}
-                        </span>
-                    )}
-                </div>
+                {imovel.codigo_original && (
+                    <span className="absolute bottom-2.5 right-2.5 rounded bg-ink/70 px-2 py-0.5 font-mono text-[10px] text-paper backdrop-blur-sm">
+                        Cód. {imovel.codigo_original}
+                    </span>
+                )}
             </div>
 
-            <div className="p-4 flex-1 flex flex-col">
+            <div className="flex flex-1 flex-col p-4">
+                {baixouPreco && (
+                    <p className="mb-0.5 text-xs text-muted line-through">
+                        {formatMoney(imovel.preco_anterior)}
+                    </p>
+                )}
+                <div className="flex items-baseline gap-1.5">
+                    <strong className="text-[22px] font-bold leading-none tracking-[-.04em] text-ink">
+                        {formatMoney(imovel.preco)}
+                    </strong>
+                    {imovel.modalidade === 'ALUGUEL' && imovel.preco > 0 && (
+                        <span className="text-sm text-muted">/ mês</span>
+                    )}
+                </div>
+
                 <h3
-                    className="text-base font-bold text-gray-900 mb-1 line-clamp-1 group-hover:text-blue-600 transition-colors"
+                    className="mt-2 line-clamp-2 text-base font-bold leading-snug text-ink transition-colors group-hover:text-forest"
                     title={imovel.titulo}
                 >
                     {imovel.titulo}
                 </h3>
-                <p className="text-gray-500 text-xs mb-4 flex items-center gap-1.5 truncate">
-                    <MapPin size={14} className="text-blue-600 shrink-0" />
+
+                <p className="mb-3.5 mt-1.5 flex items-start gap-1.5 text-sm text-muted">
+                    <MapPin size={15} className="mt-0.5 shrink-0 text-moss" />
                     <span className="truncate">{obterEnderecoCurto(imovel)}</span>
                 </p>
 
-                <div className="grid grid-cols-4 gap-1.5 mb-4 text-xs text-gray-600">
-                    <div
-                        className="flex flex-col items-center justify-center bg-gray-50 py-2 px-1 rounded-xl border border-gray-100"
-                        title={tituloQuartos}
-                    >
-                        <span className="font-bold text-gray-900 flex items-center gap-1">
-                            <BedDouble size={13} className="text-blue-600" /> {imovel.quartos}
+                <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
+                    <span className="inline-flex items-center gap-1" title={tituloQuartos}>
+                        <BedDouble size={15} strokeWidth={1.7} />
+                        {labelQuartos}
+                    </span>
+                    <span className="inline-flex items-center gap-1" title="Banheiros">
+                        <Bath size={15} strokeWidth={1.7} />
+                        {imovel.banheiros} {imovel.banheiros === 1 ? 'banho' : 'banhos'}
+                    </span>
+                    <span className="inline-flex items-center gap-1" title="Vagas">
+                        <Car size={15} strokeWidth={1.7} />
+                        {imovel.vagas || 0}
+                    </span>
+                    {areaExibida > 0 && (
+                        <span className="inline-flex items-center gap-1" title="Área">
+                            <Ruler size={14} strokeWidth={1.7} />
+                            {Math.round(areaExibida)} m²
                         </span>
-                        <span className="text-[10px] text-gray-400 font-medium truncate">
-                            {labelQuartos}
-                        </span>
-                    </div>
-
-                    <div className="flex flex-col items-center justify-center bg-gray-50 py-2 px-1 rounded-xl border border-gray-100">
-                        <span className="font-bold text-gray-900 flex items-center gap-1">
-                            <Bath size={13} className="text-blue-600" /> {imovel.banheiros}
-                        </span>
-                        <span className="text-[10px] text-gray-400 font-medium">Banho</span>
-                    </div>
-
-                    <div className="flex flex-col items-center justify-center bg-gray-50 py-2 px-1 rounded-xl border border-gray-100">
-                        <span className="font-bold text-gray-900 flex items-center gap-1">
-                            <Car size={13} className="text-blue-600" /> {imovel.vagas || 0}
-                        </span>
-                        <span className="text-[10px] text-gray-400 font-medium">Vagas</span>
-                    </div>
-
-                    <div className="flex flex-col items-center justify-center bg-gray-50 py-2 px-1 rounded-xl border border-gray-100">
-                        <span className="font-bold text-gray-900 flex items-center gap-1">
-                            <Ruler size={13} className="text-blue-600" />{' '}
-                            {areaExibida > 0 ? Math.round(areaExibida) : '-'}
-                        </span>
-                        <span className="text-[10px] text-gray-400 font-medium">m²</span>
-                    </div>
+                    )}
                 </div>
 
-                <div className="mt-auto pt-3.5 border-t border-gray-100 flex justify-between items-end gap-2">
-                    <div>
-                        <p className="text-[10px] text-gray-400 mb-0.5 font-bold uppercase tracking-wider">
-                            {labelModalidadePreco}
-                        </p>
-                        {baixouPreco && (
-                            <p className="text-xs text-gray-400 line-through leading-none mb-0.5">
-                                {formatMoney(imovel.preco_anterior)}
-                            </p>
-                        )}
-                        <p className="text-lg font-extrabold text-blue-600 leading-none">
-                            {formatMoney(imovel.preco)}
-                        </p>
-                    </div>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2.5">
+                    <span className="truncate text-sm text-muted" title={imovel.imobiliaria}>
+                        {imovel.imobiliaria}
+                    </span>
                     <Link
                         to={`/imovel/${imovel.id_unico}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="bg-gray-900 hover:bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0"
+                        className="inline-flex min-h-9 shrink-0 items-center gap-1 text-sm font-bold text-forest hover:underline"
                     >
                         Ver detalhes
+                        <ArrowRight size={15} />
                     </Link>
                 </div>
             </div>
-        </div>
+        </article>
     );
 };
 

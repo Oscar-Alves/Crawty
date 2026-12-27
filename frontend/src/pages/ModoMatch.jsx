@@ -139,36 +139,29 @@ const BarraSuperiorMatch = ({
     onVoltarPreferencias,
     onAbrirGavetaMatches,
 }) => (
-    <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center text-white shadow-md shadow-rose-200">
-                <Flame size={24} />
-            </div>
-            <div>
-                <div className="flex items-center gap-2">
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
-                        Modo Match
-                    </h1>
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
-                        Descubra seu Imóvel
-                    </span>
-                </div>
-                <p className="text-xs sm:text-sm text-gray-500">
-                    {etapa === 'preferencias'
-                        ? 'Defina o perfil do imóvel ideal antes de começar a deslizar pelos cards'
-                        : 'Avalie cada imóvel: dê Match para salvar nos seus favoritos ou passe para o próximo'}
-                </p>
-            </div>
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p className="mb-2 text-sm font-bold uppercase tracking-[.12em] text-muted">
+                Um imóvel de cada vez
+            </p>
+            <h1 className="font-display text-4xl leading-[1.06] tracking-[-.04em] text-ink md:text-5xl">
+                Modo Match
+            </h1>
+            <p className="mt-2.5 text-sm text-muted sm:text-base">
+                {etapa === 'preferencias'
+                    ? 'Defina o perfil do imóvel ideal antes de começar a explorar os cards.'
+                    : 'Avalie cada imóvel: dê Match para salvar nos seus favoritos ou passe para o próximo.'}
+            </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
             {etapa === 'deck' && (
                 <button
                     type="button"
                     onClick={onVoltarPreferencias}
-                    className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-sage"
                 >
-                    <SlidersHorizontal size={16} className="text-gray-500" />
+                    <SlidersHorizontal size={16} className="text-forest" />
                     <span>Preferências</span>
                 </button>
             )}
@@ -176,13 +169,10 @@ const BarraSuperiorMatch = ({
             <button
                 type="button"
                 onClick={onAbrirGavetaMatches}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 transition-all shadow-sm"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-sage"
             >
-                <Heart size={16} className="fill-white" />
-                <span>Meus Matches</span>
-                <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-white/25 text-white">
-                    {totalMatches}
-                </span>
+                <Heart size={16} className="text-forest" fill={totalMatches > 0 ? 'currentColor' : 'none'} />
+                <span>Meus matches ({totalMatches})</span>
             </button>
         </div>
     </div>
@@ -237,27 +227,26 @@ const TelaPreferenciasMatch = ({
     };
 
     return (
-        <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-rose-500 via-pink-600 to-orange-500 px-6 py-6 text-white">
-                <div className="flex items-center gap-2 text-rose-100 text-xs font-bold uppercase tracking-wider mb-1">
-                    <Sparkles size={15} />
-                    <span>Passo 1 de 2 • Configuração de Perfil</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold">
-                    O que você procura no seu próximo imóvel?
+        <div className="mx-auto max-w-2xl overflow-hidden rounded-xl border border-line bg-white">
+            <div className="bg-forest p-6 text-white sm:p-8">
+                <p className="text-sm font-bold uppercase tracking-[.12em] text-lime">
+                    01 / Preferências
+                </p>
+                <h2 className="mt-2 font-display text-3xl">
+                    Como é o seu próximo imóvel?
                 </h2>
-                <p className="text-rose-50 text-xs sm:text-sm mt-1">
+                <p className="mt-1.5 text-sm text-[#e0e9dd]">
                     Personalize seus filtros abaixo. Vamos montar uma fila exclusiva de imóveis com fotos que combinam com você.
                 </p>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-6">
+            <div className="space-y-6 p-5 sm:p-8">
                 {/* Finalidade */}
                 <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5">
-                        1. Qual é o seu objetivo?
+                    <span className="mb-2 block text-sm font-bold text-ink">
+                        Finalidade
                     </span>
-                    <div className="grid grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-3 gap-1 rounded-lg border border-line/60 bg-paper p-1">
                         {[
                             { label: 'Comprar', valor: 'VENDA' },
                             { label: 'Alugar', valor: 'ALUGUEL' },
@@ -265,14 +254,14 @@ const TelaPreferenciasMatch = ({
                         ].map((item) => {
                             const ativo = preferencias.modalidade === item.valor;
                             const classeBotao = ativo
-                                ? 'bg-rose-50 border-rose-500 text-rose-700 font-bold shadow-sm'
-                                : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 font-medium';
+                                ? 'bg-forest text-white font-bold'
+                                : 'text-ink hover:bg-sage font-bold';
                             return (
                                 <button
                                     key={item.label}
                                     type="button"
                                     onClick={() => selecionarModalidade(item.valor)}
-                                    className={`py-3 px-4 rounded-2xl border text-sm transition-all ${classeBotao}`}
+                                    className={`min-h-11 rounded-md px-3 text-sm transition-colors ${classeBotao}`}
                                 >
                                     {item.label}
                                 </button>
@@ -284,17 +273,17 @@ const TelaPreferenciasMatch = ({
                 {/* Localização (Estado UF -> Cidade -> Bairro) */}
                 <div className="space-y-4">
                     <div>
-                        <span className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                            2. Estado (MG / SP)
+                        <span className="mb-2 block text-sm font-bold text-ink">
+                            Estado (MG / SP)
                         </span>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5">
                             <button
                                 type="button"
                                 onClick={() => selecionarEstado('')}
-                                className={`px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+                                className={`min-h-10 rounded-md border px-3.5 text-xs font-bold transition-colors sm:text-sm ${
                                     !preferencias.estado
-                                        ? 'bg-gray-900 border-gray-900 text-white shadow-sm'
-                                        : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                                        ? 'border-forest bg-forest text-white'
+                                        : 'border-line bg-paper text-ink hover:bg-sage'
                                 }`}
                             >
                                 Todos os Estados
@@ -307,10 +296,10 @@ const TelaPreferenciasMatch = ({
                                         key={uf}
                                         type="button"
                                         onClick={() => selecionarEstado(uf)}
-                                        className={`px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+                                        className={`min-h-10 rounded-md border px-3.5 text-xs font-bold transition-colors sm:text-sm ${
                                             ativo
-                                                ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
-                                                : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-rose-50 hover:border-rose-200'
+                                                ? 'border-forest bg-forest text-white'
+                                                : 'border-line bg-paper text-ink hover:bg-sage'
                                         }`}
                                     >
                                         {meta ? `${meta.nome} (${uf})` : uf}
@@ -320,11 +309,11 @@ const TelaPreferenciasMatch = ({
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label
                                 htmlFor="match-select-cidade"
-                                className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"
+                                className="mb-1.5 block text-sm font-bold text-ink"
                             >
                                 Cidade {preferencias.estado ? `(${preferencias.estado})` : ''}
                             </label>
@@ -332,7 +321,7 @@ const TelaPreferenciasMatch = ({
                                 id="match-select-cidade"
                                 value={preferencias.cidade}
                                 onChange={(e) => selecionarCidade(e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
+                                className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
                             >
                                 <option value="">
                                     {preferencias.estado
@@ -350,15 +339,15 @@ const TelaPreferenciasMatch = ({
                         <div>
                             <label
                                 htmlFor="match-select-bairro"
-                                className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"
+                                className="mb-1.5 block text-sm font-bold text-ink"
                             >
-                                Bairro de Preferência (Opcional)
+                                Bairro (opcional)
                             </label>
                             <select
                                 id="match-select-bairro"
                                 value={preferencias.bairro}
                                 onChange={(e) => onAtualizarCampo('bairro', e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
+                                className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
                             >
                                 <option value="">Todos os bairros</option>
                                 {bairrosDisponiveis.map((b) => (
@@ -372,20 +361,18 @@ const TelaPreferenciasMatch = ({
                 </div>
 
                 {/* Tipo de Imóvel */}
-                <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                        <span className="block text-xs font-bold uppercase tracking-wider text-gray-500">
-                            3. Tipo de Imóvel (pode escolher mais de um)
-                        </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
+                <div className="border-t border-line pt-5">
+                    <span className="mb-2 block text-sm font-bold text-ink">
+                        Tipo de imóvel
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
                         <button
                             type="button"
                             onClick={() => onAtualizarCampo('tipo', '')}
-                            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm border transition-all ${
+                            className={`min-h-10 rounded-md border px-3 text-sm transition-colors ${
                                 preferencias.tipo === ''
-                                    ? 'bg-gray-900 text-white border-gray-900 font-bold'
-                                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100 font-medium'
+                                    ? 'border-forest bg-sage font-bold text-forest'
+                                    : 'border-line bg-white text-ink hover:bg-paper'
                             }`}
                         >
                             Todos os tipos
@@ -397,8 +384,8 @@ const TelaPreferenciasMatch = ({
                                 .filter(Boolean);
                             const selecionado = listaTipos.includes(tipoItem);
                             const classeChip = selecionado
-                                ? 'bg-rose-600 text-white border-rose-600 font-bold shadow-sm'
-                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100 font-medium';
+                                ? 'border-forest bg-sage font-bold text-forest'
+                                : 'border-line bg-white text-ink hover:bg-paper';
                             const alternarTipoMatch = () => {
                                 const novaLista = selecionado
                                     ? listaTipos.filter((item) => item !== tipoItem)
@@ -410,7 +397,7 @@ const TelaPreferenciasMatch = ({
                                     key={tipoItem}
                                     type="button"
                                     onClick={alternarTipoMatch}
-                                    className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm border transition-all ${classeChip}`}
+                                    className={`min-h-10 rounded-md border px-3 text-sm transition-colors ${classeChip}`}
                                 >
                                     {tipoItem}
                                 </button>
@@ -420,25 +407,25 @@ const TelaPreferenciasMatch = ({
                 </div>
 
                 {/* Orçamento Máximo */}
-                <div>
+                <div className="border-t border-line pt-5">
                     <label
                         htmlFor="match-input-preco-max"
-                        className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5"
+                        className="mb-2 block text-sm font-bold text-ink"
                     >
-                        4. Orçamento Máximo (R$)
+                        Orçamento máximo (R$)
                     </label>
-                    <div className="flex flex-wrap gap-2 mb-3">
+                    <div className="mb-3 flex flex-wrap gap-1.5">
                         {faixasOrcamento.map((faixa) => {
                             const ativo = String(preferencias.preco_max) === faixa.valor;
                             const classeFaixa = ativo
-                                ? 'bg-rose-50 border-rose-500 text-rose-700 font-bold'
-                                : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100 font-medium';
+                                ? 'border-forest bg-sage text-forest font-bold'
+                                : 'border-line bg-paper text-muted hover:bg-sage hover:text-ink font-semibold';
                             return (
                                 <button
                                     key={faixa.label}
                                     type="button"
                                     onClick={() => onAtualizarCampo('preco_max', faixa.valor)}
-                                    className={`px-3 py-1.5 rounded-xl text-xs border transition-all ${classeFaixa}`}
+                                    className={`rounded-md border px-3 py-1.5 text-xs transition-colors ${classeFaixa}`}
                                 >
                                     {faixa.label}
                                 </button>
@@ -453,17 +440,17 @@ const TelaPreferenciasMatch = ({
                         placeholder="Ou digite um valor máximo personalizado (ex: 450000)"
                         value={preferencias.preco_max}
                         onChange={(e) => onAtualizarCampo('preco_max', e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink placeholder:text-muted/70 focus:border-forest focus:outline-none"
                     />
                 </div>
 
                 {/* Quartos, Banheiros e Vagas */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 gap-4 border-t border-line pt-5 sm:grid-cols-3">
                     <div>
-                        <span className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                            Quartos Mínimos
+                        <span className="mb-2 block text-sm font-bold text-ink">
+                            Quartos
                         </span>
-                        <div className="flex gap-1.5">
+                        <div className="flex gap-1">
                             {OPCOES_QUARTOS.map((op) => {
                                 const ativo = preferencias.quartos_min === op.valor;
                                 return (
@@ -471,10 +458,10 @@ const TelaPreferenciasMatch = ({
                                         key={op.label}
                                         type="button"
                                         onClick={() => onAtualizarCampo('quartos_min', op.valor)}
-                                        className={`flex-1 py-2 rounded-xl text-xs border transition-all ${
+                                        className={`min-h-10 flex-1 rounded-md border text-xs font-bold transition-colors ${
                                             ativo
-                                                ? 'bg-rose-600 text-white border-rose-600 font-bold'
-                                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                                ? 'border-forest bg-forest text-white'
+                                                : 'border-line bg-paper text-ink hover:bg-sage'
                                         }`}
                                     >
                                         {op.label}
@@ -485,10 +472,10 @@ const TelaPreferenciasMatch = ({
                     </div>
 
                     <div>
-                        <span className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                            Banheiros Mínimos
+                        <span className="mb-2 block text-sm font-bold text-ink">
+                            Banheiros
                         </span>
-                        <div className="flex gap-1.5">
+                        <div className="flex gap-1">
                             {OPCOES_BANHEIROS.map((op) => {
                                 const ativo = preferencias.banheiros_min === op.valor;
                                 return (
@@ -496,10 +483,10 @@ const TelaPreferenciasMatch = ({
                                         key={op.label}
                                         type="button"
                                         onClick={() => onAtualizarCampo('banheiros_min', op.valor)}
-                                        className={`flex-1 py-2 rounded-xl text-xs border transition-all ${
+                                        className={`min-h-10 flex-1 rounded-md border text-xs font-bold transition-colors ${
                                             ativo
-                                                ? 'bg-rose-600 text-white border-rose-600 font-bold'
-                                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                                ? 'border-forest bg-forest text-white'
+                                                : 'border-line bg-paper text-ink hover:bg-sage'
                                         }`}
                                     >
                                         {op.label}
@@ -510,10 +497,10 @@ const TelaPreferenciasMatch = ({
                     </div>
 
                     <div>
-                        <span className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                            Vagas de Garagem
+                        <span className="mb-2 block text-sm font-bold text-ink">
+                            Vagas
                         </span>
-                        <div className="flex gap-1.5">
+                        <div className="flex gap-1">
                             {OPCOES_VAGAS.map((op) => {
                                 const ativo = preferencias.vagas_min === op.valor;
                                 return (
@@ -521,10 +508,10 @@ const TelaPreferenciasMatch = ({
                                         key={op.label}
                                         type="button"
                                         onClick={() => onAtualizarCampo('vagas_min', op.valor)}
-                                        className={`flex-1 py-2 rounded-xl text-xs border transition-all ${
+                                        className={`min-h-10 flex-1 rounded-md border text-xs font-bold transition-colors ${
                                             ativo
-                                                ? 'bg-rose-600 text-white border-rose-600 font-bold'
-                                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                                                ? 'border-forest bg-forest text-white'
+                                                : 'border-line bg-paper text-ink hover:bg-sage'
                                         }`}
                                     >
                                         {op.label}
@@ -539,17 +526,17 @@ const TelaPreferenciasMatch = ({
                 <div>
                     <label
                         htmlFor="match-select-ordem"
-                        className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"
+                        className="mb-1.5 block text-sm font-bold text-ink"
                     >
-                        5. Ordem de apresentação dos cards
+                        Ordem de apresentação
                     </label>
                     <select
                         id="match-select-ordem"
                         value={preferencias.ordenar_por}
                         onChange={(e) => onAtualizarCampo('ordenar_por', e.target.value)}
-                        className="w-full sm:w-72 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800 focus:bg-white focus:border-rose-500 focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none sm:w-72"
                     >
-                        <option value="mais_relevantes">Mais Relevantes & Destaques (Recomendado)</option>
+                        <option value="mais_relevantes">Mais relevantes &amp; destaques</option>
                         <option value="recente">Mais recentes primeiro</option>
                         <option value="preco_asc">Menor preço primeiro</option>
                         <option value="area_desc">Maior área útil primeiro</option>
@@ -557,11 +544,11 @@ const TelaPreferenciasMatch = ({
                 </div>
 
                 {/* Botões de Ação */}
-                <div className="pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="flex flex-col items-center justify-between gap-3 border-t border-line pt-5 sm:flex-row">
                     <button
                         type="button"
                         onClick={onResetarPreferencias}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-muted underline underline-offset-4 transition-colors hover:text-ink"
                     >
                         <RotateCcw size={14} />
                         <span>Restaurar padrões</span>
@@ -570,10 +557,10 @@ const TelaPreferenciasMatch = ({
                     <button
                         type="button"
                         onClick={onIniciarDeck}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-rose-500 via-pink-600 to-orange-500 hover:from-rose-600 hover:via-pink-700 hover:to-orange-600 shadow-md shadow-rose-200 transition-all"
+                        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-forest px-7 text-sm font-bold text-white transition-colors hover:bg-forest-hover sm:w-auto"
                     >
-                        <Flame size={20} />
-                        <span>Começar a Descobrir Imóveis</span>
+                        <Heart size={18} />
+                        <span>Começar a explorar</span>
                     </button>
                 </div>
             </div>
@@ -598,7 +585,7 @@ const GaleriaCardMatch = ({ imovel, indiceFoto, onMudarFoto }) => {
     };
 
     return (
-        <div className="relative h-72 sm:h-96 bg-gray-900 select-none overflow-hidden">
+        <div className="relative h-72 select-none overflow-hidden bg-sage sm:h-96">
             <img
                 src={fotoAtual}
                 alt={imovel.titulo || 'Imóvel'}
@@ -606,19 +593,19 @@ const GaleriaCardMatch = ({ imovel, indiceFoto, onMudarFoto }) => {
                     e.target.onerror = null;
                     e.target.src = IMAGEM_PLACEHOLDER;
                 }}
-                className="w-full h-full object-cover transition-all duration-300"
+                className="h-full w-full object-cover transition-all duration-300"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30 pointer-events-none" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-ink/30" />
 
             {/* Indicadores de foto no topo */}
             {totalFotos > 1 && (
-                <div className="absolute top-3 inset-x-4 flex gap-1.5 z-10">
+                <div className="absolute inset-x-4 top-3 z-10 flex gap-1.5">
                     {fotos.slice(0, 10).map((urlFoto, idx) => (
                         <div
                             key={`${imovel.id_unico}-bar-${urlFoto}`}
                             className={`h-1 flex-1 rounded-full transition-all ${
-                                idx === indiceFoto ? 'bg-white' : 'bg-white/40'
+                                idx === indiceFoto ? 'bg-lime' : 'bg-white/40'
                             }`}
                         />
                     ))}
@@ -626,29 +613,29 @@ const GaleriaCardMatch = ({ imovel, indiceFoto, onMudarFoto }) => {
             )}
 
             {/* Badges superiores */}
-            <div className="absolute top-6 left-4 right-4 flex items-center justify-between gap-2 z-10">
+            <div className="absolute left-4 right-4 top-6 z-10 flex items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                     {imovel.destaque && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-md">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-lime px-2.5 py-1 text-[11px] font-bold text-forest">
                             <Sparkles size={12} />
                             <span>Destaque</span>
                         </span>
                     )}
-                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-blue-600 text-white shadow-sm">
+                    <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
                         {imovel.modalidade || 'VENDA'}
                     </span>
-                    <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/60 text-white backdrop-blur-sm">
+                    <span className="rounded-md bg-ink/70 px-2.5 py-1 text-[11px] font-bold text-paper backdrop-blur-sm">
                         {imovel.subtipo && imovel.subtipo !== 'Padrão' ? imovel.subtipo : imovel.tipo || 'Imóvel'}
                     </span>
                     {percentualQueda > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-white shadow-sm">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#774708] px-2.5 py-1 text-[11px] font-bold text-[#f7eedb]">
                             <TrendingDown size={12} />
                             <span>-{percentualQueda}%</span>
                         </span>
                     )}
                 </div>
 
-                <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-black/60 text-white backdrop-blur-sm">
+                <span className="rounded-md bg-ink/70 px-2.5 py-1 text-[11px] font-semibold text-paper backdrop-blur-sm">
                     {indiceFoto + 1} / {totalFotos}
                 </span>
             </div>
@@ -660,7 +647,7 @@ const GaleriaCardMatch = ({ imovel, indiceFoto, onMudarFoto }) => {
                         type="button"
                         onClick={irFotoAnterior}
                         aria-label="Foto anterior"
-                        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition-all z-10"
+                        className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-white backdrop-blur-sm transition-colors hover:bg-ink/85"
                     >
                         <ChevronLeft size={20} />
                     </button>
@@ -668,7 +655,7 @@ const GaleriaCardMatch = ({ imovel, indiceFoto, onMudarFoto }) => {
                         type="button"
                         onClick={irProximaFoto}
                         aria-label="Próxima foto"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition-all z-10"
+                        className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-white backdrop-blur-sm transition-colors hover:bg-ink/85"
                     >
                         <ChevronRight size={20} />
                     </button>
@@ -676,23 +663,23 @@ const GaleriaCardMatch = ({ imovel, indiceFoto, onMudarFoto }) => {
             )}
 
             {/* Preço e localização sobrepostos na base da foto */}
-            <div className="absolute bottom-4 left-5 right-5 text-white z-10">
+            <div className="absolute bottom-4 left-5 right-5 z-10 text-white">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-sm">
+                    <p className="font-display text-2xl tracking-tight drop-shadow-sm sm:text-3xl">
                         {formatarMoeda(imovel.preco)}
                     </p>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-200 bg-white/15 px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold text-paper backdrop-blur-sm">
                         <Building2 size={13} />
                         <span>{imovel.imobiliaria || 'Imobiliária'}</span>
                     </span>
                 </div>
-                <p className="text-sm sm:text-base font-bold text-gray-100 line-clamp-1 mt-1">
+                <p className="mt-1 line-clamp-1 text-sm font-bold text-paper sm:text-base">
                     {imovel.titulo || `${imovel.tipo || 'Imóvel'} em ${imovel.bairro || imovel.cidade}`}
                 </p>
-                <p className="inline-flex items-center gap-1 text-xs text-gray-300 mt-0.5">
-                    <MapPin size={13} className="text-rose-400 shrink-0" />
+                <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#e0e9dd]">
+                    <MapPin size={13} className="shrink-0 text-lime" />
                     <span>
-                        {imovel.bairro || 'Bairro não informado'} • {imovel.cidade || 'São João del Rei'}
+                        {imovel.bairro || 'Bairro não informado'} · {imovel.cidade || 'São João del Rei'}
                     </span>
                 </p>
             </div>
@@ -722,7 +709,7 @@ const CardImovelMatch = ({
 
     return (
         <div
-            className={`max-w-lg mx-auto bg-white rounded-3xl border border-gray-200/90 shadow-lg overflow-hidden transition-all duration-200 ${classeAnimacao}`}
+            className={`mx-auto max-w-lg overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-all duration-200 ${classeAnimacao}`}
         >
             <GaleriaCardMatch
                 imovel={imovel}
@@ -732,43 +719,43 @@ const CardImovelMatch = ({
 
             <div className="p-5 sm:p-6">
                 {/* Atributos principais */}
-                <div className="grid grid-cols-4 gap-2 pb-4 border-b border-gray-100 text-center">
-                    <div className="bg-gray-50 rounded-2xl py-2.5 px-2">
-                        <div className="flex items-center justify-center gap-1 text-gray-700 font-extrabold text-sm">
-                            <Bed size={16} className="text-blue-600" />
+                <div className="grid grid-cols-4 gap-2 border-b border-line pb-4 text-center">
+                    <div className="rounded-lg border border-line bg-paper px-2 py-2.5">
+                        <div className="flex items-center justify-center gap-1 text-sm font-bold text-ink">
+                            <Bed size={16} className="text-forest" />
                             <span>{imovel.quartos || 0}</span>
                         </div>
-                        <span className="block text-[11px] text-gray-500 font-medium mt-0.5">
+                        <span className="mt-0.5 block text-[11px] font-medium text-muted">
                             Quartos
                         </span>
                     </div>
 
-                    <div className="bg-gray-50 rounded-2xl py-2.5 px-2">
-                        <div className="flex items-center justify-center gap-1 text-gray-700 font-extrabold text-sm">
-                            <Bath size={16} className="text-blue-600" />
+                    <div className="rounded-lg border border-line bg-paper px-2 py-2.5">
+                        <div className="flex items-center justify-center gap-1 text-sm font-bold text-ink">
+                            <Bath size={16} className="text-forest" />
                             <span>{imovel.banheiros || 0}</span>
                         </div>
-                        <span className="block text-[11px] text-gray-500 font-medium mt-0.5">
+                        <span className="mt-0.5 block text-[11px] font-medium text-muted">
                             Banheiros
                         </span>
                     </div>
 
-                    <div className="bg-gray-50 rounded-2xl py-2.5 px-2">
-                        <div className="flex items-center justify-center gap-1 text-gray-700 font-extrabold text-sm">
-                            <Car size={16} className="text-blue-600" />
+                    <div className="rounded-lg border border-line bg-paper px-2 py-2.5">
+                        <div className="flex items-center justify-center gap-1 text-sm font-bold text-ink">
+                            <Car size={16} className="text-forest" />
                             <span>{imovel.vagas || 0}</span>
                         </div>
-                        <span className="block text-[11px] text-gray-500 font-medium mt-0.5">
+                        <span className="mt-0.5 block text-[11px] font-medium text-muted">
                             Vagas
                         </span>
                     </div>
 
-                    <div className="bg-gray-50 rounded-2xl py-2.5 px-2">
-                        <div className="flex items-center justify-center gap-1 text-gray-700 font-extrabold text-sm">
-                            <Maximize size={15} className="text-blue-600" />
+                    <div className="rounded-lg border border-line bg-paper px-2 py-2.5">
+                        <div className="flex items-center justify-center gap-1 text-sm font-bold text-ink">
+                            <Maximize size={15} className="text-forest" />
                             <span>{areaExibicao > 0 ? `${areaExibicao}m²` : '--'}</span>
                         </div>
-                        <span className="block text-[11px] text-gray-500 font-medium mt-0.5">
+                        <span className="mt-0.5 block text-[11px] font-medium text-muted">
                             Área
                         </span>
                     </div>
@@ -776,20 +763,20 @@ const CardImovelMatch = ({
 
                 {/* Descrição resumida */}
                 {imovel.descricao && (
-                    <p className="text-xs sm:text-sm text-gray-600 line-clamp-2 mt-4">
+                    <p className="mt-4 line-clamp-2 text-xs text-muted sm:text-sm">
                         {imovel.descricao}
                     </p>
                 )}
 
-                {/* Botões estilo Tinder */}
-                <div className="mt-6 flex items-center justify-center gap-4 sm:gap-6">
+                {/* Botões de ação */}
+                <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-line pt-4">
                     <button
                         type="button"
                         onClick={onPassar}
                         title="Passar para o próximo (Seta Esquerda)"
-                        className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl border-2 border-gray-200 text-gray-700 hover:border-gray-400 hover:bg-gray-50 font-bold text-sm transition-all active:scale-95"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-bold text-ink transition-colors hover:bg-sage active:scale-95"
                     >
-                        <X size={20} className="text-gray-500" />
+                        <X size={18} />
                         <span>Passar</span>
                     </button>
 
@@ -798,24 +785,25 @@ const CardImovelMatch = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Ver ficha completa do imóvel (abre em nova guia)"
-                        className="w-12 h-12 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-200 text-gray-600 hover:text-blue-600 flex items-center justify-center transition-all shrink-0"
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-bold text-ink transition-colors hover:bg-sage"
                     >
-                        <Eye size={20} />
+                        <Eye size={17} />
+                        <span className="hidden sm:inline">Detalhes</span>
                     </Link>
 
                     <button
                         type="button"
                         onClick={onDarMatch}
                         title="Dar Match e salvar imóvel (Seta Direita)"
-                        className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-extrabold text-sm shadow-md shadow-rose-200 transition-all active:scale-95"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-3 text-sm font-bold text-white transition-colors hover:bg-forest-hover active:scale-95"
                     >
-                        <Heart size={20} className="fill-white" />
-                        <span>Match!</span>
+                        <Heart size={18} fill="currentColor" className="text-lime" />
+                        <span>Match</span>
                     </button>
                 </div>
 
-                <p className="text-center text-[11px] text-gray-400 mt-3">
-                    Dica: no computador, use as setas <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-gray-600 font-semibold">←</kbd> para passar e <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-gray-600 font-semibold">→</kbd> para dar Match
+                <p className="mt-3 text-center text-xs text-muted">
+                    Use as setas <kbd className="rounded bg-sage px-1.5 py-0.5 font-bold text-forest">←</kbd> e <kbd className="rounded bg-sage px-1.5 py-0.5 font-bold text-forest">→</kbd> no teclado.
                 </p>
             </div>
         </div>
@@ -839,18 +827,18 @@ const GavetaMeusMatches = ({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm">
-            <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
-                <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-rose-50 to-pink-50">
+        <div className="fixed inset-0 z-50 flex justify-end bg-ink/55 backdrop-blur-sm">
+            <div className="flex h-full w-full max-w-md flex-col bg-paper shadow-2xl">
+                <div className="flex items-center justify-between border-b border-line bg-white p-5">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center">
-                            <Heart size={18} className="fill-white" />
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest text-lime">
+                            <Heart size={18} fill="currentColor" />
                         </div>
                         <div>
-                            <h3 className="text-base font-extrabold text-gray-900">
-                                Meus Matches ({imoveisMatch.length})
+                            <h3 className="font-display text-2xl leading-none text-ink">
+                                Meus matches ({imoveisMatch.length})
                             </h3>
-                            <p className="text-xs text-gray-500">
+                            <p className="mt-0.5 text-xs text-muted">
                                 Salvos nos cookies deste navegador
                             </p>
                         </div>
@@ -860,44 +848,44 @@ const GavetaMeusMatches = ({
                         type="button"
                         onClick={onFechar}
                         aria-label="Fechar lista de matches"
-                        className="p-2 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-white/80 transition-colors"
+                        className="rounded-lg p-2 text-muted transition-colors hover:bg-sage hover:text-ink"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {imoveisMatch.length > 0 && (
-                    <div className="px-5 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                        <span className="text-xs text-gray-500 font-medium">
-                            Seus imóveis favoritos ficam disponíveis ao voltar ao site
+                    <div className="flex items-center justify-between border-b border-line bg-sage/60 px-5 py-2.5">
+                        <span className="text-xs font-medium text-muted">
+                            Seus favoritos ficam salvos ao voltar ao site
                         </span>
                         <button
                             type="button"
                             onClick={onLimparTodos}
-                            className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline shrink-0 ml-2"
+                            className="ml-2 shrink-0 text-xs font-bold text-forest underline underline-offset-4 hover:text-ink"
                         >
                             Limpar todos
                         </button>
                     </div>
                 )}
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                <div className="flex-1 space-y-3 overflow-y-auto p-4">
                     {carregandoMatches && imoveisMatch.length === 0 && (
-                        <div className="py-12 text-center text-sm text-gray-500">
+                        <div className="py-12 text-center text-sm text-muted">
                             Carregando seus imóveis salvos...
                         </div>
                     )}
 
                     {!carregandoMatches && imoveisMatch.length === 0 && (
-                        <div className="py-16 px-4 text-center">
-                            <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-400 flex items-center justify-center mx-auto mb-3">
+                        <div className="px-4 py-16 text-center">
+                            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-sage text-forest">
                                 <Heart size={28} />
                             </div>
-                            <h4 className="text-base font-bold text-gray-800">
-                                Nenhum Match salvo ainda
+                            <h4 className="font-display text-2xl text-ink">
+                                Nenhum match salvo
                             </h4>
-                            <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto">
-                                Quando você clicar em &ldquo;Match!&rdquo; em um imóvel, ele ficará salvo aqui para você visitar o site da imobiliária quando quiser.
+                            <p className="mx-auto mt-1 max-w-xs text-xs text-muted">
+                                Quando você clicar em &ldquo;Match&rdquo; em um imóvel, ele ficará salvo aqui para visitar o site da imobiliária quando quiser.
                             </p>
                         </div>
                     )}
@@ -907,7 +895,7 @@ const GavetaMeusMatches = ({
                         return (
                             <div
                                 key={imovel.id_unico}
-                                className="flex gap-3 p-3 rounded-2xl border border-gray-200/90 hover:border-rose-200 bg-white shadow-sm transition-all"
+                                className="flex gap-3 rounded-xl border border-line bg-white p-3 transition-colors hover:border-moss/60"
                             >
                                 <img
                                     src={fotoCapa}
@@ -916,39 +904,39 @@ const GavetaMeusMatches = ({
                                         e.target.onerror = null;
                                         e.target.src = IMAGEM_PLACEHOLDER;
                                     }}
-                                    className="w-24 h-24 rounded-xl object-cover shrink-0 bg-gray-100"
+                                    className="h-24 w-24 shrink-0 rounded-lg bg-sage object-cover"
                                 />
 
-                                <div className="flex-1 min-w-0 flex flex-col justify-between">
+                                <div className="flex min-w-0 flex-1 flex-col justify-between">
                                     <div>
                                         <div className="flex items-start justify-between gap-2">
-                                            <p className="text-sm font-extrabold text-gray-900 truncate">
+                                            <p className="truncate text-sm font-bold text-ink">
                                                 {formatarMoeda(imovel.preco)}
                                             </p>
                                             <button
                                                 type="button"
                                                 onClick={() => onRemoverMatch(imovel.id_unico)}
                                                 title="Excluir este Match"
-                                                className="p-1 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+                                                className="shrink-0 rounded-md p-1 text-muted transition-colors hover:bg-sage hover:text-ink"
                                             >
                                                 <Trash2 size={15} />
                                             </button>
                                         </div>
-                                        <p className="text-xs font-semibold text-gray-700 truncate">
+                                        <p className="truncate text-xs font-semibold text-ink">
                                             {imovel.titulo || `${imovel.tipo || 'Imóvel'} em ${imovel.bairro || imovel.cidade}`}
                                         </p>
-                                        <p className="text-[11px] text-gray-500 truncate">
-                                            {imovel.bairro || 'Bairro não inf.'} • {imovel.imobiliaria}
+                                        <p className="truncate text-[11px] text-muted">
+                                            {imovel.bairro || 'Bairro não inf.'} · {imovel.imobiliaria}
                                         </p>
                                     </div>
 
-                                    <div className="flex items-center gap-2 mt-2">
+                                    <div className="mt-2 flex items-center gap-2">
                                         <button
                                             type="button"
                                             onClick={() => abrirSiteImobiliaria(imovel)}
-                                            className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+                                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-forest px-2.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-forest-hover"
                                         >
-                                            <span>Ir para Imobiliária</span>
+                                            <span>Imobiliária</span>
                                             <ExternalLink size={12} />
                                         </button>
                                         <Link
@@ -956,7 +944,7 @@ const GavetaMeusMatches = ({
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             onClick={onFechar}
-                                            className="py-1.5 px-2.5 rounded-lg text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors"
+                                            className="rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-bold text-ink transition-colors hover:bg-sage"
                                         >
                                             Detalhes
                                         </Link>
@@ -1224,7 +1212,7 @@ const ModoMatch = () => {
     };
 
     return (
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="mx-auto w-full max-w-5xl px-4 py-9 sm:px-8 sm:py-12">
             <BarraSuperiorMatch
                 etapa={etapa}
                 totalMatches={idsMatches.length}
@@ -1233,8 +1221,8 @@ const ModoMatch = () => {
             />
 
             {avisoMatchRecente && (
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gray-900/95 text-white text-xs sm:text-sm font-bold shadow-xl">
-                    <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+                <div className="fixed bottom-6 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-lg bg-forest px-4 py-2.5 text-xs font-bold text-white shadow-xl sm:text-sm">
+                    <CheckCircle2 size={16} className="shrink-0 text-lime" />
                     <span>Match salvo nos seus favoritos!</span>
                 </div>
             )}
@@ -1252,30 +1240,30 @@ const ModoMatch = () => {
             {etapa === 'deck' && (
                 <div>
                     {/* Barra de progresso / resumo de filtros ativos */}
-                    <div className="max-w-lg mx-auto mb-4 flex items-center justify-between text-xs text-gray-500 px-1">
+                    <div className="mx-auto mb-3 flex max-w-lg items-center justify-between px-1 text-sm text-muted">
                         <span>
                             {totalEncontrados > 0
-                                ? `Imóvel ${Math.min(indiceAtual + 1, totalEncontrados)} de ${totalEncontrados} no seu perfil`
+                                ? `Imóvel ${Math.min(indiceAtual + 1, totalEncontrados)} de ${totalEncontrados}`
                                 : 'Buscando imóveis compatíveis...'}
                         </span>
                         <button
                             type="button"
                             onClick={() => setEtapa('preferencias')}
-                            className="font-semibold text-rose-600 hover:underline"
+                            className="font-bold text-forest hover:underline"
                         >
-                            Alterar filtros
+                            Alterar preferências
                         </button>
                     </div>
 
                     {carregandoDeck && filaImoveis.length === 0 && (
-                        <div className="max-w-lg mx-auto bg-white rounded-3xl border border-gray-200 p-12 text-center shadow-sm">
-                            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3 animate-pulse">
-                                <Flame size={24} />
+                        <div className="mx-auto max-w-lg rounded-xl border border-line bg-white p-12 text-center">
+                            <div className="mx-auto mb-3 flex h-12 w-12 animate-pulse items-center justify-center rounded-lg bg-sage text-forest">
+                                <Heart size={24} />
                             </div>
-                            <p className="text-base font-bold text-gray-800">
-                                Preparando sua fila de imóveis...
+                            <p className="font-display text-2xl text-ink">
+                                Preparando sua fila...
                             </p>
-                            <p className="text-xs text-gray-500 mt-1">
+                            <p className="mt-1 text-sm text-muted">
                                 Selecionando os melhores anúncios com fotos de acordo com suas preferências.
                             </p>
                         </div>
@@ -1291,51 +1279,49 @@ const ModoMatch = () => {
                     )}
 
                     {!imovelAtual && (carregandoDeck || (totalEncontrados > 0 && indiceAtual < totalEncontrados)) && (
-                        <div className="max-w-lg mx-auto bg-white rounded-3xl border border-gray-200 p-12 text-center shadow-sm">
-                            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3 animate-spin">
-                                <Flame size={24} />
-                            </div>
-                            <p className="text-base font-bold text-gray-800">
+                        <div className="mx-auto max-w-lg rounded-xl border border-line bg-white p-12 text-center">
+                            <div className="mx-auto mb-3 flex h-12 w-12 animate-spin items-center justify-center rounded-lg border-2 border-sage border-t-forest" />
+                            <p className="font-display text-2xl text-ink">
                                 Carregando mais imóveis...
                             </p>
-                            <p className="text-xs text-gray-500 mt-1">
+                            <p className="mt-1 text-sm text-muted">
                                 Buscando os próximos anúncios compatíveis com o seu perfil.
                             </p>
                         </div>
                     )}
 
                     {!carregandoDeck && !imovelAtual && (!totalEncontrados || indiceAtual >= totalEncontrados) && (
-                        <div className="max-w-lg mx-auto bg-white rounded-3xl border border-gray-200 p-10 text-center shadow-sm">
-                            <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
-                                <Sparkles size={28} />
+                        <div className="mx-auto max-w-lg rounded-xl border border-line bg-white p-10 text-center">
+                            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-sage text-forest">
+                                <Sparkles size={24} />
                             </div>
-                            <h3 className="text-lg font-extrabold text-gray-900">
+                            <h3 className="font-display text-2xl text-ink">
                                 {filaImoveis.length === 0
-                                    ? 'Nenhum imóvel encontrado com esses filtros'
-                                    : 'Você chegou ao fim da fila!'}
+                                    ? 'Nenhum imóvel no seu perfil'
+                                    : 'Você viu todos os imóveis'}
                             </h3>
-                            <p className="text-xs sm:text-sm text-gray-500 mt-1.5 max-w-sm mx-auto">
+                            <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">
                                 {filaImoveis.length === 0
                                     ? 'Tente flexibilizar o orçamento máximo ou selecionar todos os bairros para descobrir mais opções.'
-                                    : 'Você avaliou todos os imóveis para esse perfil. Ajuste suas preferências ou confira seus Matches salvos!'}
+                                    : 'Altere suas preferências para explorar outros imóveis ou confira seus matches salvos.'}
                             </p>
-                            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                                 <button
                                     type="button"
                                     onClick={() => setEtapa('preferencias')}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-forest px-5 text-sm font-bold text-white transition-colors hover:bg-forest-hover"
                                 >
                                     <SlidersHorizontal size={16} />
-                                    <span>Ajustar Preferências</span>
+                                    <span>Rever preferências</span>
                                 </button>
                                 {filaImoveis.length > 0 && (
                                     <button
                                         type="button"
                                         onClick={() => setIndiceAtual(0)}
-                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors"
+                                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-5 text-sm font-bold text-ink transition-colors hover:bg-sage"
                                     >
                                         <RotateCcw size={16} />
-                                        <span>Recomeçar Fila</span>
+                                        <span>Recomeçar fila</span>
                                     </button>
                                 )}
                             </div>

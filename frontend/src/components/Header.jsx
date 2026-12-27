@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Home, BarChart3, Search, Flame, Building2, Activity } from 'lucide-react';
+import { Home, BarChart3, Search, Heart, User, Activity, Menu, X, ArrowUpRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { lerIdsMatchesCookie } from '../utils/cookiesMatch';
 import { estaAutenticadoCorretor } from '../utils/authCorretor';
@@ -14,6 +14,7 @@ const Header = () => {
 
     const [totalMatches, setTotalMatches] = useState(() => lerIdsMatchesCookie().length);
     const [autenticadoCorretor, setAutenticadoCorretor] = useState(() => estaAutenticadoCorretor());
+    const [menuAberto, setMenuAberto] = useState(false);
 
     useEffect(() => {
         const aoAtualizarMatches = (evento) => {
@@ -37,49 +38,50 @@ const Header = () => {
         };
     }, []);
 
+    const navBtnBase =
+        'inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 text-sm font-bold transition-colors whitespace-nowrap';
+    const navBtnAtivo = 'bg-sage text-forest';
+    const navBtnInativo = 'text-muted hover:bg-sage hover:text-ink';
+    const corretorPath = autenticadoCorretor ? '/corretor' : '/corretor/login';
+    const corretorLabel = autenticadoCorretor ? 'Painel corretor' : 'Área do corretor';
+
     return (
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-opacity-95 w-full">
-            <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-3">
-                <Link to="/" className="flex items-center gap-1.5 sm:gap-2 hover:opacity-85 transition-opacity shrink-0">
-                    <div className="bg-blue-600 p-1 sm:p-1.5 rounded-lg shadow-sm">
-                        <Home className="text-white w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <h1 className="text-base sm:text-xl font-extrabold text-blue-600 tracking-tight whitespace-nowrap">
-                        Match<span className="text-gray-900">Lar</span>
-                    </h1>
+        <header className="sticky top-0 z-30 w-full border-b border-line bg-paper">
+            <div className="mx-auto flex min-h-[70px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 xl:px-12">
+                <Link
+                    to="/"
+                    aria-label="MatchLar, início"
+                    className="flex min-h-11 shrink-0 items-center gap-2.5 transition-opacity hover:opacity-85"
+                >
+                    <span className="grid size-9 place-items-center rounded-lg bg-forest text-lime">
+                        <Home size={20} strokeWidth={1.8} />
+                    </span>
+                    <span className="font-display text-[26px] leading-none tracking-[-.06em] text-ink">
+                        MatchLar<span className="text-olive">.</span>
+                    </span>
                 </Link>
 
-                <nav className="flex items-center gap-1 sm:gap-2 shrink-0">
+                <nav aria-label="Navegação principal" className="hidden items-center gap-1 lg:flex">
                     <Link
                         to="/"
-                        title="Buscar Imóveis"
-                        className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                            isBusca
-                                ? 'bg-blue-50 text-blue-700 border border-blue-200/80'
-                                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                        }`}
+                        aria-current={isBusca ? 'page' : undefined}
+                        className={`${navBtnBase} ${isBusca ? navBtnAtivo : navBtnInativo}`}
                     >
-                        <Search size={15} />
-                        <span className="hidden sm:inline">Buscar Imóveis</span>
+                        <Search size={16} strokeWidth={1.75} />
+                        Buscar imóveis
                     </Link>
 
                     <Link
                         to="/match"
-                        title="Modo Match"
-                        className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                            isMatch
-                                ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-sm'
-                                : 'text-rose-600 hover:bg-rose-50 border border-rose-200/70'
-                        }`}
+                        aria-current={isMatch ? 'page' : undefined}
+                        className={`${navBtnBase} ${isMatch ? navBtnAtivo : navBtnInativo}`}
                     >
-                        <Flame size={15} />
-                        <span><span className="hidden sm:inline">Modo </span>Match</span>
+                        <Heart size={16} strokeWidth={1.75} fill={isMatch ? 'currentColor' : 'none'} />
+                        Modo Match
                         {totalMatches > 0 && (
                             <span
-                                className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${
-                                    isMatch
-                                        ? 'bg-white/25 text-white'
-                                        : 'bg-rose-100 text-rose-700'
+                                className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
+                                    isMatch ? 'bg-forest text-lime' : 'bg-lime text-forest'
                                 }`}
                             >
                                 {totalMatches}
@@ -91,50 +93,145 @@ const Header = () => {
                         <>
                             <Link
                                 to="/estatisticas"
+                                aria-current={isEstatisticas ? 'page' : undefined}
                                 title="Mercado & Dados Estatísticos"
-                                className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                                    isEstatisticas
-                                        ? 'bg-blue-600 text-white shadow-sm'
-                                        : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/60 border border-transparent hover:border-blue-100'
-                                }`}
+                                className={`${navBtnBase} ${isEstatisticas ? navBtnAtivo : navBtnInativo}`}
                             >
-                                <BarChart3 size={15} />
-                                <span className="hidden md:inline">Mercado & Dados</span>
-                                <span className="hidden sm:inline md:hidden">Dados</span>
+                                <BarChart3 size={16} strokeWidth={1.75} />
+                                Mercado &amp; dados
                             </Link>
 
                             <Link
                                 to="/monitoramento"
+                                aria-current={isMonitoramento ? 'page' : undefined}
                                 title="Saúde dos Crawlers"
-                                className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                                    isMonitoramento
-                                        ? 'bg-emerald-600 text-white shadow-sm'
-                                        : 'text-gray-700 hover:text-emerald-700 hover:bg-emerald-50/70 border border-transparent hover:border-emerald-100'
+                                className={`${navBtnBase} ${isMonitoramento ? navBtnAtivo : navBtnInativo}`}
+                            >
+                                <Activity size={16} strokeWidth={1.75} />
+                                Monitoramento
+                            </Link>
+                        </>
+                    )}
+                </nav>
+
+                <div className="flex shrink-0 items-center gap-2">
+                    <Link
+                        to="/match"
+                        aria-current={isMatch ? 'page' : undefined}
+                        className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-bold transition-colors lg:hidden ${
+                            isMatch ? 'bg-forest text-white' : 'bg-sage text-forest hover:bg-lime'
+                        }`}
+                    >
+                        <Heart size={15} strokeWidth={1.8} fill={isMatch ? 'currentColor' : 'none'} />
+                        Match
+                        {totalMatches > 0 && (
+                            <span
+                                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                                    isMatch ? 'bg-lime text-forest' : 'bg-forest text-lime'
                                 }`}
                             >
-                                <Activity size={15} />
-                                <span className="hidden lg:inline">Saúde</span>
+                                {totalMatches}
+                            </span>
+                        )}
+                    </Link>
+
+                    <Link
+                        to={corretorPath}
+                        aria-current={isCorretor ? 'page' : undefined}
+                        className={`hidden min-h-11 items-center gap-1.5 rounded-lg border px-4 text-sm font-bold transition-colors sm:inline-flex ${
+                            isCorretor
+                                ? 'border-forest bg-forest text-white hover:bg-forest-hover'
+                                : 'border-line bg-white text-ink hover:bg-sage'
+                        }`}
+                    >
+                        <User size={16} strokeWidth={1.75} />
+                        {corretorLabel}
+                        <ArrowUpRight size={14} strokeWidth={1.9} />
+                    </Link>
+
+                    <button
+                        type="button"
+                        onClick={() => setMenuAberto((prev) => !prev)}
+                        aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
+                        aria-expanded={menuAberto}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-sage lg:hidden"
+                    >
+                        {menuAberto ? <X size={19} /> : <Menu size={19} />}
+                    </button>
+                </div>
+            </div>
+
+            {menuAberto && (
+                <nav
+                    aria-label="Navegação móvel"
+                    className="absolute left-0 right-0 top-full grid gap-1 border-b border-line bg-paper p-3 shadow-md lg:hidden"
+                >
+                    <Link
+                        to="/"
+                        onClick={() => setMenuAberto(false)}
+                        aria-current={isBusca ? 'page' : undefined}
+                        className={`${navBtnBase} justify-start ${isBusca ? navBtnAtivo : 'text-ink hover:bg-sage'}`}
+                    >
+                        <Search size={18} strokeWidth={1.75} />
+                        Buscar imóveis
+                    </Link>
+
+                    <Link
+                        to="/match"
+                        onClick={() => setMenuAberto(false)}
+                        aria-current={isMatch ? 'page' : undefined}
+                        className={`${navBtnBase} justify-between ${isMatch ? navBtnAtivo : 'text-ink hover:bg-sage'}`}
+                    >
+                        <span className="inline-flex items-center gap-2">
+                            <Heart size={18} strokeWidth={1.75} fill={isMatch ? 'currentColor' : 'none'} />
+                            Modo Match
+                        </span>
+                        {totalMatches > 0 && (
+                            <span className="rounded-full bg-lime px-2 py-0.5 text-xs font-bold text-forest">
+                                {totalMatches}
+                            </span>
+                        )}
+                    </Link>
+
+                    {autenticadoCorretor && (
+                        <>
+                            <Link
+                                to="/estatisticas"
+                                onClick={() => setMenuAberto(false)}
+                                aria-current={isEstatisticas ? 'page' : undefined}
+                                className={`${navBtnBase} justify-start ${
+                                    isEstatisticas ? navBtnAtivo : 'text-ink hover:bg-sage'
+                                }`}
+                            >
+                                <BarChart3 size={18} strokeWidth={1.75} />
+                                Mercado &amp; dados
+                            </Link>
+
+                            <Link
+                                to="/monitoramento"
+                                onClick={() => setMenuAberto(false)}
+                                aria-current={isMonitoramento ? 'page' : undefined}
+                                className={`${navBtnBase} justify-start ${
+                                    isMonitoramento ? navBtnAtivo : 'text-ink hover:bg-sage'
+                                }`}
+                            >
+                                <Activity size={18} strokeWidth={1.75} />
+                                Monitoramento
                             </Link>
                         </>
                     )}
 
                     <Link
-                        to={autenticadoCorretor ? '/corretor' : '/corretor/login'}
-                        title={autenticadoCorretor ? 'Painel do Corretor' : 'Área do Corretor'}
-                        className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                            isCorretor
-                                ? 'bg-slate-900 text-white shadow-sm'
-                                : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80'
-                        }`}
+                        to={corretorPath}
+                        onClick={() => setMenuAberto(false)}
+                        aria-current={isCorretor ? 'page' : undefined}
+                        className={`${navBtnBase} justify-start ${isCorretor ? navBtnAtivo : 'text-ink hover:bg-sage'}`}
                     >
-                        <Building2 size={15} />
-                        <span className="hidden md:inline">
-                            {autenticadoCorretor ? 'Painel Corretor' : 'Área do Corretor'}
-                        </span>
-                        <span className="hidden sm:inline md:hidden">Corretor</span>
+                        <User size={18} strokeWidth={1.75} />
+                        {corretorLabel}
                     </Link>
                 </nav>
-            </div>
+            )}
         </header>
     );
 };
