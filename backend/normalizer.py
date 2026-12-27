@@ -4,23 +4,59 @@ import unicodedata
 from typing import Dict, Any, Tuple, Optional
 try:
     from foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
+    from normalizacao_dados import (
+        BAIRRO_NAO_INFORMADO,
+        BAIRRO_ZONA_RURAL,
+        BAIRRO_COLINAS_DEL_REY,
+        BAIRRO_VILA_NS_FATIMA,
+        BAIRRO_JARDIM_COLONIA,
+        BAIRRO_RESIDENCIAL_LENHEIRO,
+        BAIRRO_MONTE_VERDE,
+        BAIRRO_RECANTO_DA_SERRA,
+        BAIRRO_CAIXA_DAGUA,
+        BAIRRO_BICHINHO,
+        BAIRROS_CANONICOS,
+        BAIRROS_GLOBAIS,
+        BAIRROS_MG_COMUNS,
+        BAIRROS_SP_COMUNS,
+        BAIRROS_POR_CIDADE,
+        BAIRROS_INVALIDOS,
+        TERMOS_PARENTESES_IGNORAR,
+        PREFIXOS_NAO_BAIRRO,
+        TERMOS_BAIRRO_DESCRICAO,
+        PADROES_EDIFICIO_LANCAMENTO,
+        obter_bairro_canonico,
+    )
 except ImportError:
     from backend.foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
+    from backend.normalizacao_dados import (
+        BAIRRO_NAO_INFORMADO,
+        BAIRRO_ZONA_RURAL,
+        BAIRRO_COLINAS_DEL_REY,
+        BAIRRO_VILA_NS_FATIMA,
+        BAIRRO_JARDIM_COLONIA,
+        BAIRRO_RESIDENCIAL_LENHEIRO,
+        BAIRRO_MONTE_VERDE,
+        BAIRRO_RECANTO_DA_SERRA,
+        BAIRRO_CAIXA_DAGUA,
+        BAIRRO_BICHINHO,
+        BAIRROS_CANONICOS,
+        BAIRROS_GLOBAIS,
+        BAIRROS_MG_COMUNS,
+        BAIRROS_SP_COMUNS,
+        BAIRROS_POR_CIDADE,
+        BAIRROS_INVALIDOS,
+        TERMOS_PARENTESES_IGNORAR,
+        PREFIXOS_NAO_BAIRRO,
+        TERMOS_BAIRRO_DESCRICAO,
+        PADROES_EDIFICIO_LANCAMENTO,
+        obter_bairro_canonico,
+    )
 
 MAX_FOTOS_IMOVEL = 10
 CIDADE_SJDR = "São João del Rei"
 CIDADE_TREMEMBE = "Tremembé"
 CIDADE_TIRADENTES = "Tiradentes"
-BAIRRO_NAO_INFORMADO = "Não Informado"
-BAIRRO_COLINAS_DEL_REY = "Colinas Del Rey"
-BAIRRO_VILA_NS_FATIMA = "Vila Nossa Senhora de Fátima"
-BAIRRO_JARDIM_COLONIA = "Jardim Colônia"
-BAIRRO_RESIDENCIAL_LENHEIRO = "Residencial Lenheiro"
-BAIRRO_MONTE_VERDE = "Monte Verde"
-BAIRRO_ZONA_RURAL = "Zona Rural"
-BAIRRO_RECANTO_DA_SERRA = "Recanto da Serra"
-BAIRRO_CAIXA_DAGUA = "Caixa D'Água"
-BAIRRO_BICHINHO = "Bichinho"
 
 SUBTIPO_SITIO = "Sítio"
 SUBTIPO_PADRAO = "Padrão"
@@ -368,513 +404,74 @@ BAIRROS_MACRO_KEYS = {
     "caieiras",
 }
 
-# Mapeamento direto de variações de bairro (chave normalizada -> Nome Canônico)
-BAIRROS_CANONICOS = {
-    # São João del Rei e Região
-    "matozinhos": "Matosinhos",
-    "matosinhos": "Matosinhos",
-    "colonia do marcal": "Colônia do Marçal",
-    "fabricas": "Fábricas",
-    "fabrica": "Fábricas",
-    "bonfim": "Bonfim",
-    "centro": "Centro",
-    "tejuco": "Tejuco",
-    "pio xii": "Pio XII",
-    "dom bosco": "Dom Bosco",
-    "dom bosco vila dom helvecio": "Dom Bosco",
-    "vila belizario": "Vila Belizário",
-    "vila belisario": "Vila Belizário",
-    "cidade verde": "Cidade Verde",
-    "solar da serra": "Solar da Serra",
-    "bom pastor": "Bom Pastor",
-    "jardim das acacias": "Jardim das Acácias",
-    "novo horizonte": "Novo Horizonte",
-    "sao caetano": "São Caetano",
-    "residencial sao caetano": "São Caetano",
-    "parque real": "Parque Real",
-    "vila marchetti": "Vila Marchetti",
-    "portal vila rica": "Portal Vila Rica",
-    "vila rica": "Portal Vila Rica",
-    "sao judas tadeu": "São Judas Tadeu",
-    "vila tiradentes": "Vila Tiradentes",
-    "vila tiradentes agua limpa": "Vila Tiradentes",
-    "cidade universitaria": "Cidade Universitária",
-    "vila brasil": "Vila Brasil",
-    "caieiras": "Caieiras",
-    "caieira": "Caieiras",
-    "guarda mor": "Guarda-Mor",
-    "gurdar mor": "Guarda-Mor",
-    "colinas del rey": BAIRRO_COLINAS_DEL_REY,
-    "colinas del rei": BAIRRO_COLINAS_DEL_REY,
-    "condominio colinas del rey": BAIRRO_COLINAS_DEL_REY,
-    "colinas": BAIRRO_COLINAS_DEL_REY,
-    "colinas dos inconfidentes": "Colinas dos Inconfidentes",
-    "bela vista": "Bela Vista",
-    "vista da serra": "Vista da Serra",
-    "campana del vento": "Campana Del Vento",
-    "condominio campana del vento": "Campana Del Vento",
-    "segredo": "Segredo",
-    "sao jose operario": "São José Operário",
-    "vila santa terezinha": "Vila Santa Terezinha",
-    "cidade nova": "Cidade Nova",
-    "carmindo": "Carmindo",
-    "loteamento do carmindo": "Carmindo",
-    "recreio das alterosas": "Recreio das Alterosas",
-    "vila nossa senhora de fatima": BAIRRO_VILA_NS_FATIMA,
-    "vila nossa senhora fatima": BAIRRO_VILA_NS_FATIMA,
-    "vila jardim nossa senhora de fatima": BAIRRO_VILA_NS_FATIMA,
-    "alto das aguas": "Alto das Águas",
-    "senhor dos montes": "Senhor dos Montes",
-    "rio das mortes": "Rio das Mortes",
-    "vila sao paulo": "Vila São Paulo",
-    "vila joao lombardi": "Vila João Lombardi",
-    "vila joao lombard": "Vila João Lombardi",
-    "jardim colonia": BAIRRO_JARDIM_COLONIA,
-    "jardim coloniais": BAIRRO_JARDIM_COLONIA,
-    "condominio jardins coloniais numero 44": BAIRRO_JARDIM_COLONIA,
-    "rio acima": "Rio Acima",
-    "jardim paulo campos": "Jardim Paulo Campos",
-    "corrego do andre": "Córrego do André",
-    "vila jardim sao jose": "Vila Jardim São José",
-    "jardins da serra": "Jardins da Serra",
-    "alto das merces": "Alto das Mercês",
-    "nascente do sol": "Nascente do Sol",
-    "residencial lenheiro": BAIRRO_RESIDENCIAL_LENHEIRO,
-    "residencial lenheiros": BAIRRO_RESIDENCIAL_LENHEIRO,
-    "lenheiros": BAIRRO_RESIDENCIAL_LENHEIRO,
-    "jardim aeroporto": "Jardim Aeroporto",
-    "residencial jardim aeroporto": "Jardim Aeroporto",
-    "parque sao joao del rey": "Parque São João del Rei",
-    "parque sao joao del rei": "Parque São João del Rei",
-    "vila santo antonio": "Vila Santo Antônio",
-    "parque bela vista": "Parque Bela Vista",
-    "jardim central": "Jardim Central",
-    "alto do maquine": "Alto do Maquiné",
-    "residencial maquine": "Alto do Maquiné",
-    "colonia do bengo": "Colônia do Bengo",
-    "cohab": "Cohab",
-    "coahbe": "Cohab",
-    "girassol": "Girassol",
-    "girasol": "Girassol",
-    "residencial girassol": "Girassol",
-    "sao francisco": "São Francisco",
-    "vila sao vicente": "Vila São Vicente",
-    "vila maria": "Vila Maria",
-    "colonia do giarola": "Colônia do Giarola",
-    "varzea do faria": "Várzea do Faria",
-    "vila do carmo": "Vila do Carmo",
-    "monte verde": BAIRRO_MONTE_VERDE,
-    "condominio monte verde": BAIRRO_MONTE_VERDE,
-    "cond monte verde": BAIRRO_MONTE_VERDE,
-    "nova colonia": "Nova Colônia",
-    "vila del rei": "Vila Del Rei",
-    "villa del rei colonia do marcal": "Vila Del Rei",
-    "aguas ferreas": "Águas Férreas",
-    "agua limpa": "Água Limpa",
-    "araca": "Araçá",
-    "caquende": "Caquende",
-    "zona rural": BAIRRO_ZONA_RURAL,
-    "area rural": BAIRRO_ZONA_RURAL,
-    "area rural de sao joao del rei": BAIRRO_ZONA_RURAL,
-    "rosa mistica": "Rosa Mística",
-    "bom clima": "Bom Clima",
-    "porto real": "Porto Real",
-    # Tiradentes / Prados / Região
-    "aguas santas": "Águas Santas",
-    "cesar de pina": "César de Pina",
-    "cuiaba": "Cuiabá",
-    "cuiba": "Cuiabá",
-    "terra dos cuiabas": "Terra dos Cuiabás",
-    "condominio terra dos cuiabas": "Terra dos Cuiabás",
-    "alto dos cuiabas": "Alto dos Cuiabás",
-    "condominio alto dos cuiabas": "Alto dos Cuiabás",
-    "condominio tiradentes ville": "Condomínio Tiradentes Ville",
-    "recanto da serra": BAIRRO_RECANTO_DA_SERRA,
-    "condominio recanto da serra": BAIRRO_RECANTO_DA_SERRA,
-    "condominio recanto serra": BAIRRO_RECANTO_DA_SERRA,
-    "residencial recanto da serra": BAIRRO_RECANTO_DA_SERRA,
-    "elvas": "Elvas",
-    "elvas emboabas": "Elvas",
-    "candonga": "Candonga",
-    "candonga da serra": "Candonga",
-    "candonga da serrra": "Candonga",
-    "cascalho": "Cascalho",
-    "santissima trindade": "Santíssima Trindade",
-    "santissima": "Santíssima Trindade",
-    "caixa d agua": BAIRRO_CAIXA_DAGUA,
-    "caixa d agua z rural": BAIRRO_CAIXA_DAGUA,
-    "caixa d agua da esperanca": BAIRRO_CAIXA_DAGUA,
-    "mococa": "Mococa",
-    "capote": "Capote",
-    "estacao": "Estação",
-    "estacao de": "Estação",
-    "varzea de baixo": "Várzea de Baixo",
-    "alto da torre": "Alto da Torre",
-    "pau de angu": "Pau de Angu",
-    "pau de oleo": "Pau de Óleo",
-    "guiaba": "Guiaba",
-    "pacu": "Pacu",
-    "bichinho": BAIRRO_BICHINHO,
-    "vitoriano veloso": BAIRRO_BICHINHO,
-    "vitoriano veloso bichinho": BAIRRO_BICHINHO,
-    "pinheiro chagas": "Pinheiro Chagas",
-    "pitangueiras": "Pitangueiras",
-    "jardim dos arvoredos": "Jardim dos Arvoredos",
-    "jardim dos arvoreiros": "Jardim dos Arvoredos",
-    # Outros locais da região
-    "colonia rodrigo silva": "Colônia Rodrigo Silva",
-    "santa tereza i": "Santa Tereza I",
-    "santa tereza ii": "Santa Tereza II",
-    "boa morte": "Boa Morte",
-    "sao jose": "São José",
-    "sao sebastiao": "São Sebastião",
-    "campolide": "Campolide",
-    "caicaras": "Caiçaras",
-    "funcionarios": "Funcionários",
-    "grogoto": "Grogotó",
-    "ipanema": "Ipanema",
-    "santa cecilia": "Santa Cecília",
-    "chacaras marino ceolin": "Chácaras Marino Ceolin",
-    "sao geraldo": "São Geraldo",
-    "monte mario": "Monte Mário",
-    "serra verde": "Serra Verde",
-    "sao jorge": "São Jorge",
-    "caminho novo": "Caminho Novo",
-    "chacaras das andorinhas": "Chácaras das Andorinhas",
-    "diniz ii": "Diniz II",
-    "pontilhao": "Pontilhão",
-    "fatima": "Fátima",
-    "ibiapaba": "Ibiapaba",
-    "santo antonio": "Santo Antônio",
-    "mansoes": "Mansões",
-    "faria": "Faria",
-    "jardim": "Jardim",
-    "nova cidade": "Nova Cidade",
-    "belvedere": "Belvedere",
-    "roman": "Roman",
-    "boa vista": "Boa Vista",
-    "carmo": "Carmo",
-    "passarinhos": "Passarinhos",
-    "pinheiro grosso": "Pinheiro Grosso",
-    "vilela": "Vilela",
-    "dr sa fortes": "Dr. Sá Fortes",
-    "sa fortes": "Dr. Sá Fortes",
-    "dr jose guimaraes": "Dr. José Guimarães",
-    "irmaos pinto": "Irmãos Pinto",
-    "jardim bandeirantes": "Jardim Bandeirantes",
-    "joaquim gabriel de souza": "Joaquim Gabriel de Souza",
-    "nova barroso": "Nova Barroso",
-    "rosario": "Rosário",
-    "genesio gracano": "Genésio Graçano",
-    "eldorado": "Eldorado",
-    "el dourado": "Eldorado",
-    "balneario riviera real": "Balneário Riviera Real",
-    "represa de camargos": "Represa de Camargos",
-    "repressa de camargos": "Represa de Camargos",
-    "engenho de serra": "Engenho de Serra",
-    "engenho de serra sao sebastiao da vitoria": "Engenho de Serra",
-    "varzea": "Várzea",
-    "sao dimas": "São Dimas",
-    "bananal": "Bananal",
-    "estiva": "Estiva",
-    "invejosa": "Invejosa",
-    "tremenbe": CIDADE_TREMEMBE,
-    "tremembe": CIDADE_TREMEMBE,
-    "parque dos bandeirantes 2": "Parque dos Bandeirantes II",
-    "residencial parque dos bandeirantes ii": "Parque dos Bandeirantes II",
-    "residencial parque dos bandeirantes": "Parque dos Bandeirantes",
-    "povoado sao caetano": "Povoado de São Caetano",
-    "nossa senhora da penha": "Nossa Senhora da Penha",
-    "terras de oyama": "Terras de Oyama",
-    "condominio morada do sol": "Condomínio Morada do Sol",
-    "loteamento balneario da capela": "Loteamento Balneário da Capela",
-    "loteamento residencial colinas": "Loteamento Residencial Colinas",
-    # Padronizações adicionais e correções de variações recorrentes
-    "pio xll": "Pio XII",
-    "bomfim": "Bonfim",
-    "caeira": "Caieiras",
-    "caeiras": "Caieiras",
-    "tijuco": "Tejuco",
-    "campana dell vento": "Campana Del Vento",
-    "campanas del vento": "Campana Del Vento",
-    "colonia": "Colônia do Marçal",
-    "vila santa teresinha": "Vila Santa Terezinha",
-    "villa del rei": "Vila Del Rei",
-    "villa tiradentes": "Vila Tiradentes",
-    "varzea de faria": "Várzea do Faria",
-    "parque real bonfim": "Parque Real",
-    "condominio recanto da serra colonia": BAIRRO_RECANTO_DA_SERRA,
-    "condominio colinas dos inconfidentes": "Colinas dos Inconfidentes",
-    "cond terra dos cuiabas": "Terra dos Cuiabás",
-    "condominio dos cuiabas": "Terra dos Cuiabás",
-    "cond maria barbosa": "Condomínio Maria Barbosa",
-    "alto de fatima": "Alto de Fátima",
-    "vila fatima": "Vila Fátima",
-    "n sra conceicao": "Nossa Senhora da Conceição",
-    "jose operario": "São José Operário",
-    "jardins coloniais": BAIRRO_JARDIM_COLONIA,
-    "jardim da serra": "Jardins da Serra",
-    "loteamento cidade universitaria": "Cidade Universitária",
-    "loteamento jardim das acacias": "Jardim das Acácias",
-    "loteamento nova colonia": "Nova Colônia",
-    "residencial nova colonia": "Nova Colônia",
-    "loteamento novo horizonte": "Novo Horizonte",
-    "loteamento parque bela vista": "Parque Bela Vista",
-    "loteamento sao martinho": "São Martinho",
-    "residencial sao martinho colonia do marcal": "São Martinho",
-    "loteamento vicentini": "Residencial Vicentini",
-    "loteamento vista da serra": "Vista da Serra",
-    "residencial vista da serra": "Vista da Serra",
-    "loteamento quinta barroca": "Quinta Barroca",
-    "loteamento passaredo": "Residencial Passaredo",
-    "residencial parque dos ipes": "Parque dos Ipês",
-    "parque dos ipes": "Parque dos Ipês",
-    "parque dos bandeirantes 1": "Parque dos Bandeirantes I",
-    "residencial bandeirantes ii": "Parque dos Bandeirantes II",
-    "residencial mirante tiradentes": "Residencial Mirante de Tiradentes",
-    "park sao joao": "Parque São João del Rei",
-    "distrito caburu": "Caburu",
-    "distrito emboabas": "Emboabas",
-    "distrito do elvas": "Elvas",
-    "distrito do rio das mortes": "Rio das Mortes",
-    "distrito das pitangueiras": "Pitangueiras",
-    "estacao de tiradentes": "Estação",
-    "vitoriano velozo": BAIRRO_BICHINHO,
-    "restiga de baixo": "Restinga de Baixo",
-    "povaodo empaca viagem": "Povoado Empaca Viagem",
-    "empaca viagem": "Povoado Empaca Viagem",
-    "povoado januario": "Povoado do Januário",
-    "januario": "Povoado do Januário",
-    "povoado do canela": "Canela",
-    "morro dos ventos bairro parque": "Morro dos Ventos",
-    "morro do capote": "Capote",
-    "recanto da pedras": "Recanto das Pedras",
-    "capao do embira zona rural": "Capão do Embira",
-    "gloria": "Glória",
-    "cassia": "Cássia",
-    "curral novo": "Curral Novo de Minas",
-    "alto da aguas": "Alto das Águas",
-    "c marcal": "Colônia do Marçal",
-    "colonia do marcal carmindo": "Carmindo",
-    "colonia jose teodoro": "Colônia do Marçal",
-    "bona vitta": "Colônia do Marçal",
-    "vila francisco": "Colônia do Marçal",
-    "campana": "Campana Del Vento",
-    "condominio monte verte": BAIRRO_MONTE_VERDE,
-    "condominio monteverde": BAIRRO_MONTE_VERDE,
-    "condominio dos inconfidentes": "Colinas dos Inconfidentes",
-    "condomino jardins coloniais": BAIRRO_JARDIM_COLONIA,
-    "jardim nossa senhora de fatima": BAIRRO_VILA_NS_FATIMA,
-    "lenheiro": BAIRRO_RESIDENCIAL_LENHEIRO,
-    "lot vista da serra": "Vista da Serra",
-    "residencial novo horizonte": "Novo Horizonte",
-    "villa rica": "Portal Vila Rica",
-    "villa santa terezinha": "Vila Santa Terezinha",
-    "fazenda pombal": "Pombal",
-    "caminho morro grande": "Morro Grande",
-    "povoado do fe": "Povoado do Fé",
-    "sao judas tadeu caieiras": "São Judas Tadeu",
-    "trindade caburu": "Caburu",
-    "inocoop": "Inocoop",
-    # São José dos Campos e Jacareí (principais variações)
-    "jardim aquarius": "Jardim Aquarius",
-    "jd aquarius": "Jardim Aquarius",
-    "parque residencial aquarius": "Jardim Aquarius",
-    "urbanova": "Urbanova",
-    "urbanova i": "Urbanova",
-    "vila ema": "Vila Ema",
-    "vila adyana": "Vila Adyana",
-    "vila adiana": "Vila Adyana",
-    "jardim esplanada": "Jardim Esplanada",
-    "jd esplanada": "Jardim Esplanada",
-    "jardim esplanada ii": "Jardim Esplanada II",
-    "jardim apolo": "Jardim Apolo",
-    "jardim apolo i": "Jardim Apolo I",
-    "jardim apolo ii": "Jardim Apolo II",
-    "jardim das industrias": "Jardim das Indústrias",
-    "jd das industrias": "Jardim das Indústrias",
-    "jardim satelite": "Jardim Satélite",
-    "jd satelite": "Jardim Satélite",
-    "bosque dos eucaliptos": "Bosque dos Eucaliptos",
-    "parque industrial": "Parque Industrial",
-    "pq industrial": "Parque Industrial",
-    "campos de sao jose": "Campos de São José",
-    "vista verde": "Vista Verde",
-    "eugenio de melo": "Eugênio de Melo",
-    "eugenio de mello": "Eugênio de Melo",
-    "santana": "Santana",
-    "vila industrial": "Vila Industrial",
-    "vila tatetuba": "Vila Tatetuba",
-    "monte castelo": "Monte Castelo",
-    "jardim oswaldo cruz": "Jardim Oswaldo Cruz",
-    "jardim sao dimas": "Jardim São Dimas",
-    "jardim america": "Jardim América",
-    "jardim paulista": "Jardim Paulista",
-    "jardim oriente": "Jardim Oriente",
-    "jardim morumbi": "Jardim Morumbi",
-    "jardim colonial": "Jardim Colonial",
-    "jardim portugal": "Jardim Portugal",
-    "jardim das colinas": "Jardim das Colinas",
-    "jardim golfe": "Jardim do Golfe",
-    "jardim do golfe": "Jardim do Golfe",
-    "alphaville": "Alphaville",
-    "condominio residencial alphaville": "Alphaville",
-    "condominio residencial alphaville i": "Alphaville I",
-    "condominio residencial alphaville ii": "Alphaville II",
-    "flamboyant": "Parque Residencial Flamboyant",
-    "parque residencial flamboyant": "Parque Residencial Flamboyant",
-    "31 de marco": "31 de Março",
-    "conjunto residencial trinta e um de marco": "31 de Março",
-    "conjunto residencial esplanada do sol": "Esplanada do Sol",
-    "portal dos passaros": "Portal dos Pássaros",
-    "condominio recanto santa barbara": "Recanto Santa Bárbara",
-    "recanto santa barbara residencial": "Recanto Santa Bárbara",
-    "condominio residencial mirante do vale": "Mirante do Vale",
-    "jardim residencial doutor lessa": "Jardim Dr. Lessa",
-    "jardim doutor lessa": "Jardim Dr. Lessa",
-    "jardim altavila": "Jardim Altavila",
-    "vila branca": "Villa Branca",
-    "villa branca": "Villa Branca",
-    "loteamento villa branca": "Villa Branca",
-    "jardim california": "Jardim Califórnia",
-    "jardim santa maria": "Jardim Santa Maria",
-    "mirante do vale": "Mirante do Vale",
-    "parque santo antonio": "Parque Santo Antônio",
-    "parque santo anotonio": "Parque Santo Antônio",
-    "jardim maria amelia": "Jardim Maria Amélia",
-    "loteamento jardim sol nascente": "Jardim Sol Nascente",
-    "jardim sol nascente": "Jardim Sol Nascente",
-    "parque meia lua": "Parque Meia Lua",
-    "cidade jardim": "Cidade Jardim",
-    "jardim florida": "Jardim Flórida",
-    "jardim mesquita": "Jardim Mesquita",
-    "jardim elza maria": "Jardim Elza Maria",
-    "jardim das oliveiras": "Jardim das Oliveiras",
-    "jardim santa marina": "Jardim Santa Marina",
-    "parque california": "Parque Califórnia",
-    "parque brasil": "Parque Brasil",
-    "parque itamaraty": "Parque Itamaraty",
-    "aviao": "Jardim Avião",
-    "chacaras reunidas": "Chácaras Reunidas",
-    "putim": "Putim",
-    "torrao de ouro": "Torrão de Ouro",
-    "residencial uniao": "Residencial União",
-    "parque novo horizonte": "Parque Novo Horizonte",
-    "jardim motorama": "Jardim Motorama",
-    "parque residencial uniao": "Residencial União",
-    "jardim sao jose": "Jardim São José",
-    "sao francisco xavier": "São Francisco Xavier",
-}
-
 PALAVRAS_MINUSCULAS = {"de", "da", "do", "das", "dos", "e", "em", "no", "na", "nos", "nas", "del"}
 ALGARISMOS_ROMANOS = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
-BAIRROS_INVALIDOS = {
-    "nao informado",
-    "n i",
-    "bairro",
-    "bairro invalido",
-    "bairro parque",
-    "fim comercial",
-    "condominio",
-    "undefined",
-    "distrito de",
-    "dom",
-    "entrada",
-    "trevo",
-    "represa",
-    "povoado",
-    "rodovia",
-    "praia",
-    "passa se o ponto",
-    "a vagar",
-    "zueira",
-    "litoral norte",
-    "med center",
-    "life center del rei",
-    "life center del rey",
-    "edificio manhattan lacca",
-    "edificio manhattan",
-    "my view residence lacca",
-    "my view residence",
-    "berlin residence",
-    "montrezor residencial evler",
-    "montrezor residencial",
-    "reserva das andorinhas inc",
-    "reserva das andorinhas",
-    "sollare residencial clube",
-    "residencial vienna",
-    "vila munich residencial",
-    "benza home rezort",
-    "benza home resort",
-    "benza",
-    "alta vista park",
-    "conde de linhares",
-    "recanto dos sinos",
-    "condominio village 8 de dezembro",
-    "residencial 31 marco",
-    "residencial vila conde",
-    "residencial vila nova",
-    "residencial barbosa",
-    "av leite de castro",
-    "avenida leite de castro",
-    "av 08 de dezembro",
-    "av oito de dezembro",
-    "avenida oito de dezembro",
-    "alto da 8 de dezembro",
-    "trevo da 8 dezembro",
-    "trevo da av 08 de dezembro",
-    "trevo de tiradentes",
-    "trevo de",
-    "trevo prados",
-    "trevo do eloi",
-    "br 265",
-    "br265",
-    "br 494",
-    "br 383",
-    "colonia do felizardo",
-}
-TERMOS_PARENTESES_IGNORAR = {
-    "a vagar",
-    "vago",
-    "alugado",
-    "vendido",
-    "lancamento",
-    "na planta",
-    "em construcao",
-    "oportunidade",
-    "promocao",
-    "exclusivo",
-    "exclusividade",
-    "disponivel",
-}
-PREFIXOS_NAO_BAIRRO = (
-    "av ",
-    "avenida ",
-    "rua ",
-    "rodovia ",
-    "estrada ",
-    "edificio ",
-    "ed ",
-    "trevo ",
-)
 TERMOS_ANUNCIO_CIDADE = ("fazenda", "sitio", "chacara", "casa", "lote", "hectare", "apartamento", "imoveis")
-TERMOS_BAIRRO_DESCRICAO = (
-    "casa no ",
-    "casa com ",
-    "chacara com ",
-    "terreno com ",
-    "excelente ",
-    "otimo ",
-    "otimos ",
-    "passa se ",
-    "quartos",
-    "banheiros",
-    "garagem",
-    "piscina",
-    "m2",
-    "ao lado do ",
-    "hectares",
+
+_ABREVIACOES_PREFIXO_BAIRRO = (
+    (re.compile(r"^(?:jd\.\s*|jd\s+)", re.IGNORECASE), "Jardim "),
+    (re.compile(r"^(?:pq\.\s*|pq\s+)", re.IGNORECASE), "Parque "),
+    (re.compile(r"^(?:vl\.\s*|vl\s+)", re.IGNORECASE), "Vila "),
+    (re.compile(r"^(?:cid\.\s*|cid\s+)", re.IGNORECASE), "Cidade "),
+    (re.compile(r"^(?:chs\.\s*|chs\s+)", re.IGNORECASE), "Chácaras "),
+    (re.compile(r"^(?:ch\.\s*|ch\s+)", re.IGNORECASE), "Chácaras "),
+    (re.compile(r"^(?:conj\.\s*|conj\s+)", re.IGNORECASE), "Conjunto "),
+    (re.compile(r"^(?:res\.\s*|res\s+)", re.IGNORECASE), "Residencial "),
+    (re.compile(r"^(?:cond\.\s*|cond\s+)", re.IGNORECASE), "Condomínio "),
+    (re.compile(r"^(?:lot\.\s*|lot\s+)", re.IGNORECASE), "Loteamento "),
 )
+
+_RE_STA = re.compile(r"\bst[ªa]\.?\s+", re.IGNORECASE)
+_RE_STO = re.compile(r"\bsto\.?\s+", re.IGNORECASE)
+_RE_ST_FEM = re.compile(
+    r"\bst\.?\s+(?=(?:cruz|marina|helena|maria|clara|paula|in[eê]s|b[aá]rbara|rita|terezinha|teresinha|cec[ií]lia|izabel|isabel|luzia|m[oô]nica)\b)",
+    re.IGNORECASE,
+)
+
+_PREFIXOS_REDUNDANTES_BAIRRO = (
+    re.compile(r"^condom[ií]nio\s+residencial\s+", re.IGNORECASE),
+    re.compile(r"^condom[ií]nio\s+", re.IGNORECASE),
+    re.compile(r"^loteamento\s+residencial\s+", re.IGNORECASE),
+    re.compile(r"^loteamento\s+", re.IGNORECASE),
+    re.compile(r"^conjunto\s+residencial\s+", re.IGNORECASE),
+    re.compile(r"^conjunto\s+habitacional\s+", re.IGNORECASE),
+    re.compile(r"^bairro\s+(?:do|da|dos|das)\s+", re.IGNORECASE),
+    re.compile(r"^bairro\s+", re.IGNORECASE),
+)
+
+_PALAVRAS_TIPO_LOCAL_SEM_RESIDENCIAL = (
+    "parque ",
+    "jardim ",
+    "vila ",
+    "bosque ",
+    "chacaras ",
+    "chacara ",
+    "portal ",
+    "recanto ",
+    "altos ",
+    "colinas ",
+    "reserva ",
+    "terras ",
+    "mirante ",
+    "ecopark ",
+    "estancia ",
+    "quinta ",
+    "morada ",
+    "sol ",
+    "vista ",
+    "nova ",
+    "novo ",
+    "monte ",
+    "campo ",
+)
+
+_ARABICO_PARA_ROMANO = {"1": "I", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI"}
+_RE_DATA_OU_RODOVIA = re.compile(
+    r"\b(?:br|km)\s*\d+|\b\d+\s+de\s+(?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b",
+    re.IGNORECASE,
+)
+_RE_NUMERICO_OU_COORD = re.compile(r"^-?\d+(?:[.,]\d+)?$")
+_RE_CEP = re.compile(r"^\d{5}-?\d{3}$")
 
 
 def _capitalizar_subtoken(sub: str, forcar_minuscula: bool) -> str:
@@ -978,33 +575,123 @@ def _extrair_bairro_parenteses(bairro: str) -> str:
     return parte_b
 
 
-def _eh_bairro_descricao_invalida(bairro: str, chave_b: str) -> bool:
+def _colapsar_palavras_duplicadas(texto: str) -> str:
+    palavras = texto.split()
+    if len(palavras) <= 1:
+        return texto
+    resultado = []
+    chave_anterior = None
+    for palavra in palavras:
+        chave_atual = _chave_comparacao(palavra)
+        if chave_atual and chave_atual == chave_anterior:
+            continue
+        resultado.append(palavra)
+        chave_anterior = chave_atual
+    return " ".join(resultado)
+
+
+def _expandir_abreviacoes_bairro(bairro: str) -> str:
+    texto = bairro.strip()
+    for padrao, substituto in _ABREVIACOES_PREFIXO_BAIRRO:
+        novo = padrao.sub(substituto, texto)
+        if novo != texto:
+            texto = novo
+            break
+    texto = _RE_STA.sub("Santa ", texto)
+    texto = _RE_STO.sub("Santo ", texto)
+    texto = _RE_ST_FEM.sub("Santa ", texto)
+    return re.sub(r"\s+", " ", texto).strip()
+
+
+def _remover_prefixo_redundante_bairro(bairro: str, chave_c: str, uf: str = "") -> str:
+    texto = bairro.strip()
+    chave_atual = _chave_comparacao(texto)
+    if not chave_atual:
+        return texto
+    # Preserva nomes canônicos já mapeados (ex.: Residencial Lenheiro, Condomínio Tiradentes Ville)
+    if obter_bairro_canonico(chave_atual, chave_c, uf):
+        return texto
+    if chave_atual == "bairro rural":
+        return BAIRRO_ZONA_RURAL
+
+    for padrao in _PREFIXOS_REDUNDANTES_BAIRRO:
+        candidato = padrao.sub("", texto).strip(" ,.-")
+        if candidato != texto:
+            chave_cand = _chave_comparacao(candidato)
+            if len(chave_cand) >= 3:
+                texto = candidato
+                chave_atual = chave_cand
+            break
+
+    if re.match(r"^residencial\s+", texto, flags=re.IGNORECASE):
+        candidato = re.sub(r"^residencial\s+", "", texto, flags=re.IGNORECASE).strip(" ,.-")
+        chave_cand = _chave_comparacao(candidato)
+        if len(chave_cand) >= 3 and chave_cand.startswith(_PALAVRAS_TIPO_LOCAL_SEM_RESIDENCIAL):
+            if not obter_bairro_canonico(chave_atual, chave_c, uf):
+                texto = candidato
+
+    return texto
+
+
+def _padronizar_algarismo_final(bairro: str) -> str:
+    palavras = bairro.split()
+    if len(palavras) < 3:
+        return bairro
+    ultimo = palavras[-1]
+    if ultimo not in _ARABICO_PARA_ROMANO:
+        return bairro
+    chave_completa = _chave_comparacao(bairro)
+    if _RE_DATA_OU_RODOVIA.search(chave_completa):
+        return bairro
+    palavras[-1] = _ARABICO_PARA_ROMANO[ultimo]
+    return " ".join(palavras)
+
+
+def _eh_bairro_descricao_invalida(bairro: str, chave_b: str, chave_c: str = "", uf: str = "") -> bool:
     if len(bairro) > 50:
         return True
-    if chave_b not in BAIRROS_CANONICOS:
+    canonico = obter_bairro_canonico(chave_b, chave_c, uf)
+    if not canonico:
         if any(chave_b.startswith(p) for p in PREFIXOS_NAO_BAIRRO):
             return True
         if re.match(r"^br\s*\d", chave_b):
+            return True
+        if PADROES_EDIFICIO_LANCAMENTO.search(chave_b):
             return True
     padded = f" {chave_b} "
     return any(termo in padded for termo in TERMOS_BAIRRO_DESCRICAO)
 
 
-def _extrair_bairro_de_descricao(chave_b: str) -> Optional[str]:
-    chaves_candidatas = sorted(
-        (k for k in BAIRROS_CANONICOS if len(k) >= 6),
-        key=len,
-        reverse=True,
-    )
-    for k in chaves_candidatas:
-        if re.search(rf"\b{re.escape(k)}\b", chave_b):
-            return BAIRROS_CANONICOS[k]
+def _extrair_bairro_de_descricao(chave_b: str, chave_c: str = "", uf: str = "") -> Optional[str]:
+    mapas = []
+    if chave_c and chave_c in BAIRROS_POR_CIDADE:
+        mapas.append(BAIRROS_POR_CIDADE[chave_c])
+    uf_norm = (uf or "").strip().upper()
+    if uf_norm == "MG":
+        mapas.extend([BAIRROS_MG_COMUNS, BAIRROS_GLOBAIS])
+    elif uf_norm == "SP":
+        mapas.extend([BAIRROS_SP_COMUNS, BAIRROS_GLOBAIS])
+    elif uf_norm:
+        mapas.append(BAIRROS_GLOBAIS)
+    else:
+        mapas.append(BAIRROS_CANONICOS)
+
+    for mapa in mapas:
+        chaves_candidatas = sorted(
+            (k for k in mapa if len(k) >= 6),
+            key=len,
+            reverse=True,
+        )
+        for k in chaves_candidatas:
+            if re.search(rf"\b{re.escape(k)}\b", chave_b):
+                return mapa[k]
     return None
 
 
-def _finalizar_nome_bairro(bairro: str, chave_b: str) -> str:
-    if chave_b in BAIRROS_CANONICOS:
-        return BAIRROS_CANONICOS[chave_b]
+def _finalizar_nome_bairro(bairro: str, chave_b: str, chave_c: str = "", uf: str = "") -> str:
+    canonico = obter_bairro_canonico(chave_b, chave_c, uf)
+    if canonico:
+        return canonico
     return _formatar_titulo_bairro(bairro)
 
 
@@ -1067,14 +754,24 @@ def _corrigir_casos_especiais_cidade(
         if chave_b == "belvedere" and "vila belizario" in _chave_comparacao(logradouro_raw or ""):
             return bairro, cidade, ("Vila Belizário", CIDADE_SJDR)
 
-    if chave_c not in CIDADES_CANONICAS and chave_c in BAIRROS_CANONICOS and (
+    if chave_c not in CIDADES_CANONICAS and obter_bairro_canonico(chave_c) and (
         not bairro or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c
     ):
-        bairro_real = BAIRROS_CANONICOS[chave_c]
+        bairro_real = obter_bairro_canonico(chave_c)
         cidade_real = CIDADE_TIRADENTES if bairro_real in BAIRROS_TIRADENTES else CIDADE_SJDR
         return bairro_real, cidade_real, (bairro_real, cidade_real)
 
     return bairro, cidade, None
+
+
+def _eh_chave_bairro_rejeitada(bairro: str, chave_b: str, chave_c: str) -> bool:
+    if not chave_b or len(chave_b) <= 2 or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c:
+        return True
+    if _RE_NUMERICO_OU_COORD.match(bairro.strip()) or _RE_CEP.match(bairro.strip()):
+        return True
+    if chave_b.replace(" ", "").isdigit():
+        return True
+    return False
 
 
 def normalizar_localizacao(
@@ -1084,7 +781,8 @@ def normalizar_localizacao(
 ) -> Tuple[str, str]:
     """
     Normaliza o par (bairro, cidade), corrigindo sufixos '/ MG', inversões cidade/bairro,
-    sub-bairros entre parênteses, entidades HTML e variações de grafia/acentuação.
+    sub-bairros entre parênteses, abreviações, prefixos redundantes, palavras duplicadas,
+    entidades HTML e variações de grafia/acentuação.
     """
     cidade_limpa = _limpar_texto_bruto(cidade_raw)
     cidade = normalizar_cidade(cidade_limpa)
@@ -1097,24 +795,38 @@ def normalizar_localizacao(
         return retorno_direto
 
     bairro, cidade = _separar_sufixo_cidade_uf(bairro, cidade)
-    bairro = re.sub(r"\s+", " ", bairro).strip(" ,.-")
+    bairro = re.sub(r"\s+", " ", bairro).strip(" ?!;,.-/")
     if not bairro:
         return BAIRRO_NAO_INFORMADO, cidade
 
-    bairro = _extrair_bairro_parenteses(bairro)
+    bairro = _extrair_bairro_parenteses(bairro).strip(" ?!;,.-/")
+    bairro = _colapsar_palavras_duplicadas(bairro)
     chave_b = _chave_comparacao(bairro)
     chave_c = _chave_comparacao(cidade)
+    uf = inferir_estado_cidade(cidade)
 
-    if not chave_b or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c:
+    if _eh_chave_bairro_rejeitada(bairro, chave_b, chave_c):
         return BAIRRO_NAO_INFORMADO, cidade
 
-    if _eh_bairro_descricao_invalida(bairro, chave_b):
-        extraido = _extrair_bairro_de_descricao(chave_b)
-        if not extraido:
-            return BAIRRO_NAO_INFORMADO, cidade
-        bairro_final = extraido
+    canonico_direto = obter_bairro_canonico(chave_b, chave_c, uf)
+    if canonico_direto:
+        bairro_final = canonico_direto
     else:
-        bairro_final = _finalizar_nome_bairro(bairro, chave_b)
+        bairro = _expandir_abreviacoes_bairro(bairro)
+        bairro = _remover_prefixo_redundante_bairro(bairro, chave_c, uf)
+        bairro = _padronizar_algarismo_final(bairro)
+        chave_b = _chave_comparacao(bairro)
+
+        if _eh_chave_bairro_rejeitada(bairro, chave_b, chave_c):
+            return BAIRRO_NAO_INFORMADO, cidade
+
+        if _eh_bairro_descricao_invalida(bairro, chave_b, chave_c, uf):
+            extraido = _extrair_bairro_de_descricao(chave_b, chave_c, uf)
+            if not extraido:
+                return BAIRRO_NAO_INFORMADO, cidade
+            bairro_final = extraido
+        else:
+            bairro_final = _finalizar_nome_bairro(bairro, chave_b, chave_c, uf)
 
     if not cidade_limpa and bairro_final in {"César de Pina", "Águas Santas", "Candonga"}:
         cidade = CIDADE_TIRADENTES
