@@ -28,6 +28,8 @@ import {
     obterNomeEstado,
     obterCidadesDoEstado,
     obterBairrosDoEscopo,
+    obterImobiliariasDoEstado,
+    inferirEstadoPelaCidade,
 } from '../utils/estados';
 
 const SKELETON_IDS = ['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5', 'sk-6', 'sk-7', 'sk-8', 'sk-9'];
@@ -325,17 +327,27 @@ const Home = () => {
         salvarScrollSalvo(0);
         setMeta((m) => ({ ...m, page: 1 }));
         setFiltros((prev) => {
+            const estadoFinal = cidadeHero
+                ? (inferirEstadoPelaCidade(opcoesFiltro, cidadeHero) || prev.estado)
+                : prev.estado;
             const trocouCidade = cidadeHero !== prev.cidade;
-            const bairrosValidos = obterBairrosDoEscopo(opcoesFiltro, prev.estado, cidadeHero);
+            const bairrosValidos = obterBairrosDoEscopo(opcoesFiltro, estadoFinal, cidadeHero);
             const bairroMantido =
                 !trocouCidade || (prev.bairro && bairrosValidos.includes(prev.bairro))
                     ? prev.bairro
                     : '';
+            const imobsValidas = obterImobiliariasDoEstado(opcoesFiltro, estadoFinal);
+            const imobMantida =
+                prev.imobiliaria && imobsValidas.includes(prev.imobiliaria)
+                    ? prev.imobiliaria
+                    : '';
             return {
                 ...prev,
+                estado: estadoFinal,
                 cidade: cidadeHero,
                 busca: buscaHero.trim(),
                 bairro: bairroMantido,
+                imobiliaria: imobMantida,
             };
         });
     };

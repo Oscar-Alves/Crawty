@@ -24,6 +24,7 @@ import {
     obterCidadesDoEstado,
     obterBairrosDoEscopo,
     obterImobiliariasDoEstado,
+    inferirEstadoPelaCidade,
 } from '../utils/estados';
 
 export const FILTROS_INICIAIS = {
@@ -260,9 +261,19 @@ const Filtros = ({
             }
 
             if (campo === 'cidade') {
-                const bairrosDaNovaCidade = obterBairrosDoEscopo(opcoes, prev.estado, valor);
+                if (valor && !prev.estado) {
+                    const ufInferida = inferirEstadoPelaCidade(opcoes, valor);
+                    if (ufInferida) {
+                        novo.estado = ufInferida;
+                    }
+                }
+                const bairrosDaNovaCidade = obterBairrosDoEscopo(opcoes, novo.estado, valor);
                 if (prev.bairro && !bairrosDaNovaCidade.includes(prev.bairro)) {
                     novo.bairro = '';
+                }
+                const imobsNovoEstado = obterImobiliariasDoEstado(opcoes, novo.estado);
+                if (prev.imobiliaria && !imobsNovoEstado.includes(prev.imobiliaria)) {
+                    novo.imobiliaria = '';
                 }
             }
 

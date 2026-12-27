@@ -40,11 +40,8 @@ export const obterEstadosDisponiveis = (opcoes) => {
         .map((e) => String(e).trim().toUpperCase())
         .filter((uf) => Boolean(META_ESTADOS[uf]));
     if (limpos.length === 0) return ['MG', 'SP'];
-    const prioridade = { MG: 0, SP: 1 };
-    return Array.from(new Set(limpos)).sort(
-        (a, b) =>
-            (prioridade[a] ?? 99) - (prioridade[b] ?? 99) ||
-            obterNomeEstado(a).localeCompare(obterNomeEstado(b), 'pt-BR')
+    return Array.from(new Set(limpos)).sort((a, b) =>
+        obterNomeEstado(a).localeCompare(obterNomeEstado(b), 'pt-BR')
     );
 };
 
