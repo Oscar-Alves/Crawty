@@ -26,6 +26,28 @@ from crawlers.celso_jr import CelsoJrCrawler
 from crawlers.carazza import CarazzaCrawler
 from crawlers.trindade import TrindadeCrawler
 from crawlers.terra_dos_imoveis import TerraDosImoveisCrawler
+from crawlers.base_kenlo import BaseKenloCrawler
+from crawlers.kenlo_vale import (
+    GrotheLimaCrawler,
+    I9ValeCrawler,
+    ImoveisAquariusCrawler,
+    NovellisCrawler,
+    CorretoraNascimentoCrawler,
+    UnikeCrawler,
+    UrbanovaCrawler,
+    I9SelectCrawler,
+    SilverioCrawler,
+    EthosCrawler,
+    MilImoveisCrawler,
+    FabricioLopesCrawler,
+    PremiumImobCrawler,
+    LTImoveisCrawler,
+    ValterGoncalvesCrawler,
+    AssertivaCrawler,
+)
+from crawlers.base_arbo import BaseArboCrawler
+from crawlers.arbo_vale import PiramideCrawler, EmbaixatrizCrawler
+from crawlers.grupo_kaza import GrupoKazaCrawler
 
 __all__ = [
     "BaseHomeclixCrawler",
@@ -56,4 +78,25 @@ __all__ = [
     "CarazzaCrawler",
     "TrindadeCrawler",
     "TerraDosImoveisCrawler",
+    "BaseKenloCrawler",
+    "GrotheLimaCrawler",
+    "I9ValeCrawler",
+    "ImoveisAquariusCrawler",
+    "NovellisCrawler",
+    "CorretoraNascimentoCrawler",
+    "UnikeCrawler",
+    "UrbanovaCrawler",
+    "I9SelectCrawler",
+    "SilverioCrawler",
+    "EthosCrawler",
+    "MilImoveisCrawler",
+    "FabricioLopesCrawler",
+    "PremiumImobCrawler",
+    "LTImoveisCrawler",
+    "ValterGoncalvesCrawler",
+    "AssertivaCrawler",
+    "BaseArboCrawler",
+    "PiramideCrawler",
+    "EmbaixatrizCrawler",
+    "GrupoKazaCrawler",
 ]

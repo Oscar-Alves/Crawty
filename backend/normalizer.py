@@ -7,6 +7,7 @@ try:
 except ImportError:
     from backend.foto_utils import normalizar_url_foto, normalizar_link_terra_dos_imoveis
 
+MAX_FOTOS_IMOVEL = 10
 CIDADE_SJDR = "São João del Rei"
 CIDADE_TREMEMBE = "Tremembé"
 CIDADE_TIRADENTES = "Tiradentes"
@@ -112,6 +113,60 @@ CIDADES_CANONICAS = {
     "souto soares": "Souto Soares",
     "centenario do sul": "Centenário do Sul",
     "taguatinga": "Taguatinga",
+    # Vale do Paraíba / Litoral Norte SP / Região Metropolitana SP
+    "sao jose dos campos": "São José dos Campos",
+    "sjc": "São José dos Campos",
+    "jacarei": "Jacareí",
+    "taubate": "Taubaté",
+    "cacapava": "Caçapava",
+    "pindamonhangaba": "Pindamonhangaba",
+    "guaratingueta": "Guaratinguetá",
+    "lorena": "Lorena",
+    "cruzeiro": "Cruzeiro",
+    "campos do jordao": "Campos do Jordão",
+    "santa branca": "Santa Branca",
+    "paraibuna": "Paraibuna",
+    "igarata": "Igaratá",
+    "jambeiro": "Jambeiro",
+    "monteiro lobato": "Monteiro Lobato",
+    "sao bento do sapucai": "São Bento do Sapucaí",
+    "santo antonio do pinhal": "Santo Antônio do Pinhal",
+    "caraguatatuba": "Caraguatatuba",
+    "sao sebastiao": "São Sebastião",
+    "ubatuba": "Ubatuba",
+    "ilhabela": "Ilhabela",
+    "mogi das cruzes": "Mogi das Cruzes",
+    "guararema": "Guararema",
+    "santa isabel": "Santa Isabel",
+    "sao paulo": "São Paulo",
+    "guarulhos": "Guarulhos",
+    "atibaia": "Atibaia",
+    "campinas": "Campinas",
+    "santos": "Santos",
+    "bertioga": "Bertioga",
+    "salesopolis": "Salesópolis",
+    "redencao da serra": "Redenção da Serra",
+    "natividade da serra": "Natividade da Serra",
+    "sao luiz do paraitinga": "São Luiz do Paraitinga",
+    "sao luis do paraitinga": "São Luiz do Paraitinga",
+    "cunha": "Cunha",
+    "potim": "Potim",
+    "aparecida": "Aparecida",
+    "cachoeira paulista": "Cachoeira Paulista",
+    "roseira": "Roseira",
+    "lagoinha": "Lagoinha",
+    "piquete": "Piquete",
+    "aruja": "Arujá",
+    "suzano": "Suzano",
+    "poa": "Poá",
+    "mairipora": "Mairiporã",
+    "nazare paulista": "Nazaré Paulista",
+    "joanopolis": "Joanópolis",
+    "piracaia": "Piracaia",
+    "itatiaia": "Itatiaia",
+    "itanhaem": "Itanhaém",
+    "sao bernardo do campo": "São Bernardo do Campo",
+    "uberaba": "Uberaba",
 }
 
 # Bairros macro que, quando aparecem junto de um loteamento/sub-bairro entre parênteses,
@@ -426,6 +481,89 @@ BAIRROS_CANONICOS = {
     "cassia": "Cássia",
     "curral novo": "Curral Novo de Minas",
     "benza": "Benza Home Resort",
+    # São José dos Campos e Jacareí (principais variações)
+    "jardim aquarius": "Jardim Aquarius",
+    "jd aquarius": "Jardim Aquarius",
+    "parque residencial aquarius": "Jardim Aquarius",
+    "urbanova": "Urbanova",
+    "urbanova i": "Urbanova",
+    "vila ema": "Vila Ema",
+    "vila adyana": "Vila Adyana",
+    "vila adiana": "Vila Adyana",
+    "jardim esplanada": "Jardim Esplanada",
+    "jd esplanada": "Jardim Esplanada",
+    "jardim esplanada ii": "Jardim Esplanada II",
+    "jardim apolo": "Jardim Apolo",
+    "jardim apolo i": "Jardim Apolo I",
+    "jardim apolo ii": "Jardim Apolo II",
+    "jardim das industrias": "Jardim das Indústrias",
+    "jd das industrias": "Jardim das Indústrias",
+    "jardim satelite": "Jardim Satélite",
+    "jd satelite": "Jardim Satélite",
+    "bosque dos eucaliptos": "Bosque dos Eucaliptos",
+    "parque industrial": "Parque Industrial",
+    "pq industrial": "Parque Industrial",
+    "campos de sao jose": "Campos de São José",
+    "vista verde": "Vista Verde",
+    "eugenio de melo": "Eugênio de Melo",
+    "eugenio de mello": "Eugênio de Melo",
+    "santana": "Santana",
+    "vila industrial": "Vila Industrial",
+    "vila tatetuba": "Vila Tatetuba",
+    "monte castelo": "Monte Castelo",
+    "jardim oswaldo cruz": "Jardim Oswaldo Cruz",
+    "jardim sao dimas": "Jardim São Dimas",
+    "jardim america": "Jardim América",
+    "jardim paulista": "Jardim Paulista",
+    "jardim oriente": "Jardim Oriente",
+    "jardim morumbi": "Jardim Morumbi",
+    "jardim colonial": "Jardim Colonial",
+    "jardim portugal": "Jardim Portugal",
+    "jardim das colinas": "Jardim das Colinas",
+    "jardim golfe": "Jardim do Golfe",
+    "jardim do golfe": "Jardim do Golfe",
+    "alphaville": "Alphaville",
+    "condominio residencial alphaville": "Alphaville",
+    "condominio residencial alphaville i": "Alphaville I",
+    "condominio residencial alphaville ii": "Alphaville II",
+    "flamboyant": "Parque Residencial Flamboyant",
+    "parque residencial flamboyant": "Parque Residencial Flamboyant",
+    "31 de marco": "31 de Março",
+    "conjunto residencial trinta e um de marco": "31 de Março",
+    "conjunto residencial esplanada do sol": "Esplanada do Sol",
+    "portal dos passaros": "Portal dos Pássaros",
+    "condominio recanto santa barbara": "Recanto Santa Bárbara",
+    "recanto santa barbara residencial": "Recanto Santa Bárbara",
+    "condominio residencial mirante do vale": "Mirante do Vale",
+    "jardim residencial doutor lessa": "Jardim Dr. Lessa",
+    "jardim doutor lessa": "Jardim Dr. Lessa",
+    "jardim altavila": "Jardim Altavila",
+    "vila branca": "Villa Branca",
+    "villa branca": "Villa Branca",
+    "jardim california": "Jardim Califórnia",
+    "jardim santa maria": "Jardim Santa Maria",
+    "mirante do vale": "Mirante do Vale",
+    "parque santo antonio": "Parque Santo Antônio",
+    "parque meia lua": "Parque Meia Lua",
+    "cidade jardim": "Cidade Jardim",
+    "jardim florida": "Jardim Flórida",
+    "jardim mesquita": "Jardim Mesquita",
+    "jardim elza maria": "Jardim Elza Maria",
+    "jardim das oliveiras": "Jardim das Oliveiras",
+    "jardim santa marina": "Jardim Santa Marina",
+    "parque california": "Parque Califórnia",
+    "parque brasil": "Parque Brasil",
+    "parque itamaraty": "Parque Itamaraty",
+    "aviao": "Jardim Avião",
+    "chacaras reunidas": "Chácaras Reunidas",
+    "putim": "Putim",
+    "torrao de ouro": "Torrão de Ouro",
+    "residencial uniao": "Residencial União",
+    "parque novo horizonte": "Parque Novo Horizonte",
+    "jardim motorama": "Jardim Motorama",
+    "parque residencial uniao": "Residencial União",
+    "jardim sao jose": "Jardim São José",
+    "sao francisco xavier": "São Francisco Xavier",
 }
 
 PALAVRAS_MINUSCULAS = {"de", "da", "do", "das", "dos", "e", "em", "no", "na", "nos", "nas", "del"}
@@ -699,6 +837,9 @@ SUBTIPOS_PADRONIZADOS = {
     "Duplex/triplex": "Duplex/Triplex",
     "Sítios e chácaras": SUBTIPO_SITIO,
     "Galpão": SUBTIPO_GALPAO,
+    "Galpão / Barracão": SUBTIPO_GALPAO,
+    "Conjunto comercial": SUBTIPO_SALA_COMERCIAL,
+    "Sala": SUBTIPO_SALA_COMERCIAL,
 }
 
 SUBTIPOS_RURAIS_MAP = {
@@ -891,7 +1032,18 @@ def normalizar_imovel(item: Dict[str, Any]) -> Dict[str, Any]:
 
     fotos_raw = item.get("fotos")
     if isinstance(fotos_raw, list):
-        item["fotos"] = [normalizar_url_foto(f) for f in fotos_raw if f]
+        fotos_norm = []
+        fotos_vistas = set()
+        for f in fotos_raw:
+            if not f:
+                continue
+            url_norm = normalizar_url_foto(f)
+            if url_norm and url_norm not in fotos_vistas:
+                fotos_vistas.add(url_norm)
+                fotos_norm.append(url_norm)
+            if len(fotos_norm) >= MAX_FOTOS_IMOVEL:
+                break
+        item["fotos"] = fotos_norm
 
     if item.get("imobiliaria") == "Terra dos Imóveis":
         item["link"] = normalizar_link_terra_dos_imoveis(item)

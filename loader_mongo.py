@@ -551,11 +551,13 @@ def _classificar_crawlers_relatorio(crawlers_raw, ativos_por_fonte):
     return crawlers_finais, qtd_ok, alertas, falhas
 
 
-def _gerar_markdown_alerta_github(executado_iso, total_crawlers, total_imoveis, qtd_ok, alertas, falhas, crawlers_finais):
+def _gerar_markdown_alerta_github(executado_iso, total_crawlers, total_imoveis, qtd_ok, alertas, falhas, crawlers_finais, regiao=None):
     icones = {"ok": "✅ OK", "alerta": "⚠️ Alerta", "falha": "❌ Falha"}
+    sufixo_regiao = f" [{regiao}]" if regiao else ""
     linhas = [
-        f"## Relatório de Execução dos Crawlers — {executado_iso}",
+        f"## Relatório de Execução dos Crawlers{sufixo_regiao} — {executado_iso}",
         "",
+        f"- **Região:** {regiao or 'todas'}",
         f"- **Fontes analisadas:** {total_crawlers}",
         f"- **Saudáveis:** {qtd_ok} | **Alertas:** {len(alertas)} | **Falhas:** {len(falhas)}",
         f"- **Total de imóveis capturados:** {total_imoveis}",
@@ -613,9 +615,11 @@ def registrar_execucao_crawlers(diretorio=DEFAULT_DIR):
 
     total_crawlers = len(crawlers_finais)
     total_imoveis = int(rel.get("total_imoveis") or 0)
+    regiao = rel.get("regiao") or "todas"
     resumo_saude = {"ok": qtd_ok, "alerta": len(alertas), "falha": len(falhas)}
 
     doc_run = {
+        "regiao": regiao,
         "executado_em": executado_dt,
         "duracao_total_s": float(rel.get("duracao_total_s") or 0.0),
         "total_crawlers": total_crawlers,
@@ -626,14 +630,15 @@ def registrar_execucao_crawlers(diretorio=DEFAULT_DIR):
     if crawler_runs_collection is not None:
         try:
             crawler_runs_collection.insert_one(dict(doc_run))
-            print(f"-> Telemetria salva em 'crawler_runs' ({qtd_ok} OK, {len(alertas)} alerta(s), {len(falhas)} falha(s)).")
+            print(f"-> Telemetria salva em 'crawler_runs' [{regiao}] ({qtd_ok} OK, {len(alertas)} alerta(s), {len(falhas)} falha(s)).")
         except Exception as e:
             print(f"Aviso ao salvar telemetria em 'crawler_runs': {e}")
 
     md_alerta = _gerar_markdown_alerta_github(
-        executado_iso, total_crawlers, total_imoveis, qtd_ok, alertas, falhas, crawlers_finais
+        executado_iso, total_crawlers, total_imoveis, qtd_ok, alertas, falhas, crawlers_finais, regiao=regiao
     )
     status_final = {
+        "regiao": regiao,
         "executado_em": executado_iso,
         "total_crawlers": total_crawlers,
         "total_imoveis": total_imoveis,
