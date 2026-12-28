@@ -177,6 +177,34 @@ BAIRROS_INVALIDOS = {
     "condominio residence club",
     "residence club",
     "latitud residence mall",
+    # Lançamentos / edifícios pontuais e códigos genéricos (Fase 3 - Onda 1)
+    "spazio campo azuli",
+    "kingdom",
+    "le monde",
+    "maxximo viver",
+    "next home",
+    "open view",
+    "splendor blue",
+    "sou viver verona",
+    "sou viver vicenza",
+    "sou viver ravenna",
+    "sou pleno",
+    "essential",
+    "evidence",
+    "residencial acqua serveng",
+    "residencial park da cidade",
+    "distrito",
+    "zona norte",
+    "zona oeste",
+    "setor 4",
+    "zar",
+    "zona preferencial 01 zap i",
+    "sao jose dos campos a",
+}
+
+BAIRROS_INVALIDOS_POR_CIDADE = {
+    "sao jose dos campos": {"cacapava", "minas gerais"},
+    "jacarei": {"sao jose dos campos"},
 }
 
 TERMOS_PARENTESES_IGNORAR = {

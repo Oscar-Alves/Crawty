@@ -20,7 +20,7 @@ BAIRRO_NAO_INFORMADO = "Não Informado"
 
 PADROES_SUSPEITOS = {
     "abreviacoes": re.compile(
-        r"^(jd\.?|pq\.?|vl\.?|res\.?|cond\.?|lot\.?|conj\.?|ch\.?|chs\.?|cid\.?|st\.?|sta\.?|sto\.?)(?:\s+|(?=[a-záéíóúâêôãõç]))",
+        r"^(?:(?:jd|pq|vl|res|cond|lot|conj|ch|chs|cid|st|sta|sto)\.\s*|(?:jd|pq|vl|res|cond|lot|conj|ch|chs|cid|st|sta|sto)\s+)",
         re.IGNORECASE,
     ),
     "prefixo_redundante": re.compile(
@@ -28,7 +28,7 @@ PADROES_SUSPEITOS = {
         re.IGNORECASE,
     ),
     "logradouro_rodovia": re.compile(
-        r"^(rua|r\.|av\.?|avenida|estrada|rodovia|rod\.|travessa|alameda|pra[çc]a|br[\s-]\d|sp[\s-]\d|mg[\s-]\d|km\s*\d)",
+        r"^(?:(?:rua|av|avenida|estrada|rodovia|rod|travessa|alameda|pra[çc]a)(?:\.|\s+)|r\.\s*|br[\s-]\d|sp[\s-]\d|mg[\s-]\d|km\s*\d)",
         re.IGNORECASE,
     ),
     "edificio_lancamento": re.compile(

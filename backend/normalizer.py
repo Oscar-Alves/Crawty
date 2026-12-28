@@ -21,6 +21,7 @@ try:
         BAIRROS_SP_COMUNS,
         BAIRROS_POR_CIDADE,
         BAIRROS_INVALIDOS,
+        BAIRROS_INVALIDOS_POR_CIDADE,
         TERMOS_PARENTESES_IGNORAR,
         PREFIXOS_NAO_BAIRRO,
         TERMOS_BAIRRO_DESCRICAO,
@@ -46,6 +47,7 @@ except ImportError:
         BAIRROS_SP_COMUNS,
         BAIRROS_POR_CIDADE,
         BAIRROS_INVALIDOS,
+        BAIRROS_INVALIDOS_POR_CIDADE,
         TERMOS_PARENTESES_IGNORAR,
         PREFIXOS_NAO_BAIRRO,
         TERMOS_BAIRRO_DESCRICAO,
@@ -429,11 +431,11 @@ _RE_ST_FEM = re.compile(
 )
 
 _PREFIXOS_REDUNDANTES_BAIRRO = (
-    re.compile(r"^condom[ií]nio\s+residencial\s+", re.IGNORECASE),
+    re.compile(r"^condom[ií]nio\s+residencial\s+(?!e\s+comercial\b)", re.IGNORECASE),
     re.compile(r"^condom[ií]nio\s+", re.IGNORECASE),
-    re.compile(r"^loteamento\s+residencial\s+", re.IGNORECASE),
+    re.compile(r"^loteamento\s+residencial\s+(?!e\s+comercial\b)", re.IGNORECASE),
     re.compile(r"^loteamento\s+", re.IGNORECASE),
-    re.compile(r"^conjunto\s+residencial\s+", re.IGNORECASE),
+    re.compile(r"^conjunto\s+residencial\s+(?!e\s+comercial\b)", re.IGNORECASE),
     re.compile(r"^conjunto\s+habitacional\s+", re.IGNORECASE),
     re.compile(r"^bairro\s+(?:do|da|dos|das)\s+", re.IGNORECASE),
     re.compile(r"^bairro\s+", re.IGNORECASE),
@@ -614,17 +616,24 @@ def _remover_prefixo_redundante_bairro(bairro: str, chave_c: str, uf: str = "") 
     if chave_atual == "bairro rural":
         return BAIRRO_ZONA_RURAL
 
-    for padrao in _PREFIXOS_REDUNDANTES_BAIRRO:
-        candidato = padrao.sub("", texto).strip(" ,.-")
-        if candidato != texto:
-            chave_cand = _chave_comparacao(candidato)
-            if len(chave_cand) >= 3:
-                texto = candidato
-                chave_atual = chave_cand
+    for _ in range(3):
+        if obter_bairro_canonico(chave_atual, chave_c, uf):
+            return texto
+        alterado = False
+        for padrao in _PREFIXOS_REDUNDANTES_BAIRRO:
+            candidato = padrao.sub("", texto).strip(" ?!;:.,-/")
+            if candidato != texto:
+                chave_cand = _chave_comparacao(candidato)
+                if len(chave_cand) >= 3:
+                    texto = candidato
+                    chave_atual = chave_cand
+                    alterado = True
+                break
+        if not alterado:
             break
 
     if re.match(r"^residencial\s+", texto, flags=re.IGNORECASE):
-        candidato = re.sub(r"^residencial\s+", "", texto, flags=re.IGNORECASE).strip(" ,.-")
+        candidato = re.sub(r"^residencial\s+", "", texto, flags=re.IGNORECASE).strip(" ?!;:.,-/")
         chave_cand = _chave_comparacao(candidato)
         if len(chave_cand) >= 3 and chave_cand.startswith(_PALAVRAS_TIPO_LOCAL_SEM_RESIDENCIAL):
             if not obter_bairro_canonico(chave_atual, chave_c, uf):
@@ -758,7 +767,12 @@ def _corrigir_casos_especiais_cidade(
         not bairro or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c
     ):
         bairro_real = obter_bairro_canonico(chave_c)
-        cidade_real = CIDADE_TIRADENTES if bairro_real in BAIRROS_TIRADENTES else CIDADE_SJDR
+        if bairro_real in BAIRROS_TIRADENTES:
+            cidade_real = CIDADE_TIRADENTES
+        elif chave_c == "sao francisco xavier":
+            cidade_real = "São José dos Campos"
+        else:
+            cidade_real = CIDADE_SJDR
         return bairro_real, cidade_real, (bairro_real, cidade_real)
 
     return bairro, cidade, None
@@ -766,6 +780,8 @@ def _corrigir_casos_especiais_cidade(
 
 def _eh_chave_bairro_rejeitada(bairro: str, chave_b: str, chave_c: str) -> bool:
     if not chave_b or len(chave_b) <= 2 or chave_b in BAIRROS_INVALIDOS or chave_b == chave_c:
+        return True
+    if chave_c and chave_b in BAIRROS_INVALIDOS_POR_CIDADE.get(chave_c, set()):
         return True
     if _RE_NUMERICO_OU_COORD.match(bairro.strip()) or _RE_CEP.match(bairro.strip()):
         return True
@@ -795,11 +811,13 @@ def normalizar_localizacao(
         return retorno_direto
 
     bairro, cidade = _separar_sufixo_cidade_uf(bairro, cidade)
-    bairro = re.sub(r"\s+", " ", bairro).strip(" ?!;,.-/")
+    bairro = bairro.replace("\\'", "'").replace("`", "'")
+    bairro = re.sub(r"_+", " ", bairro)
+    bairro = re.sub(r"\s+", " ", bairro).strip(" ?!;:.,-/")
     if not bairro:
         return BAIRRO_NAO_INFORMADO, cidade
 
-    bairro = _extrair_bairro_parenteses(bairro).strip(" ?!;,.-/")
+    bairro = _extrair_bairro_parenteses(bairro).strip(" ?!;:.,-/")
     bairro = _colapsar_palavras_duplicadas(bairro)
     chave_b = _chave_comparacao(bairro)
     chave_c = _chave_comparacao(cidade)
