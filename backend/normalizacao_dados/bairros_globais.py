@@ -200,11 +200,21 @@ BAIRROS_INVALIDOS = {
     "zar",
     "zona preferencial 01 zap i",
     "sao jose dos campos a",
+    # Onda 2
+    "sem bairro",
+    "norte",
+    "sul",
+    "fase ii",
 }
 
 BAIRROS_INVALIDOS_POR_CIDADE = {
     "sao jose dos campos": {"cacapava", "minas gerais"},
     "jacarei": {"sao jose dos campos"},
+    "cacapava": {"cacapaca"},
+    "tremembe": {"taubate"},
+    "paraibuna": {"salesopolis"},
+    "monteiro lobato": {"sao jose dos campos"},
+    "sao bento do sapucai": {"campos do jordao"},
 }
 
 TERMOS_PARENTESES_IGNORAR = {

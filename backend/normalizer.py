@@ -474,6 +474,7 @@ _RE_DATA_OU_RODOVIA = re.compile(
 )
 _RE_NUMERICO_OU_COORD = re.compile(r"^-?\d+(?:[.,]\d+)?$")
 _RE_CEP = re.compile(r"^\d{5}-?\d{3}$")
+_RE_AREA_RURAL = re.compile(r"^area\s+rural(?:\s+d[aeo]\s+.+)?$")
 
 
 def _capitalizar_subtoken(sub: str, forcar_minuscula: bool) -> str:
@@ -825,6 +826,9 @@ def normalizar_localizacao(
 
     if _eh_chave_bairro_rejeitada(bairro, chave_b, chave_c):
         return BAIRRO_NAO_INFORMADO, cidade
+
+    if _RE_AREA_RURAL.match(chave_b):
+        return BAIRRO_ZONA_RURAL, cidade
 
     canonico_direto = obter_bairro_canonico(chave_b, chave_c, uf)
     if canonico_direto:
