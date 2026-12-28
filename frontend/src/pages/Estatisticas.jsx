@@ -106,11 +106,8 @@ const Estatisticas = () => {
             return Boolean(META_ESTADOS[uf]);
         });
         if (lista.length > 0) {
-            const prioridade = { MG: 0, SP: 1 };
-            return [...lista].sort(
-                (a, b) =>
-                    (prioridade[a.estado] ?? 99) - (prioridade[b.estado] ?? 99) ||
-                    obterNomeEstado(a.estado).localeCompare(obterNomeEstado(b.estado), "pt-BR")
+            return [...lista].sort((a, b) =>
+                obterNomeEstado(a.estado).localeCompare(obterNomeEstado(b.estado), "pt-BR")
             );
         }
         return [

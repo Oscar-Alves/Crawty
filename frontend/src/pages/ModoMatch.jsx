@@ -36,6 +36,7 @@ import {
     obterEstadosDisponiveis,
     obterCidadesDoEstado,
     obterBairrosDoEscopo,
+    inferirEstadoPelaCidade,
 } from '../utils/estados';
 
 const IMAGEM_PLACEHOLDER = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=80';
@@ -247,6 +248,12 @@ const TelaPreferenciasMatch = ({
     };
 
     const selecionarCidade = (novaCidade) => {
+        if (novaCidade && !preferencias.estado) {
+            const ufInferida = inferirEstadoPelaCidade(opcoesBanco, novaCidade);
+            if (ufInferida) {
+                onAtualizarCampo('estado', ufInferida);
+            }
+        }
         onAtualizarCampo('cidade', novaCidade);
         onAtualizarCampo('bairro', '');
     };
